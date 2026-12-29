@@ -1,0 +1,9 @@
+.git
+dist
+overlay
+scripts/local
+gentoo_wiki_pl_md
+system_info.json
+gentoo_profile.json
+*.bak
+*.swp

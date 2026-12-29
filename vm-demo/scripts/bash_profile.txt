@@ -1,0 +1,28 @@
+# Interactive VM demo: prepare network and start the visible scenario on tty1.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export TERM=linux
+export PS1='root@gentoo-live \w # '
+cd /root/project 2>/dev/null || true
+
+modprobe virtio_net 2>/dev/null || true
+IFACE=""
+for _i in 1 2 3 4 5 6 7 8 9 10; do
+    IFACE=$(ip -o link | awk -F': ' '$2 !~ /^lo$/ {print $2; exit}')
+    [ -n "$IFACE" ] && break
+    sleep 1
+done
+if [ -n "$IFACE" ]; then
+    ip link set "$IFACE" up 2>/dev/null || true
+    ip addr add 10.0.2.15/24 dev "$IFACE" 2>/dev/null || true
+    ip route replace default via 10.0.2.2 2>/dev/null || true
+fi
+printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+for _i in 1 2 3 4 5 6 7 8 9 10; do
+    perl -MIO::Socket::INET -e '$s=IO::Socket::INET->new(PeerHost=>"www.gentoo.org",PeerPort=>443,Proto=>"tcp",Timeout=>5); exit($s?0:1)' && break
+    printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+    sleep 1
+done
+
+if [ -t 0 ] && [ -x /root/start-interactive.sh ]; then
+    sh /root/start-interactive.sh
+fi

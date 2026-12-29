@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Syntax, JSON and smoke checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Bash syntax
+        run: |
+          set -eu
+          for f in vm-demo/scripts/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+
+      - name: POSIX sh syntax
+        run: |
+          set -eu
+          for f in vm-demo/scripts/*.sh; do
+            if head -n1 "$f" | grep -q '/bin/sh'; then
+              echo "sh -n $f"
+              sh -n "$f"
+            fi
+          done
+
+      - name: Perl syntax
+        run: |
+          set -eu
+          for f in vm-demo/scripts/*.pl *.pl tools/gentoo-install-skills/scripts/*.pl; do
+            echo "perl -c $f"
+            perl -c "$f"
+          done
+
+      - name: Python syntax
+        run: |
+          set -eu
+          for f in vm-demo/scripts/*.py; do
+            echo "python3 -m py_compile $f"
+            python3 -m py_compile "$f"
+          done
+
+      - name: JSON validation
+        run: |
+          set -eu
+          for f in vmdemo-profile_T430.json system_T430_info.json vm-demo/scripts/answers_T430.json; do
+            echo "$f"
+            perl -MJSON::PP -e 'local $/; open my $h, "<", $ARGV[0] or die $!; decode_json(<$h>);' "$f"
+          done
+
+      - name: Profile tool smoke tests
+        run: sh tools/gentoo-install-skills/tests/smoke.sh

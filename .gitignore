@@ -1,0 +1,27 @@
+# Local VM images, caches and logs (not tracked)
+/vm-demo/rootfs/
+/vm-demo/vm/
+/vm-demo/cache/
+/vm-demo/artifacts/
+/vm-demo/nohup.out
+/vm-demo/scripts/__pycache__/
+__pycache__/
+*.pyc
+*.log
+
+# Local copies and generated data
+/.venv/
+/local/
+/skills/
+/gentoo-install-skills/
+/Text-MediaWiki-Parser/
+/gentoo_wiki_md/
+/gentoo_wiki_pl_md/
+/system_info.json
+/vmdemo-profile.json
+/gentoo_profile.json
+/tmp/
+/dist/
+
+# Large third-party driver binary. Download it separately (docs/install-t430.md).
+/assets/T430/NVIDIA-Linux-x86_64-390.157.run

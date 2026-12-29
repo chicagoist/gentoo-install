@@ -1,0 +1,48 @@
+{
+  "hostname": "chicagoist",
+  "timezone": "Europe/Berlin",
+  "form_factor": "laptop",
+  "init_system": "openrc",
+  "gentoo_arch": "amd64",
+  "multilib": true,
+  "target_disk": "/dev/sda",
+  "bootloader": "grub",
+  "kernel_build": "manual",
+  "root_filesystem": "ext4",
+  "luks": false,
+  "swap": "zram",
+  "tuning_goal": "performance",
+  "power_tool": "tuned",
+  "source_strategy": "custom",
+  "compile_from_source": [
+    "@system"
+  ],
+  "binary_install": [
+    "@world"
+  ],
+  "binary_source": "official+local",
+  "makeopts": "-j4",
+  "emerge_jobs": 4,
+  "locale": "ru_RU.UTF-8",
+  "locales": [
+    "ru_RU.UTF-8"
+  ],
+  "linguas": "ru",
+  "keyboard_layout": "us,de,ru",
+  "keyboard_variant": "",
+  "x11_options": "grp:rctrl_rshift_toggle",
+  "console_keymap": "us",
+  "console_font": "ter-v16n",
+  "desktop_environment": "xfce",
+  "display_server": "x11",
+  "window_manager": "xfwm4",
+  "display_manager": "none",
+  "shell": "bash",
+  "terminal": "xfce4-terminal",
+  "extra_packages": [],
+  "extra_use_flags": [],
+  "video_cards": [
+    "intel",
+    "nvidia"
+  ]
+}

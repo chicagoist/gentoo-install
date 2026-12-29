@@ -1,0 +1,304 @@
+# Установка Gentoo на ThinkPad T430
+
+Инструкция для реального ThinkPad T430. Установщик создаёт UEFI GPT:
+512 MiB FAT32 ESP в `/efi` и корневой раздел ext4 или btrfs. Swap — только
+zram в ОЗУ, отдельного swap-раздела и swapfile нет.
+
+**Внимание:** скрипт `install_from_profile_T430.pl` полностью стирает
+выбранный диск. Сделайте резервную копию данных.
+
+## 0. Что понадобится
+
+- Загрузочная Gentoo live-система amd64 (OpenRC), загруженная в UEFI.
+- Интернет и DNS в live-системе.
+- Файл `NVIDIA-Linux-x86_64-390.157.run` — 82 MiB, в Git не хранится.
+- Stage3 tarball amd64 OpenRC.
+- Копия этого репозитория на live-системе или USB-флешке.
+- Свободное место на целевом корне: не меньше 4–5 GiB, лучше 10 GiB.
+- В live-системе: `sys-fs/dosfstools`, `sys-fs/btrfs-progs` (для btrfs),
+  `sys-apps/util-linux`, `perl`, `tar`, `xz`, `curl` или `wget`.
+
+## 1. Загрузиться в UEFI и проверить live-систему
+
+```sh
+[ -d /sys/firmware/efi ] && echo "UEFI OK" || echo "BIOS mode - перезагрузитесь в UEFI"
+```
+
+Ожидается `UEFI OK`.
+
+Проверьте сеть:
+
+```sh
+ip -brief addr
+ping -c 1 distfiles.gentoo.org
+```
+
+Установите недостающие инструменты в live-системе (если их нет):
+
+```sh
+emerge --ask sys-fs/dosfstools sys-apps/util-linux
+# только для btrfs:
+emerge --ask sys-fs/btrfs-progs
+```
+
+Проверьте диски и выберите целевой:
+
+```sh
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS
+```
+
+Ожидается список дисков; у T430 обычно `/dev/sda` (или `/dev/nvme0n1`).
+Не выбирайте диск, с которого загружена live-система.
+
+## 2. Подготовить репозиторий и файлы
+
+На live-системе перейдите в каталог с репозиторием:
+
+```sh
+cd /path/to/gentoo-install
+```
+
+Скачайте stage3 (имя может быть свежее; тогда укажите его в команде ниже):
+
+```sh
+wget -O /root/stage3-amd64-openrc-20261227T170109Z.tar.xz \
+  https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/stage3-amd64-openrc-20261227T170109Z.tar.xz
+```
+
+Положите файл драйвера NVIDIA в `assets/T430/`:
+
+```sh
+ls -lh assets/T430/NVIDIA-Linux-x86_64-390.157.run
+```
+
+Если файла нет, скачайте его с сайта NVIDIA (архив драйвера 390.157 для
+Linux x86_64) и положите по этому пути. Без файла этап сборки NVIDIA не
+пройдёт.
+
+Проверьте профиль `vmdemo-profile_T430.json`:
+
+- `target.target_disk` — должен совпадать с вашим диском (`/dev/sda` по
+  умолчанию);
+- `target.filesystem.root` — `ext4` или `btrfs`;
+- `target.filesystem.swap` — `zram`;
+- `target.boot_mode` — `uefi`.
+
+Для NVMe или другого диска отредактируйте `target_disk`:
+
+```sh
+perl -MJSON::PP -e '
+  local $/; my $f="vmdemo-profile_T430.json";
+  open my $h,"<",$f or die; my $p=decode_json(<$h>); close $h;
+  $p->{target}{target_disk}="/dev/nvme0n1";
+  open my $o,">",$f or die; print $o JSON::PP->new->pretty->encode($p);
+'
+```
+
+## 3. Этап 1: разметка, файловая система, stage3, конфиги
+
+### 3.1 Вариант ext4 (по умолчанию)
+
+```sh
+perl vm-demo/scripts/install_from_profile_T430.pl \
+  vmdemo-profile_T430.json /root/stage3-amd64-openrc-20261227T170109Z.tar.xz
+```
+
+### 3.2 Вариант btrfs
+
+```sh
+perl vm-demo/scripts/install_from_profile_T430.pl \
+  vmdemo-profile_T430.json /root/stage3-amd64-openrc-20261227T170109Z.tar.xz \
+  --fs=btrfs
+```
+
+В профиле также можно заранее указать `"root": "btrfs"`.
+
+### 3.3 Что и как ожидать
+
+Скрипт проверит, что модель — ThinkPad T430, и откажется работать на другой
+машине (сообщение `this is not a ThinkPad T430`).
+
+Ход работы и ключевые строки вывода:
+
+```text
+==> hardware check: ThinkPad T430 ... (T430)
+==> target disk = /dev/sda (GPT: ESP 512 MiB + ext4 root, zram swap)
+==> swap = zram in RAM (no swap partition/file)
+### Partitioning /dev/sda (GPT)
+==> partitions ready: /dev/sda1 (ESP), /dev/sda2 (ext4 root)
+### Formatting filesystems
+==> root UUID=...; ESP UUID=...; swap=zram
+### Extracting stage3: /root/stage3-...
+### Mounting /proc, /sys, /dev, /run for chroot
+### Applying T430 profile values
+...
+### Unmounting and syncing
+==> Stage 1 finished. Mount /mnt/gentoo again and run /root/real-install-chroot_T430.sh inside chroot.
+```
+
+Для btrfs дополнительно:
+
+```text
+### Creating btrfs subvolumes @, @home, @snapshots, @var_log
+```
+
+Скрипт создаёт:
+
+- GPT: `/dev/sda1` — ESP 512 MiB, тип `ef00`; `/dev/sda2` — root;
+- ext4-раздел с меткой `T430-root` или btrfs с подразделами
+  `@`, `@home`, `@snapshots`, `@var_log`;
+- `/etc/fstab` без swap:
+  - ext4: `/` и `/efi`;
+  - btrfs: `/`, `/home`, `/.snapshots`, `/var/log` с `subvol=@...` и `/efi`;
+- `/etc/hostname`, `/etc/conf.d/hostname`, `/etc/hosts` (chicagoist);
+- время `Europe/Berlin`, локаль `ru_RU.UTF-8`, `locale.gen`;
+- клавиатуру `us,de,ru`, `grp:rctrl_rshift_toggle`, шрифт `ter-v16n`;
+- `/etc/portage/make.conf`, binhost, `/etc/portage/binrepos.conf/gentoo.conf`;
+- копии `assets/T430`, скриптов и payload в `/mnt/gentoo/root/T430-payload`
+  и `/mnt/gentoo/root/`.
+
+Код возврата 0 и последняя строка `Stage 1 finished...` означают успех.
+
+## 4. Этап 2: chroot-установка
+
+Скрипт этапа 1 размонтировал диск. Смонтируйте его снова.
+
+### 4.1 ext4
+
+```sh
+mkdir -p /mnt/gentoo
+mount /dev/sda2 /mnt/gentoo
+mkdir -p /mnt/gentoo/efi
+mount /dev/sda1 /mnt/gentoo/efi
+```
+
+### 4.2 btrfs
+
+```sh
+mkdir -p /mnt/gentoo
+O="noatime,compress=zstd:3,ssd,discard=async,space_cache=v2"
+mount -t btrfs -o "subvol=@,$O" /dev/sda2 /mnt/gentoo
+mount -t btrfs -o "subvol=@home,$O" /dev/sda2 /mnt/gentoo/home
+mount -t btrfs -o "subvol=@snapshots,$O" /dev/sda2 /mnt/gentoo/.snapshots
+mount -t btrfs -o "subvol=@var_log,$O" /dev/sda2 /mnt/gentoo/var/log
+mount /dev/sda1 /mnt/gentoo/efi
+```
+
+### 4.3 Подготовка chroot
+
+```sh
+mount --rbind /dev /mnt/gentoo/dev
+mount --rbind /proc /mnt/gentoo/proc
+mount --rbind /sys /mnt/gentoo/sys
+mount --rbind /run /mnt/gentoo/run
+cp -L /etc/resolv.conf /mnt/gentoo/etc/resolv.conf
+chroot /mnt/gentoo /bin/bash
+```
+
+В chroot:
+
+```sh
+export PS1="(chroot) $PS1"
+bash /root/real-install-chroot_T430.sh
+```
+
+### 4.4 Что делает скрипт и что ожидать
+
+1. Запускает `configure_T430_chroot.sh`: hostname, TZ, локаль, консоль,
+   клавиатура, пользователь `legioner` с временным паролем `gentoo`,
+   firmware, ядро 6.1, NVIDIA, thinkfan, zram, сервисы.
+2. Синхронизирует дерево Portage (`emerge-webrsync` или `emerge --sync`).
+3. Выбирает базовый OpenRC-профиль amd64.
+4. Настраивает политику `@system` из исходников, остальное — из binhost.
+5. Выполняет `emerge -vuDN @world`, ставит `thinkfan`, `terminus-font`,
+   `zram-init`, `grub`, `dhcpcd` (для начальной сети), `dosfstools`,
+   при btrfs — `btrfs-progs`.
+6. Собирает ядро `sys-kernel/gentoo-sources:6.1`:
+
+```sh
+emerge --noreplace sys-kernel/gentoo-sources:6.1
+...
+make -j4 bzImage modules
+make modules_install
+cp arch/x86/boot/bzImage /boot/vmlinuz-$(make -s kernelrelease)
+dracut --force /boot/initramfs-$(make -s kernelrelease).img $(make -s kernelrelease)
+```
+
+Ожидается появление `/boot/vmlinuz-6.1.*`, `/boot/System.map-6.1.*`,
+`/boot/initramfs-6.1.*.img`.
+
+7. Собирает `x11-drivers/nvidia-drivers-390.157` из
+   `/var/cache/distfiles/NVIDIA-Linux-x86_64-390.157.run`.
+8. Запускает `install_desktop_T430.sh` — минимальный XFCE, NetworkManager,
+   PulseAudio, питание, udisks/polkit, sudo, микроcode, zram.
+   Ожидается `T430_DESKTOP_INSTALL_OK`.
+9. Ставит GRUB UEFI:
+
+```sh
+grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=gentoo --removable
+grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+10. Выполняет финальную проверку и печатает:
+
+```text
+T430_REAL_INSTALL_OK
+```
+
+Успех — код возврата 0 и строка `T430_REAL_INSTALL_OK` в конце. Если скрипт
+сообщает `ERROR:`, исправьте причину (см. [troubleshooting.md](troubleshooting.md))
+и запустите его повторно: скрипт рассчитан на повторный запуск.
+
+## 5. Завершение и перезагрузка
+
+Выйдите из chroot и размонтируйте диск:
+
+```sh
+exit
+umount -R /mnt/gentoo
+sync
+reboot
+```
+
+Выньте USB-флешку. В firmware T430 (UEFI) выберите загрузку с диска
+Gentoo. В меню GRUB нажмите Enter.
+
+## 6. Первый вход
+
+- `legioner` / `gentoo`, затем `startx`;
+- или `root` / `gentoo`.
+
+Сразу смените пароли:
+
+```sh
+passwd root
+passwd legioner
+```
+
+Проверьте систему по чек-листу [verification.md](verification.md).
+
+## 7. btrfs: что проверить
+
+```sh
+findmnt /
+findmnt /home
+findmnt /var/log
+btrfs subvolume list /
+btrfs subvolume show /
+```
+
+Ожидается:
+
+- `/` смонтирован с `subvol=@`, `/home` — `subvol=@home`,
+  `/var/log` — `subvol=@var_log`, `/.snapshots` — `subvol=@snapshots`;
+- опции монтирования содержат `noatime`, `compress=zstd:3`, `ssd`,
+  `discard=async`, `space_cache=v2`.
+
+Снимки можно подключить позже через Snapper или Timeshift; подраздел
+`@snapshots` уже готов.
+
+## 8. Что не проверено
+
+Скрипты `install_from_profile_T430.pl` и `real-install-chroot_T430.sh`
+проверены на синтаксис и логику, но не запускались на каждом реальном T430.
+Перед установкой на важный диск сначала проверьте процесс в VM.

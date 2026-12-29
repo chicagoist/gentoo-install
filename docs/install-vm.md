@@ -1,0 +1,331 @@
+# Установка Gentoo в VM QEMU
+
+В этом документе два этапа:
+
+1. Установить базовую консольную Gentoo на виртуальный диск 7 GiB с помощью
+   демо-стенда `vm-demo`.
+2. Добавить минимальный XFCE, NetworkManager, звук, питание, udisks/polkit,
+   sudo, microcode и zram скриптом `install_xfce_vm_T430.sh`.
+
+В результате получится та же система, что и на T430, но с `VIDEO_CARDS="intel"`
+и драйвером `modesetting` вместо NVIDIA.
+
+Все команды на хосте выполняются из корня репозитория:
+
+```sh
+cd /path/to/gentoo-install
+```
+
+## 1. Требования к хосту
+
+Проверьте инструменты:
+
+```sh
+command -v qemu-system-x86_64 qemu-img fakeroot mke2fs perl sha256sum tar xz
+ls -l /dev/kvm
+ls -l /boot/vmlinuz-6.1.0-16-amd64 /boot/initrd.img-6.1.0-16-amd64
+ls -d /lib/modules/6.1.0-16-amd64
+```
+
+Если у вас другое ядро хоста, поправьте пути в
+`vm-demo/scripts/run-interactive.sh`, `run-interactive_T430.sh`,
+`run-demo.sh` и `prepare-rootfs.sh` (переменная `KERNEL_MODULES`).
+
+Нужно около 10 GiB свободного места: `rootfs` (~2,4 GiB), временный raw-образ
+4–6 GiB, `base.qcow2` (~2 GiB), `target.qcow2` 7 GiB.
+
+## 2. Stage3 и локальная wiki
+
+Stage3 уже должен лежать в `vm-demo/cache`:
+
+```sh
+ls -lh vm-demo/cache/stage3-amd64-openrc-20261227T170109Z.tar.xz
+sha256sum vm-demo/cache/stage3-amd64-openrc-20261227T170109Z.tar.xz
+```
+
+Ожидаемая сумма:
+`d2839cc3e4063f5233d517fef6a4afc91cc39cdf6bcc1e51f70e904865fb1aec`.
+
+Если файла нет, скачайте его:
+
+```sh
+mkdir -p vm-demo/cache
+wget -O vm-demo/cache/stage3-amd64-openrc-20261227T170109Z.tar.xz \
+  https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/stage3-amd64-openrc-20261227T170109Z.tar.xz
+```
+
+Если вы берёте более свежий stage3, измените имя файла в переменной `STAGE3`
+в `vm-demo/scripts/prepare-rootfs.sh`.
+
+Локальная wiki нужна генератору профиля. Если каталога `gentoo_wiki_pl_md`
+нет, выполните в корне репозитория (нужен интернет и `cpanm`; скрипт сам
+ставит Perl-модули в `scripts/local/`):
+
+```sh
+perl tools/gentoo-install-skills/scripts/fetch_gentoo_wiki.pl
+```
+
+Ожидается появление каталога `gentoo_wiki_pl_md/` с файлами `.md`.
+
+## 3. Собрать live-образ и целевой диск
+
+### 3.1 Rootfs и образы
+
+```sh
+sh vm-demo/scripts/prepare-rootfs.sh
+```
+
+Скрипт:
+
+- распакует stage3 в `vm-demo/rootfs/`;
+- скопирует скрипты профиля, wiki и stage3 внутрь образа;
+- создаст `vm-demo/vm/base.img` (6 GiB, ext4) и `vm-demo/vm/target.qcow2`
+  (8 GiB, пустой).
+
+Ожидаемое окончание вывода:
+
+```text
+==> Building ext4 live image (fakeroot, mke2fs -d)
+...
+==> Creating empty 8 GiB target disk
+Done.
+```
+
+Затем соберите загрузочный `base.qcow2` и чистый `target.qcow2` 7 GiB:
+
+```sh
+sh vm-demo/scripts/prepare-interactive.sh
+```
+
+Внимание: скрипт **удаляет** старый `vm-demo/vm/target.qcow2`. Сохраните
+нужное состояние заранее. Ожидаемый вывод:
+
+```text
+==> Rebuilding live image and fresh target disk
+...
+-rw-r--r-- ... vm-demo/vm/base.qcow2
+-rw-r--r-- ... vm-demo/vm/target.qcow2
+```
+
+### 3.2 Добавить скрипты XFCE в live-образ
+
+```sh
+sh vm-demo/scripts/prepare-interactive_T430.sh
+```
+
+Скрипт пересоберёт `base.qcow2` со скриптами T430 и **не изменяет**
+целевые диски. Ожидаемое окончание:
+
+```text
+Target disks were not modified or recreated.
+```
+
+## 4. Установить базовую консольную систему
+
+Запустите live-VM с окном:
+
+```sh
+DISPLAY=:0 XAUTHORITY=$HOME/.Xauthority sh vm-demo/scripts/run-interactive.sh
+```
+
+Появится окно `Gentoo install skills - interactive`. Внутри автоматически
+войдёт root, подготовит сеть и начнёт вопросы. Подождите 10–20 секунд.
+
+### 4.1 Ответы профиля
+
+Нажимайте Enter, чтобы принять значение в `[скобках]`. Для выбора из списка
+введите одно слово. Для `yes/no` введите `yes` или `no`.
+
+| Вопрос | Ответ |
+|---|---|
+| Hostname | `chicagoist` |
+| Timezone | `Europe/Berlin` |
+| Computer form factor | `vm` |
+| Init system | `openrc` |
+| Enable multilib (amd64 only) | `yes` |
+| Target disk for Gentoo | `/dev/vdb` |
+| Bootloader | `grub` |
+| Kernel mode | `binary` |
+| Root filesystem | `ext4` |
+| Encrypt root with LUKS | `no` |
+| Swap type | `swapfile` |
+| Swap size in GiB | `1` |
+| Power goal | `balanced` |
+| Power tool | `none` |
+| Package build policy | `compile_core_binary_heavy` |
+| Packages compiled from source | Enter (список по умолчанию) |
+| Packages installed as binary | Enter (список по умолчанию) |
+| Binary package source | `official` или `official+local` |
+| MAKEOPTS | `-j4` |
+| Parallel emerge jobs | `4` |
+| System locale UTF-8 | `ru_RU.UTF-8` |
+| LINGUAS | `ru` |
+| Locales to generate | `ru_RU.UTF-8` |
+| X11/Wayland keyboard layouts | `us,de,ru` |
+| X11 keyboard options | `grp:rctrl_rshift_toggle` |
+| Console keymap | `us` |
+| Console font | `ter-v16n` |
+| Desktop environment / compositor | `console` |
+| Login shell | `bash` |
+| Extra packages to install | Enter (или `-`) |
+| Extra global USE flags | Enter (или `-`) |
+
+Важно: выберите `Desktop environment: console`. Иначе появятся вопросы про
+рабочий стол и Xorg попадёт в установку раньше времени.
+
+После экрана `Review of answers` нажмите Enter. Скрипт проверит профиль
+(`Result: PASS`) и спросит:
+`Install Gentoo on /dev/vdb using this profile?` — нажмите Enter.
+
+### 4.2 Что происходит дальше
+
+1. `install_from_profile.pl` разметит `/dev/vdb` (MBR, один раздел ext4),
+   распакует stage3, запишет hostname, timezone, locale, keymap, `make.conf`,
+   binhost и fstab с `/swapfile`.
+2. Автоматически запустится `continue-real-install.sh`. У вас 20 секунд:
+   нажмите Enter, чтобы начать сразу.
+3. В chroot скрипт выполнит `emerge-webrsync`, выберет профиль OpenRC,
+   обновит `@world`, поставит `gentoo-kernel-bin`, GRUB и `dhcpcd`.
+4. Скрипт попросит LOGIN NAME и PASSWORD дважды:
+   - логин: например `legioner`;
+   - пароль: например `gentoo` (ввод не виден);
+   - затем подтверждение логина `y`.
+5. Появится `Password accepted for user '...'`, затем `REAL_INSTALL_OK` и
+   `REAL INSTALL COMPLETE`.
+6. Live-VM размонтирует диск и выключится (через 10 секунд или сразу по Enter).
+
+Логи внутри live-VM:
+
+- `/root/project/install.log` — первый этап;
+- `/root/project/real-install.log` — chroot-этап.
+
+После этапа 4 на `/dev/vdb1` есть загружаемая консольная Gentoo с GRUB BIOS
+и `/swapfile` 1 GiB. Swapfile и сервис `swap` будут заменены на zram на
+следующем этапе.
+
+## 5. Добавить минимальный XFCE и zram
+
+Скрипт `install_xfce_vm_T430.sh` запускается в live-системе, когда целевой
+диск подключён как `/dev/vdb1`. Он монтирует цель в `/mnt/gentoo`, копирует
+`install_desktop_T430.sh`, настраивает `VIDEO_CARDS="intel"` и `modesetting`
+и запускает установку XFCE внутри chroot.
+
+Запустите live-VM с `base.qcow2` и `target.qcow2`, но с оболочкой root на
+экране:
+
+```sh
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4096 \
+  -kernel /boot/vmlinuz-6.1.0-16-amd64 \
+  -initrd /boot/initrd.img-6.1.0-16-amd64 \
+  -append "root=/dev/vda rw rootfstype=ext4 console=tty0 init=/bin/bash" \
+  -drive "file=$PWD/vm-demo/vm/base.qcow2,if=virtio,format=qcow2" \
+  -drive "file=$PWD/vm-demo/vm/target.qcow2,if=virtio,format=qcow2" \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+  -vga std -display gtk -name "Gentoo T430 XFCE install" -no-reboot
+```
+
+В окне QEMU появится оболочка `bash`. Сначала подготовьте сеть и файловые
+системы live-образа:
+
+```sh
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+modprobe virtio_net 2>/dev/null || true
+ip link set eth0 up
+ip addr add 10.0.2.15/24 dev eth0
+ip route add default via 10.0.2.2
+printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+ping -c 1 distfiles.gentoo.org
+```
+
+Затем запустите установку XFCE:
+
+```sh
+sh /root/install_xfce_vm_T430.sh
+```
+
+Скрипт выполнит шаги `### minimal desktop install start ...` и внутри chroot:
+
+- запишет `/etc/portage/package.use/T430_xfce` и лицензию microcode;
+- установит Xorg, XFCE, Thunar, NetworkManager, `nm-applet`, `wpa_supplicant`,
+  `iw`, polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler,
+  `elementary-xfce-icon-theme`, sudo, PulseAudio, `xfce4-pulseaudio-plugin`,
+  `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
+  chrony, `intel-microcode`, `zram-init`;
+- удалит `/swapfile`, уберёт swap из fstab и runlevel;
+- запишет `/etc/conf.d/zram-init` и включит `zram-init` в boot;
+- включит сервисы `dbus`, `elogind`, `polkitd`, `NetworkManager`, `chronyd`,
+  `thinkfan`, `local`, отключит `dhcpcd`;
+- добавит `legioner` в группы `wheel audio cdrom video usb input plugdev`;
+- создаст `/etc/sudoers.d/10-wheel` для `%wheel`;
+- пересоберёт GRUB, если появился `/boot/intel-uc.img`;
+- очистит кеш binhost и `/var/tmp/portage`.
+
+Ожидаемое окончание:
+
+```text
+T430_DESKTOP_INSTALL_OK
+### minimal desktop install done rc=0
+```
+
+Если сборка идёт из исходников, это может занять заметное время. В текущей
+VM с 3 GiB RAM и свободным местом около 1,7 GiB полная установка не влезла;
+нужно не меньше 4–5 GiB свободного места на корне. При нехватке места
+увеличьте размер `target.qcow2` до запуска установки (например, 15–20 GiB).
+
+После завершения внутри live-оболочки выполните:
+
+```sh
+sync
+umount -R /mnt/gentoo 2>/dev/null || true
+poweroff -f
+```
+
+## 6. Первый запуск установленной VM
+
+Запустите только целевой диск:
+
+```sh
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
+  -drive "file=$PWD/vm-demo/vm/target.qcow2,if=virtio,format=qcow2" \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+  -vga std -display gtk -name "Gentoo T430 VM" -no-reboot
+```
+
+Либо используйте готовый скрипт, указав диск через переменную:
+
+```sh
+T430_TARGET_DISK=$PWD/vm-demo/vm/target.qcow2 \
+  sh vm-demo/scripts/run-target-gui_T430.sh
+```
+
+В меню GRUB нажмите Enter. После загрузки войдите:
+
+- `legioner` / `gentoo`, затем `startx`;
+- или `root` / `gentoo`.
+
+Ожидается рабочий стол XFCE, панель, меню «Приложения» и Thunar. Подробный
+чек-лист — в [verification.md](verification.md).
+
+## 7. Если уже есть архив установленной VM
+
+В старых локальных сборках мог остаться сжатый образ
+`vm-demo/vm/target-console-installed-2026-12-29.qcow2` (в Git он не входит).
+С ним можно пропустить этап 4 и сразу выполнить этапы 3.2, 5 и 6, подключив
+этот файл как `/dev/vdb` (вместо `target.qcow2`) или как единственный диск
+в шаге 6. Проверьте целостность:
+
+```sh
+qemu-img check vm-demo/vm/target-console-installed-2026-12-29.qcow2
+```
+
+Ожидается `No errors were found on the image.`
+
+## 8. Итог
+
+- `/dev/vda1` (в live `/dev/vdb1`) — ext4, метка `gentoo_root`.
+- fstab содержит только `/` и (если есть) `/efi`; swap-записей нет.
+- `/dev/zram0` — swap в ОЗУ (zstd, приоритет 100, 50% RAM).
+- XFCE запускается через `startx`, без LightDM.
+- Пароли временные: смените `passwd root` и `passwd legioner`.

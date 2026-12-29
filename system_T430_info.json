@@ -1,0 +1,2826 @@
+{
+   "boot": {
+      "bootloaders_found": [
+         "grub2"
+      ],
+      "kernel_cmdline": "BOOT_IMAGE=/boot/vmlinuz-6.1.159-nvidia-legacy-390xx-390.157 root=UUID=ed2e20a1-8f45-43e4-8916-258ffb4628ff ro quiet splash",
+      "root_filesystem_source": "/dev/sda8",
+      "root_parameter": "UUID=ed2e20a1-8f45-43e4-8916-258ffb4628ff"
+   },
+   "cpu": {
+      "architecture": "x86_64",
+      "cache_size": "3072 KB",
+      "cores_per_socket": 2,
+      "cpu_family": 6,
+      "flags": [
+         "fpu",
+         "vme",
+         "de",
+         "pse",
+         "tsc",
+         "msr",
+         "pae",
+         "mce",
+         "cx8",
+         "apic",
+         "sep",
+         "mtrr",
+         "pge",
+         "mca",
+         "cmov",
+         "pat",
+         "pse36",
+         "clflush",
+         "dts",
+         "acpi",
+         "mmx",
+         "fxsr",
+         "sse",
+         "sse2",
+         "ss",
+         "ht",
+         "tm",
+         "pbe",
+         "syscall",
+         "nx",
+         "rdtscp",
+         "lm",
+         "constant_tsc",
+         "arch_perfmon",
+         "pebs",
+         "bts",
+         "rep_good",
+         "nopl",
+         "xtopology",
+         "nonstop_tsc",
+         "cpuid",
+         "aperfmperf",
+         "pni",
+         "pclmulqdq",
+         "dtes64",
+         "monitor",
+         "ds_cpl",
+         "vmx",
+         "smx",
+         "est",
+         "tm2",
+         "ssse3",
+         "cx16",
+         "xtpr",
+         "pdcm",
+         "pcid",
+         "sse4_1",
+         "sse4_2",
+         "x2apic",
+         "popcnt",
+         "tsc_deadline_timer",
+         "aes",
+         "xsave",
+         "avx",
+         "f16c",
+         "rdrand",
+         "lahf_lm",
+         "cpuid_fault",
+         "epb",
+         "pti",
+         "ssbd",
+         "ibrs",
+         "ibpb",
+         "stibp",
+         "tpr_shadow",
+         "vnmi",
+         "flexpriority",
+         "ept",
+         "vpid",
+         "fsgsbase",
+         "smep",
+         "erms",
+         "xsaveopt",
+         "dtherm",
+         "ida",
+         "arat",
+         "pln",
+         "pts",
+         "md_clear",
+         "flush_l1d",
+         "ibpb_exit_to_user"
+      ],
+      "logical_cpus": 4,
+      "lscpu": {
+         "address_sizes": "36 bits physical, 48 bits virtual",
+         "architecture": "x86_64",
+         "bogomips": "5187.86",
+         "byte_order": "Little Endian",
+         "core_s_per_socket": 2,
+         "cpu_family": "6",
+         "cpu_max_mhz": "3300.0000",
+         "cpu_min_mhz": "1200.0000",
+         "cpu_op_mode_s": "32-bit, 64-bit",
+         "cpu_s": 4,
+         "cpu_s_scaling_mhz": "79%",
+         "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm cpuid_fault epb pti ssbd ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid fsgsbase smep erms xsaveopt dtherm ida arat pln pts md_clear flush_l1d ibpb_exit_to_user",
+         "l1d_cache": "64 KiB (2 instances)",
+         "l1i_cache": "64 KiB (2 instances)",
+         "l2_cache": "512 KiB (2 instances)",
+         "l3_cache": "3 MiB (1 instance)",
+         "model": "58",
+         "model_name": "Intel(R) Core(TM) i5-3320M CPU @ 2.60GHz",
+         "numa_node0_cpu_s": "0-3",
+         "numa_node_s": "1",
+         "on_line_cpu_s_list": "0-3",
+         "socket_s": 1,
+         "stepping": "9",
+         "thread_s_per_core": "2",
+         "vendor_id": "GenuineIntel",
+         "virtualization": "VT-x",
+         "vulnerability_gather_data_sampling": "Not affected",
+         "vulnerability_indirect_target_selection": "Not affected",
+         "vulnerability_itlb_multihit": "KVM: Mitigation: VMX disabled",
+         "vulnerability_l1tf": "Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable",
+         "vulnerability_mds": "Mitigation; Clear CPU buffers; SMT vulnerable",
+         "vulnerability_meltdown": "Mitigation; PTI",
+         "vulnerability_mmio_stale_data": "Unknown: No mitigations",
+         "vulnerability_reg_file_data_sampling": "Not affected",
+         "vulnerability_retbleed": "Not affected",
+         "vulnerability_spec_rstack_overflow": "Not affected",
+         "vulnerability_spec_store_bypass": "Mitigation; Speculative Store Bypass disabled via prctl",
+         "vulnerability_spectre_v1": "Mitigation; usercopy/swapgs barriers and __user pointer sanitization",
+         "vulnerability_spectre_v2": "Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected",
+         "vulnerability_srbds": "Vulnerable: No microcode",
+         "vulnerability_tsa": "Not affected",
+         "vulnerability_tsx_async_abort": "Not affected",
+         "vulnerability_vmscape": "Mitigation; IBPB before exit to userspace"
+      },
+      "microcode": "0x21",
+      "model": "Intel(R) Core(TM) i5-3320M CPU @ 2.60GHz",
+      "model_id": 58,
+      "processors": 4,
+      "sockets": 1,
+      "stepping": 9,
+      "threads_per_core": 2,
+      "vendor": "GenuineIntel"
+   },
+   "firmware": {
+      "boot_mode": "uefi",
+      "efi_platform_bits": 64,
+      "secure_boot": false
+   },
+   "gentoo_hints": {
+      "cpu_flags_x86": [
+         "mmx",
+         "sse",
+         "sse2",
+         "sse3",
+         "ssse3",
+         "sse4_1",
+         "sse4_2",
+         "avx",
+         "f16c",
+         "popcnt",
+         "aes"
+      ],
+      "filesystems_in_use": [
+         "ext4",
+         "ntfs",
+         "vfat"
+      ],
+      "firmware_packages": [
+         "sys-kernel/linux-firmware",
+         "sys-firmware/intel-microcode"
+      ],
+      "gentoo_arch": "amd64",
+      "gpu_devices": [
+         {
+            "device_id": "0166",
+            "driver": "i915",
+            "name": "Intel Corporation 3rd Gen Core processor Graphics Controller",
+            "slot": "00:02.0",
+            "vendor_id": "8086"
+         },
+         {
+            "device_id": "0def",
+            "driver": "nvidia",
+            "name": "NVIDIA Corporation GF108M [NVS 5400M]",
+            "slot": "01:00.0",
+            "vendor_id": "10de"
+         }
+      ],
+      "kernel_modules_needed": {
+         "audio": [
+            "snd_hda_intel"
+         ],
+         "graphics": [
+            "i915",
+            "nvidia"
+         ],
+         "network": [
+            "cdc_ncm",
+            "e1000e",
+            "iwlwifi"
+         ],
+         "storage": [
+            "ahci",
+            "sd"
+         ]
+      },
+      "makeopts": {
+         "jobs": 4,
+         "suggested": "-j4"
+      },
+      "video_cards_candidates": [
+         "intel",
+         "nouveau",
+         "nvidia"
+      ]
+   },
+   "kernel_modules": {
+      "count": 237,
+      "modules": [
+         {
+            "deps": [],
+            "name": "dm_crypt",
+            "size": 61440,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "tun",
+            "size": 61440,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "dummy",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "ufs",
+            "size": 94208,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "qnx4",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "hfsplus",
+            "size": 126976,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "hfs",
+            "size": 77824,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "minix",
+            "size": 49152,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "msdos",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "jfs",
+            "size": 221184,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "xfs",
+            "size": 1970176,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "cpuid",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "ecb",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "xt_MASQUERADE",
+            "size": 20480,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "bridge",
+            "size": 319488,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "bridge"
+            ],
+            "name": "stp",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "bridge",
+               "stp"
+            ],
+            "name": "llc",
+            "size": 16384,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "xfrm_user",
+            "size": 53248,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "xfrm_user"
+            ],
+            "name": "xfrm_algo",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "xt_set",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "xt_set"
+            ],
+            "name": "ip_set",
+            "size": 61440,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "nft_chain_nat",
+            "size": 16384,
+            "used_by": 5
+         },
+         {
+            "deps": [
+               "nft_chain_nat",
+               "xt_MASQUERADE"
+            ],
+            "name": "nf_nat",
+            "size": 57344,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "ctr",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "ccm",
+            "size": 20480,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "rfcomm",
+            "size": 94208,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "vboxnetadp",
+            "size": 28672,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "vboxnetflt",
+            "size": 32768,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "vboxnetadp",
+               "vboxnetflt"
+            ],
+            "name": "vboxdrv",
+            "size": 602112,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "snd_seq_dummy",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "snd_hrtimer",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "snd_seq_dummy"
+            ],
+            "name": "snd_seq",
+            "size": 90112,
+            "used_by": 7
+         },
+         {
+            "deps": [
+               "snd_seq"
+            ],
+            "name": "snd_seq_device",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "overlay",
+            "size": 163840,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "qrtr",
+            "size": 49152,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "cmac",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "algif_hash",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "algif_skcipher",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "algif_hash",
+               "algif_skcipher"
+            ],
+            "name": "af_alg",
+            "size": 36864,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "nvidia_modeset",
+            "size": 1060864,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "ip6t_REJECT",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "ip6t_REJECT"
+            ],
+            "name": "nf_reject_ipv6",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "cpufreq_userspace",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "bnep",
+            "size": 28672,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "cpufreq_ondemand",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "cpufreq_conservative",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "xt_hl",
+            "size": 16384,
+            "used_by": 22
+         },
+         {
+            "deps": [],
+            "name": "ip6_tables",
+            "size": 36864,
+            "used_by": 52
+         },
+         {
+            "deps": [],
+            "name": "ip6t_rt",
+            "size": 20480,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "cpufreq_powersave",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "lz4",
+            "size": 16384,
+            "used_by": 4
+         },
+         {
+            "deps": [
+               "lz4"
+            ],
+            "name": "lz4_compress",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "zram",
+            "size": 40960,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "zram"
+            ],
+            "name": "zsmalloc",
+            "size": 28672,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "ipt_REJECT",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "ipt_REJECT"
+            ],
+            "name": "nf_reject_ipv4",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "xt_LOG",
+            "size": 20480,
+            "used_by": 10
+         },
+         {
+            "deps": [],
+            "name": "nf_log_syslog",
+            "size": 24576,
+            "used_by": 10
+         },
+         {
+            "deps": [],
+            "name": "nft_limit",
+            "size": 16384,
+            "used_by": 13
+         },
+         {
+            "deps": [],
+            "name": "intel_rapl_msr",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "xt_limit",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "xt_addrtype",
+            "size": 16384,
+            "used_by": 8
+         },
+         {
+            "deps": [
+               "intel_rapl_msr"
+            ],
+            "name": "intel_rapl_common",
+            "size": 32768,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "btusb",
+            "size": 69632,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "xt_tcpudp",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "x86_pkg_temp_thermal",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "btusb"
+            ],
+            "name": "btrtl",
+            "size": 28672,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "btusb"
+            ],
+            "name": "btbcm",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "intel_powerclamp",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "btusb"
+            ],
+            "name": "btintel",
+            "size": 45056,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "btusb"
+            ],
+            "name": "btmtk",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "btrtl",
+               "btmtk",
+               "btintel",
+               "btbcm",
+               "bnep",
+               "btusb",
+               "rfcomm"
+            ],
+            "name": "bluetooth",
+            "size": 962560,
+            "used_by": 17
+         },
+         {
+            "deps": [],
+            "name": "xt_conntrack",
+            "size": 16384,
+            "used_by": 19
+         },
+         {
+            "deps": [],
+            "name": "uvcvideo",
+            "size": 131072,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "xt_conntrack",
+               "nf_nat",
+               "xt_MASQUERADE"
+            ],
+            "name": "nf_conntrack",
+            "size": 188416,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "nf_conntrack"
+            ],
+            "name": "nf_defrag_ipv6",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "nf_conntrack"
+            ],
+            "name": "nf_defrag_ipv4",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "nft_compat",
+            "size": 20480,
+            "used_by": 127
+         },
+         {
+            "deps": [],
+            "name": "snd_ctl_led",
+            "size": 24576,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "snd_hda_codec_hdmi",
+            "size": 81920,
+            "used_by": 4
+         },
+         {
+            "deps": [],
+            "name": "binfmt_misc",
+            "size": 28672,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "snd_hda_codec_realtek",
+            "size": 180224,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "nft_compat",
+               "nft_chain_nat",
+               "nft_limit"
+            ],
+            "name": "nf_tables",
+            "size": 303104,
+            "used_by": 744
+         },
+         {
+            "deps": [
+               "snd_hda_codec_realtek"
+            ],
+            "name": "snd_hda_codec_generic",
+            "size": 98304,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "uvcvideo"
+            ],
+            "name": "videobuf2_vmalloc",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "kvm_intel",
+            "size": 380928,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "nft_compat",
+               "nf_tables",
+               "ip_set"
+            ],
+            "name": "nfnetlink",
+            "size": 20480,
+            "used_by": 4
+         },
+         {
+            "deps": [
+               "videobuf2_vmalloc"
+            ],
+            "name": "videobuf2_memops",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "snd_hda_intel",
+            "size": 61440,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "snd_hda_intel"
+            ],
+            "name": "snd_intel_dspcfg",
+            "size": 36864,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "snd_intel_dspcfg"
+            ],
+            "name": "snd_intel_sdw_acpi",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "jitterentropy_rng",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "uvcvideo"
+            ],
+            "name": "videobuf2_v4l2",
+            "size": 36864,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "mei_hdcp",
+            "size": 24576,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "mei_wdt",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "snd_hda_codec_generic",
+               "snd_hda_codec_hdmi",
+               "snd_hda_intel",
+               "snd_hda_codec_realtek"
+            ],
+            "name": "snd_hda_codec",
+            "size": 184320,
+            "used_by": 4
+         },
+         {
+            "deps": [],
+            "name": "nls_ascii",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "drbg",
+            "size": 45056,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "videobuf2_vmalloc",
+               "videobuf2_v4l2",
+               "uvcvideo",
+               "videobuf2_memops"
+            ],
+            "name": "videobuf2_common",
+            "size": 73728,
+            "used_by": 4
+         },
+         {
+            "deps": [],
+            "name": "nls_cp437",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "kvm_intel"
+            ],
+            "name": "kvm",
+            "size": 1146880,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "ansi_cprng",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "snd_hda_codec_generic",
+               "snd_hda_codec_hdmi",
+               "snd_hda_intel",
+               "snd_hda_codec",
+               "snd_hda_codec_realtek"
+            ],
+            "name": "snd_hda_core",
+            "size": 122880,
+            "used_by": 5
+         },
+         {
+            "deps": [
+               "videobuf2_v4l2",
+               "uvcvideo",
+               "videobuf2_common"
+            ],
+            "name": "videodev",
+            "size": 294912,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "kvm"
+            ],
+            "name": "irqbypass",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "vfat",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "iwldvm",
+            "size": 167936,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "msdos",
+               "vfat"
+            ],
+            "name": "fat",
+            "size": 90112,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "snd_hda_codec"
+            ],
+            "name": "snd_hwdep",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "rapl",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "bluetooth"
+            ],
+            "name": "ecdh_generic",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "intel_cstate",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "videodev",
+               "videobuf2_v4l2",
+               "uvcvideo",
+               "videobuf2_common"
+            ],
+            "name": "mc",
+            "size": 81920,
+            "used_by": 4
+         },
+         {
+            "deps": [
+               "ecdh_generic"
+            ],
+            "name": "ecc",
+            "size": 40960,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "iwldvm"
+            ],
+            "name": "mac80211",
+            "size": 1175552,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "intel_uncore",
+            "size": 212992,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "think_lmi",
+            "size": 36864,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "snd_hda_codec_hdmi",
+               "snd_hda_intel",
+               "snd_hda_codec",
+               "snd_hda_core"
+            ],
+            "name": "snd_pcm",
+            "size": 159744,
+            "used_by": 4
+         },
+         {
+            "deps": [],
+            "name": "pcspkr",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "at24",
+            "size": 28672,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "nvidia_modeset"
+            ],
+            "name": "nvidia",
+            "size": 15896576,
+            "used_by": 10
+         },
+         {
+            "deps": [
+               "mac80211"
+            ],
+            "name": "libarc4",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "think_lmi"
+            ],
+            "name": "firmware_attributes_class",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "wmi_bmof",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "thinkpad_acpi",
+            "size": 143360,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "iwldvm"
+            ],
+            "name": "iwlwifi",
+            "size": 360448,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "iTCO_wdt",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "thinkpad_acpi"
+            ],
+            "name": "nvram",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "pktcdvd",
+            "size": 49152,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "snd_seq",
+               "snd_hrtimer",
+               "snd_pcm"
+            ],
+            "name": "snd_timer",
+            "size": 49152,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "thinkpad_acpi"
+            ],
+            "name": "platform_profile",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "iTCO_wdt"
+            ],
+            "name": "intel_pmc_bxt",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "cdc_mbim",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "snd_ctl_led",
+               "snd_hda_codec_generic",
+               "thinkpad_acpi"
+            ],
+            "name": "ledtrig_audio",
+            "size": 16384,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "iTCO_wdt"
+            ],
+            "name": "iTCO_vendor_support",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "mei_me",
+            "size": 53248,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "iTCO_wdt",
+               "mei_wdt"
+            ],
+            "name": "watchdog",
+            "size": 45056,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "cdc_acm",
+            "size": 45056,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "cdc_mbim"
+            ],
+            "name": "cdc_wdm",
+            "size": 32768,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "iwldvm",
+               "iwlwifi",
+               "mac80211"
+            ],
+            "name": "cfg80211",
+            "size": 1146880,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "ipmi_devintf",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "ipmi_devintf",
+               "nvidia"
+            ],
+            "name": "ipmi_msghandler",
+            "size": 73728,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "snd_ctl_led",
+               "snd_hda_codec_generic",
+               "snd_seq",
+               "snd_seq_device",
+               "snd_hda_codec_hdmi",
+               "snd_hwdep",
+               "snd_hda_intel",
+               "snd_hda_codec",
+               "snd_hda_codec_realtek",
+               "snd_timer",
+               "thinkpad_acpi",
+               "snd_pcm"
+            ],
+            "name": "snd",
+            "size": 126976,
+            "used_by": 18
+         },
+         {
+            "deps": [
+               "mei_wdt",
+               "mei_hdcp",
+               "mei_me"
+            ],
+            "name": "mei",
+            "size": 159744,
+            "used_by": 5
+         },
+         {
+            "deps": [
+               "snd_ctl_led",
+               "snd"
+            ],
+            "name": "soundcore",
+            "size": 16384,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "bluetooth",
+               "thinkpad_acpi",
+               "cfg80211"
+            ],
+            "name": "rfkill",
+            "size": 36864,
+            "used_by": 6
+         },
+         {
+            "deps": [],
+            "name": "ac",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "button",
+            "size": 24576,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "joydev",
+            "size": 28672,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "evdev",
+            "size": 28672,
+            "used_by": 53
+         },
+         {
+            "deps": [],
+            "name": "serio_raw",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "sg",
+            "size": 40960,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "coretemp",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "msr",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "i2c_dev",
+            "size": 24576,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "ecryptfs",
+            "size": 126976,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "loop",
+            "size": 32768,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "fuse",
+            "size": 176128,
+            "used_by": 5
+         },
+         {
+            "deps": [],
+            "name": "efi_pstore",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "configfs",
+            "size": 57344,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "efivarfs",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "ip_tables",
+            "size": 36864,
+            "used_by": 8
+         },
+         {
+            "deps": [
+               "xt_conntrack",
+               "nft_compat",
+               "xt_LOG",
+               "xt_tcpudp",
+               "xt_addrtype",
+               "ip6t_rt",
+               "xt_set",
+               "ip6_tables",
+               "ipt_REJECT",
+               "ip_tables",
+               "xt_limit",
+               "xt_hl",
+               "xt_MASQUERADE",
+               "ip6t_REJECT"
+            ],
+            "name": "x_tables",
+            "size": 61440,
+            "used_by": 14
+         },
+         {
+            "deps": [],
+            "name": "autofs4",
+            "size": 53248,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "ext4",
+            "size": 983040,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "crc32c_generic",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "bluetooth",
+               "ext4"
+            ],
+            "name": "crc16",
+            "size": 16384,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "ext4"
+            ],
+            "name": "mbcache",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "ext4"
+            ],
+            "name": "jbd2",
+            "size": 167936,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "btrfs",
+            "size": 1794048,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "btrfs"
+            ],
+            "name": "xor",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "btrfs"
+            ],
+            "name": "raid6_pq",
+            "size": 122880,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "btrfs"
+            ],
+            "name": "zstd_compress",
+            "size": 294912,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "nf_conntrack",
+               "nf_nat",
+               "btrfs",
+               "nf_tables",
+               "xfs"
+            ],
+            "name": "libcrc32c",
+            "size": 16384,
+            "used_by": 5
+         },
+         {
+            "deps": [],
+            "name": "dm_mirror",
+            "size": 28672,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "dm_mirror"
+            ],
+            "name": "dm_region_hash",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "dm_region_hash",
+               "dm_mirror"
+            ],
+            "name": "dm_log",
+            "size": 20480,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "dm_crypt",
+               "dm_log",
+               "dm_mirror"
+            ],
+            "name": "dm_mod",
+            "size": 184320,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "hid_generic",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "sd_mod",
+            "size": 65536,
+            "used_by": 6
+         },
+         {
+            "deps": [
+               "sd_mod"
+            ],
+            "name": "t10_pi",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "crc32_pclmul",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "crc32c_intel",
+            "size": 24576,
+            "used_by": 7
+         },
+         {
+            "deps": [],
+            "name": "crc64_rocksoft_generic",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "t10_pi"
+            ],
+            "name": "crc64_rocksoft",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "t10_pi"
+            ],
+            "name": "crc_t10dif",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "crct10dif_generic",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "crct10dif_pclmul",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "crc64_rocksoft",
+               "crc64_rocksoft_generic"
+            ],
+            "name": "crc64",
+            "size": 20480,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "sr_mod",
+            "size": 28672,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "cdc_mbim"
+            ],
+            "name": "cdc_ncm",
+            "size": 49152,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "crct10dif_generic",
+               "crc_t10dif",
+               "crct10dif_pclmul"
+            ],
+            "name": "crct10dif_common",
+            "size": 16384,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "hfsplus",
+               "pktcdvd",
+               "hfs",
+               "sr_mod"
+            ],
+            "name": "cdrom",
+            "size": 81920,
+            "used_by": 4
+         },
+         {
+            "deps": [
+               "cdc_ncm"
+            ],
+            "name": "cdc_ether",
+            "size": 24576,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "usbhid",
+            "size": 65536,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "cdc_mbim",
+               "cdc_ncm",
+               "cdc_ether"
+            ],
+            "name": "usbnet",
+            "size": 57344,
+            "used_by": 3
+         },
+         {
+            "deps": [],
+            "name": "ghash_clmulni_intel",
+            "size": 16384,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "usbhid",
+               "hid_generic"
+            ],
+            "name": "hid",
+            "size": 159744,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "usbnet"
+            ],
+            "name": "mii",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "i915",
+            "size": 3055616,
+            "used_by": 28
+         },
+         {
+            "deps": [],
+            "name": "sha512_ssse3",
+            "size": 49152,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "sha512_ssse3"
+            ],
+            "name": "sha512_generic",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "sha256_ssse3",
+            "size": 32768,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "sha1_ssse3",
+            "size": 32768,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "i915"
+            ],
+            "name": "drm_buddy",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "i915"
+            ],
+            "name": "i2c_algo_bit",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "i915"
+            ],
+            "name": "drm_display_helper",
+            "size": 184320,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "drm_display_helper",
+               "i915"
+            ],
+            "name": "cec",
+            "size": 61440,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "ahci",
+            "size": 49152,
+            "used_by": 5
+         },
+         {
+            "deps": [
+               "ahci"
+            ],
+            "name": "libahci",
+            "size": 49152,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "aesni_intel",
+            "size": 393216,
+            "used_by": 323667
+         },
+         {
+            "deps": [
+               "cec"
+            ],
+            "name": "rc_core",
+            "size": 69632,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "xhci_pci",
+            "size": 24576,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "libahci",
+               "ahci"
+            ],
+            "name": "libata",
+            "size": 401408,
+            "used_by": 2
+         },
+         {
+            "deps": [
+               "aesni_intel"
+            ],
+            "name": "crypto_simd",
+            "size": 16384,
+            "used_by": 1
+         },
+         {
+            "deps": [],
+            "name": "sdhci_pci",
+            "size": 81920,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "i915"
+            ],
+            "name": "ttm",
+            "size": 94208,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "sdhci_pci"
+            ],
+            "name": "cqhci",
+            "size": 32768,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "crypto_simd",
+               "ghash_clmulni_intel"
+            ],
+            "name": "cryptd",
+            "size": 28672,
+            "used_by": 161834
+         },
+         {
+            "deps": [
+               "sdhci_pci"
+            ],
+            "name": "sdhci",
+            "size": 81920,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "xhci_pci"
+            ],
+            "name": "xhci_hcd",
+            "size": 315392,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "sd_mod",
+               "pktcdvd",
+               "libata",
+               "sg",
+               "sr_mod"
+            ],
+            "name": "scsi_mod",
+            "size": 286720,
+            "used_by": 5
+         },
+         {
+            "deps": [],
+            "name": "psmouse",
+            "size": 184320,
+            "used_by": 0
+         },
+         {
+            "deps": [],
+            "name": "ehci_pci",
+            "size": 20480,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "drm_display_helper",
+               "i915"
+            ],
+            "name": "drm_kms_helper",
+            "size": 212992,
+            "used_by": 2
+         },
+         {
+            "deps": [],
+            "name": "i2c_i801",
+            "size": 36864,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "i2c_i801"
+            ],
+            "name": "i2c_smbus",
+            "size": 20480,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "scsi_mod",
+               "pktcdvd",
+               "libata",
+               "sg",
+               "sr_mod"
+            ],
+            "name": "scsi_common",
+            "size": 16384,
+            "used_by": 5
+         },
+         {
+            "deps": [
+               "ehci_pci"
+            ],
+            "name": "ehci_hcd",
+            "size": 102400,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "sdhci",
+               "cqhci",
+               "sdhci_pci"
+            ],
+            "name": "mmc_core",
+            "size": 217088,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "drm_kms_helper",
+               "drm_display_helper",
+               "drm_buddy",
+               "thinkpad_acpi",
+               "i915",
+               "ttm"
+            ],
+            "name": "drm",
+            "size": 614400,
+            "used_by": 14
+         },
+         {
+            "deps": [
+               "xhci_hcd",
+               "ehci_pci",
+               "usbnet",
+               "usbhid",
+               "cdc_mbim",
+               "cdc_acm",
+               "cdc_ncm",
+               "cdc_wdm",
+               "uvcvideo",
+               "ehci_hcd",
+               "btusb",
+               "xhci_pci",
+               "cdc_ether"
+            ],
+            "name": "usbcore",
+            "size": 348160,
+            "used_by": 13
+         },
+         {
+            "deps": [],
+            "name": "e1000e",
+            "size": 315392,
+            "used_by": 0
+         },
+         {
+            "deps": [
+               "xhci_hcd",
+               "usbcore",
+               "uvcvideo",
+               "ehci_hcd"
+            ],
+            "name": "usb_common",
+            "size": 16384,
+            "used_by": 4
+         },
+         {
+            "deps": [
+               "thinkpad_acpi"
+            ],
+            "name": "battery",
+            "size": 28672,
+            "used_by": 1
+         },
+         {
+            "deps": [
+               "nvidia",
+               "thinkpad_acpi",
+               "i915"
+            ],
+            "name": "video",
+            "size": 65536,
+            "used_by": 3
+         },
+         {
+            "deps": [
+               "video",
+               "wmi_bmof",
+               "think_lmi"
+            ],
+            "name": "wmi",
+            "size": 36864,
+            "used_by": 3
+         }
+      ]
+   },
+   "locale": {
+      "keyboard_config": {
+         "BACKSPACE": "guess",
+         "XKBLAYOUT": "de",
+         "XKBMODEL": "pc105",
+         "XKBOPTIONS": "grp:win_space_toggle",
+         "XKBVARIANT": ""
+      },
+      "timezone": "Europe/Berlin"
+   },
+   "memory": {
+      "active_bytes": 4155617280,
+      "active_kb": 4058220,
+      "anonhugepages_bytes": 1356857344,
+      "anonhugepages_kb": 1325056,
+      "anonpages_bytes": 4631568384,
+      "anonpages_kb": 4523016,
+      "bounce_bytes": 0,
+      "bounce_kb": 0,
+      "buffers_bytes": 773697536,
+      "buffers_kb": 755564,
+      "cached_bytes": 8626458624,
+      "cached_kb": 8424276,
+      "commitlimit_bytes": 10428141568,
+      "commitlimit_kb": 10183732,
+      "committed_as_bytes": 11885551616,
+      "committed_as_kb": 11606984,
+      "directmap2m_bytes": 16523460608,
+      "directmap2m_kb": 16136192,
+      "directmap4k_bytes": 449732608,
+      "directmap4k_kb": 439192,
+      "dirty_bytes": 401408,
+      "dirty_kb": 392,
+      "filehugepages_bytes": 0,
+      "filehugepages_kb": 0,
+      "filepmdmapped_bytes": 0,
+      "filepmdmapped_kb": 0,
+      "hardwarecorrupted_bytes": 0,
+      "hardwarecorrupted_kb": 0,
+      "hugepagesize_bytes": 2097152,
+      "hugepagesize_kb": 2048,
+      "hugetlb_bytes": 0,
+      "hugetlb_kb": 0,
+      "inactive_bytes": 9624309760,
+      "inactive_kb": 9398740,
+      "kernelstack_bytes": 18354176,
+      "kernelstack_kb": 17924,
+      "kreclaimable_bytes": 1040621568,
+      "kreclaimable_kb": 1016232,
+      "mapped_bytes": 786309120,
+      "mapped_kb": 767880,
+      "memavailable_bytes": 10138206208,
+      "memavailable_kb": 9900592,
+      "memfree_bytes": 569937920,
+      "memfree_kb": 556580,
+      "memtotal_bytes": 16561328128,
+      "memtotal_kb": 16173172,
+      "mlocked_bytes": 794624,
+      "mlocked_kb": 776,
+      "nfs_unstable_bytes": 0,
+      "nfs_unstable_kb": 0,
+      "pagetables_bytes": 53993472,
+      "pagetables_kb": 52728,
+      "percpu_bytes": 6193152,
+      "percpu_kb": 6048,
+      "secpagetables_bytes": 0,
+      "secpagetables_kb": 0,
+      "shmem_bytes": 526823424,
+      "shmem_kb": 514476,
+      "shmemhugepages_bytes": 0,
+      "shmemhugepages_kb": 0,
+      "shmempmdmapped_bytes": 0,
+      "shmempmdmapped_kb": 0,
+      "slab_bytes": 1645715456,
+      "slab_kb": 1607144,
+      "sreclaimable_bytes": 1040621568,
+      "sreclaimable_kb": 1016232,
+      "sunreclaim_bytes": 605093888,
+      "sunreclaim_kb": 590912,
+      "swapcached_bytes": 57344,
+      "swapcached_kb": 56,
+      "swapfree_bytes": 2137530368,
+      "swapfree_kb": 2087432,
+      "swaptotal_bytes": 2147479552,
+      "swaptotal_kb": 2097148,
+      "total_gib": "15.42",
+      "unevictable_bytes": 354213888,
+      "unevictable_kb": 345912,
+      "vmallocchunk_bytes": 0,
+      "vmallocchunk_kb": 0,
+      "vmalloctotal_bytes": 35184372087808,
+      "vmalloctotal_kb": 34359738367,
+      "vmallocused_bytes": 92045312,
+      "vmallocused_kb": 89888,
+      "writeback_bytes": 0,
+      "writeback_kb": 0,
+      "writebacktmp_bytes": 0,
+      "writebacktmp_kb": 0,
+      "zswap_bytes": 0,
+      "zswap_kb": 0,
+      "zswapped_bytes": 0,
+      "zswapped_kb": 0
+   },
+   "meta": {
+      "generated_at": "2026-12-28T14:32:03Z",
+      "generator": "collect_system_info.pl 0.1.0",
+      "hostname": "chicagoist",
+      "perl": {
+         "archname": "x86_64-linux-gnu-thread-multi",
+         "version": "5.36.0"
+      },
+      "platform_family": "linux",
+      "schema_version": 1
+   },
+   "motherboard": {
+      "bios_date": "08/07/2019",
+      "bios_vendor": "LENOVO",
+      "bios_version": "G1ETC2WW (2.82 )",
+      "board_name": "2347DE9",
+      "board_vendor": "LENOVO",
+      "board_version": "Not Defined",
+      "chassis_type": "10",
+      "chassis_vendor": "LENOVO",
+      "product_name": "2347DE9",
+      "product_version": "ThinkPad T430",
+      "sys_vendor": "LENOVO"
+   },
+   "network": {
+      "default_routes": [
+         {
+            "dev": "wlp3s0",
+            "dst": "default",
+            "flags": [],
+            "gateway": "192.168.0.1",
+            "metric": 600,
+            "prefsrc": "192.168.0.137",
+            "protocol": "dhcp"
+         }
+      ],
+      "dns_servers": [
+         "192.168.0.1",
+         "1.0.0.1"
+      ],
+      "interfaces": [
+         {
+            "addresses": [
+               {
+                  "address": "172.19.0.1",
+                  "family": "inet",
+                  "label": "br-102f5e456044",
+                  "prefixlen": 16,
+                  "scope": "global"
+               }
+            ],
+            "driver": null,
+            "mac_address": "fa:d1:8a:5c:62:a0",
+            "mtu": 1500,
+            "name": "br-102f5e456044",
+            "operstate": "down",
+            "type": "virtual",
+            "wireless": false
+         },
+         {
+            "addresses": [
+               {
+                  "address": "172.18.0.1",
+                  "family": "inet",
+                  "label": "br-7d74157a79d0",
+                  "prefixlen": 16,
+                  "scope": "global"
+               }
+            ],
+            "driver": null,
+            "mac_address": "5a:3d:e4:72:38:54",
+            "mtu": 1500,
+            "name": "br-7d74157a79d0",
+            "operstate": "down",
+            "type": "virtual",
+            "wireless": false
+         },
+         {
+            "addresses": [
+               {
+                  "address": "172.17.0.1",
+                  "family": "inet",
+                  "label": "docker0",
+                  "prefixlen": 16,
+                  "scope": "global"
+               }
+            ],
+            "driver": null,
+            "mac_address": "56:5a:08:7a:d7:57",
+            "mtu": 1500,
+            "name": "docker0",
+            "operstate": "down",
+            "type": "virtual",
+            "wireless": false
+         },
+         {
+            "addresses": [],
+            "driver": "e1000e",
+            "mac_address": "28:d2:44:25:62:53",
+            "mtu": 1500,
+            "name": "enp0s25",
+            "operstate": "down",
+            "pci_slot": "0000:00:19.0",
+            "type": "ethernet",
+            "wireless": false
+         },
+         {
+            "addresses": [
+               {
+                  "address": "127.0.0.1",
+                  "family": "inet",
+                  "label": "lo",
+                  "prefixlen": 8,
+                  "scope": "host"
+               },
+               {
+                  "address": "::1",
+                  "family": "inet6",
+                  "label": null,
+                  "prefixlen": 128,
+                  "scope": "host"
+               }
+            ],
+            "driver": null,
+            "mac_address": "00:00:00:00:00:00",
+            "mtu": 65536,
+            "name": "lo",
+            "operstate": "unknown",
+            "type": "virtual",
+            "wireless": false
+         },
+         {
+            "addresses": [
+               {
+                  "address": "192.168.0.137",
+                  "family": "inet",
+                  "label": "wlp3s0",
+                  "prefixlen": 24,
+                  "scope": "global"
+               },
+               {
+                  "address": "2a02:3037:269:6a5b:b761:f57:b7f6:655b",
+                  "family": "inet6",
+                  "label": null,
+                  "prefixlen": 64,
+                  "scope": "global"
+               },
+               {
+                  "address": "2a02:3037:277:fe2:6477:a3fa:af79:d468",
+                  "family": "inet6",
+                  "label": null,
+                  "prefixlen": 64,
+                  "scope": "global"
+               },
+               {
+                  "address": "fe80::998b:c50a:b7cf:9fe6",
+                  "family": "inet6",
+                  "label": null,
+                  "prefixlen": 64,
+                  "scope": "link"
+               }
+            ],
+            "driver": "iwlwifi",
+            "mac_address": "08:11:96:7f:e7:2c",
+            "mtu": 1500,
+            "name": "wlp3s0",
+            "operstate": "up",
+            "pci_slot": "0000:03:00.0",
+            "type": "wifi",
+            "wireless": true
+         },
+         {
+            "addresses": [],
+            "driver": "cdc_ncm",
+            "mac_address": "02:15:e0:ec:01:00",
+            "mtu": 1500,
+            "name": "wwx0215e0ec0100",
+            "operstate": "down",
+            "pci_slot": "3-4:1.6",
+            "type": "wwan",
+            "wireless": false
+         }
+      ]
+   },
+   "pci": {
+      "devices": [
+         {
+            "class": "Host bridge [0600]",
+            "device_id": "0154",
+            "driver": "ivb_uncore",
+            "name": "Intel Corporation 3rd Gen Core processor DRAM Controller",
+            "revision": "09",
+            "slot": "00:00.0",
+            "subsystem": "Lenovo 3rd Gen Core processor DRAM Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "PCI bridge [0604]",
+            "device_id": "0151",
+            "driver": "pcieport",
+            "name": "Intel Corporation Xeon E3-1200 v2/3rd Gen Core processor PCI Express Root Port",
+            "revision": "09",
+            "slot": "00:01.0",
+            "subsystem": "Lenovo Xeon E3-1200 v2/3rd Gen Core processor PCI Express Root Port [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "VGA compatible controller [0300]",
+            "device_id": "0166",
+            "driver": "i915",
+            "modules": [
+               "i915"
+            ],
+            "name": "Intel Corporation 3rd Gen Core processor Graphics Controller",
+            "revision": "09",
+            "slot": "00:02.0",
+            "subsystem": "Lenovo 3rd Gen Core processor Graphics Controller [17aa:21f4]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "USB controller [0c03]",
+            "device_id": "1e31",
+            "driver": "xhci_hcd",
+            "modules": [
+               "xhci_pci"
+            ],
+            "name": "Intel Corporation 7 Series/C210 Series Chipset Family USB xHCI Host Controller",
+            "revision": "04",
+            "slot": "00:14.0",
+            "subsystem": "Lenovo ThinkPad T430 [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "Communication controller [0780]",
+            "device_id": "1e3a",
+            "driver": "mei_me",
+            "modules": [
+               "mei_me"
+            ],
+            "name": "Intel Corporation 7 Series/C216 Chipset Family MEI Controller #1",
+            "revision": "04",
+            "slot": "00:16.0",
+            "subsystem": "Lenovo 7 Series/C216 Chipset Family MEI Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "Ethernet controller [0200]",
+            "device_id": "1502",
+            "driver": "e1000e",
+            "modules": [
+               "e1000e"
+            ],
+            "name": "Intel Corporation 82579LM Gigabit Network Connection (Lewisville)",
+            "revision": "04",
+            "slot": "00:19.0",
+            "subsystem": "Lenovo 82579LM Gigabit Network Connection (Lewisville) [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "USB controller [0c03]",
+            "device_id": "1e2d",
+            "driver": "ehci-pci",
+            "modules": [
+               "ehci_pci"
+            ],
+            "name": "Intel Corporation 7 Series/C216 Chipset Family USB Enhanced Host Controller #2",
+            "revision": "04",
+            "slot": "00:1a.0",
+            "subsystem": "Lenovo 7 Series/C216 Chipset Family USB Enhanced Host Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "Audio device [0403]",
+            "device_id": "1e20",
+            "driver": "snd_hda_intel",
+            "modules": [
+               "snd_hda_intel"
+            ],
+            "name": "Intel Corporation 7 Series/C216 Chipset Family High Definition Audio Controller",
+            "revision": "04",
+            "slot": "00:1b.0",
+            "subsystem": "Lenovo 7 Series/C216 Chipset Family High Definition Audio Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "PCI bridge [0604]",
+            "device_id": "1e10",
+            "driver": "pcieport",
+            "name": "Intel Corporation 7 Series/C216 Chipset Family PCI Express Root Port 1",
+            "revision": "c4",
+            "slot": "00:1c.0",
+            "subsystem": "Lenovo 7 Series/C216 Chipset Family PCI Express Root Port 1 [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "PCI bridge [0604]",
+            "device_id": "1e12",
+            "driver": "pcieport",
+            "name": "Intel Corporation 7 Series/C210 Series Chipset Family PCI Express Root Port 2",
+            "revision": "c4",
+            "slot": "00:1c.1",
+            "subsystem": "Lenovo 7 Series/C210 Series Chipset Family PCI Express Root Port 2 [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "PCI bridge [0604]",
+            "device_id": "1e14",
+            "driver": "pcieport",
+            "name": "Intel Corporation 7 Series/C210 Series Chipset Family PCI Express Root Port 3",
+            "revision": "c4",
+            "slot": "00:1c.2",
+            "subsystem": "Lenovo 7 Series/C210 Series Chipset Family PCI Express Root Port 3 [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "USB controller [0c03]",
+            "device_id": "1e26",
+            "driver": "ehci-pci",
+            "modules": [
+               "ehci_pci"
+            ],
+            "name": "Intel Corporation 7 Series/C216 Chipset Family USB Enhanced Host Controller #1",
+            "revision": "04",
+            "slot": "00:1d.0",
+            "subsystem": "Lenovo 7 Series/C216 Chipset Family USB Enhanced Host Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "ISA bridge [0601]",
+            "device_id": "1e55",
+            "driver": "lpc_ich",
+            "name": "Intel Corporation QM77 Express Chipset LPC Controller",
+            "revision": "04",
+            "slot": "00:1f.0",
+            "subsystem": "Lenovo QM77 Express Chipset LPC Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "SATA controller [0106]",
+            "device_id": "1e03",
+            "driver": "ahci",
+            "modules": [
+               "ahci"
+            ],
+            "name": "Intel Corporation 7 Series Chipset Family 6-port SATA Controller [AHCI mode]",
+            "revision": "04",
+            "slot": "00:1f.2",
+            "subsystem": "Lenovo 7 Series Chipset Family 6-port SATA Controller [AHCI mode] [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "SMBus [0c05]",
+            "device_id": "1e22",
+            "driver": "i801_smbus",
+            "modules": [
+               "i2c_i801"
+            ],
+            "name": "Intel Corporation 7 Series/C216 Chipset Family SMBus Controller",
+            "revision": "04",
+            "slot": "00:1f.3",
+            "subsystem": "Lenovo 7 Series/C216 Chipset Family SMBus Controller [17aa:21f3]",
+            "vendor_id": "8086"
+         },
+         {
+            "class": "VGA compatible controller [0300]",
+            "device_id": "0def",
+            "driver": "nvidia",
+            "modules": [
+               "nvidia"
+            ],
+            "name": "NVIDIA Corporation GF108M [NVS 5400M]",
+            "revision": "a1",
+            "slot": "01:00.0",
+            "subsystem": "Lenovo GF108M [NVS 5400M] [17aa:21f4]",
+            "vendor_id": "10de"
+         },
+         {
+            "class": "Audio device [0403]",
+            "device_id": "0bea",
+            "driver": "snd_hda_intel",
+            "modules": [
+               "snd_hda_intel"
+            ],
+            "name": "NVIDIA Corporation GF108 High Definition Audio Controller",
+            "revision": "a1",
+            "slot": "01:00.1",
+            "subsystem": "Lenovo GF108 High Definition Audio Controller [17aa:21f4]",
+            "vendor_id": "10de"
+         },
+         {
+            "class": "System peripheral [0880]",
+            "device_id": "e822",
+            "driver": "sdhci-pci",
+            "modules": [
+               "sdhci_pci"
+            ],
+            "name": "Ricoh Co Ltd MMC/SD Host Controller",
+            "revision": "07",
+            "slot": "02:00.0",
+            "subsystem": "Lenovo MMC/SD Host Controller [17aa:21f3]",
+            "vendor_id": "1180"
+         },
+         {
+            "class": "Network controller [0280]",
+            "device_id": "0085",
+            "driver": "iwlwifi",
+            "modules": [
+               "iwlwifi"
+            ],
+            "name": "Intel Corporation Centrino Advanced-N 6205 [Taylor Peak]",
+            "revision": "34",
+            "slot": "03:00.0",
+            "subsystem": "Intel Corporation Centrino Advanced-N 6205 (802.11a/b/g/n) [8086:1311]",
+            "vendor_id": "8086"
+         }
+      ]
+   },
+   "platform": {
+      "distribution": "LMDE 6 (faye)",
+      "machine": "x86_64",
+      "nodename": "chicagoist",
+      "os_family": "linux",
+      "os_release": {
+         "BUG_REPORT_URL": "http://linuxmint-troubleshooting-guide.readthedocs.io/en/latest/",
+         "DEBIAN_CODENAME": "bookworm",
+         "HOME_URL": "https://www.linuxmint.com/",
+         "ID": "linuxmint",
+         "ID_LIKE": "debian",
+         "NAME": "LMDE",
+         "PRETTY_NAME": "LMDE 6 (faye)",
+         "PRIVACY_POLICY_URL": "https://www.linuxmint.com/",
+         "SUPPORT_URL": "https://forums.linuxmint.com/",
+         "VERSION": "6 (faye)",
+         "VERSION_CODENAME": "faye",
+         "VERSION_ID": "6"
+      },
+      "perl_archname": "x86_64-linux-gnu-thread-multi",
+      "release": "6.1.159-nvidia-legacy-390xx-390.157",
+      "sysname": "Linux",
+      "version": "#4 SMP PREEMPT_DYNAMIC Sat Feb  7 23:45:53 CET 2026"
+   },
+   "storage": {
+      "devices": [
+         {
+            "children": [
+               {
+                  "fstype": "vfat",
+                  "kname": "sda1",
+                  "label": "ESP",
+                  "model": null,
+                  "mountpoint": null,
+                  "name": "sda1",
+                  "partuuid": "fc5c5fa4-cfa5-4080-b546-57afd6812665",
+                  "path": "/dev/sda1",
+                  "rota": false,
+                  "serial": null,
+                  "size": 104857600,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "044C-31BE"
+               },
+               {
+                  "fstype": null,
+                  "kname": "sda2",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": null,
+                  "name": "sda2",
+                  "partuuid": "0819f2b1-6b60-4546-b665-3b7ad0208199",
+                  "path": "/dev/sda2",
+                  "rota": false,
+                  "serial": null,
+                  "size": 16777216,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": null
+               },
+               {
+                  "fstype": "ntfs",
+                  "kname": "sda3",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": "/media/legioner/90C66A27C66A0DB2",
+                  "name": "sda3",
+                  "partuuid": "c4ced6c0-1a00-430e-98ed-348132fa590e",
+                  "path": "/dev/sda3",
+                  "rota": false,
+                  "serial": null,
+                  "size": 237304617472,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "90C66A27C66A0DB2"
+               },
+               {
+                  "fstype": "ntfs",
+                  "kname": "sda4",
+                  "label": "NEW VOLUME",
+                  "model": null,
+                  "mountpoint": null,
+                  "name": "sda4",
+                  "partuuid": "bae7ba96-3fd3-45a2-a064-8b270072c90f",
+                  "path": "/dev/sda4",
+                  "rota": false,
+                  "serial": null,
+                  "size": 8388608000,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "C4A67409A673FA6E"
+               },
+               {
+                  "fstype": "ntfs",
+                  "kname": "sda5",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": null,
+                  "name": "sda5",
+                  "partuuid": "31643c94-920d-4fb5-9571-324b875030e8",
+                  "path": "/dev/sda5",
+                  "rota": false,
+                  "serial": null,
+                  "size": 533725184,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "220463F00463C57F"
+               },
+               {
+                  "fstype": "vfat",
+                  "kname": "sda6",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": "/boot/efi",
+                  "name": "sda6",
+                  "partuuid": "80efbf64-1186-432e-8088-065284e6acb1",
+                  "path": "/dev/sda6",
+                  "rota": false,
+                  "serial": null,
+                  "size": 536870912,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "0280-0AF6"
+               },
+               {
+                  "fstype": "ext4",
+                  "kname": "sda8",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": "/",
+                  "name": "sda8",
+                  "partuuid": "aebf2225-1097-4d17-ac83-3c8161c7cbf7",
+                  "path": "/dev/sda8",
+                  "rota": false,
+                  "serial": null,
+                  "size": 101055463424,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "ed2e20a1-8f45-43e4-8916-258ffb4628ff"
+               },
+               {
+                  "fstype": "ext4",
+                  "kname": "sda9",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": "/home",
+                  "name": "sda9",
+                  "partuuid": "5c2d220d-c807-4c29-9cdf-e24e3d9b5c2c",
+                  "path": "/dev/sda9",
+                  "rota": false,
+                  "serial": null,
+                  "size": 150543007744,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "d48a6b85-0258-4f3b-97fa-6d450ad91eba"
+               },
+               {
+                  "fstype": "ext4",
+                  "kname": "sda10",
+                  "label": null,
+                  "model": null,
+                  "mountpoint": "/var/log",
+                  "name": "sda10",
+                  "partuuid": "7af6a3a9-4630-4fb7-81a6-6186e6f72b56",
+                  "path": "/dev/sda10",
+                  "rota": false,
+                  "serial": null,
+                  "size": 1621098496,
+                  "tran": null,
+                  "type": "part",
+                  "uuid": "2acb0277-be0a-4d52-9219-c13f997a9ea8"
+               }
+            ],
+            "fstype": null,
+            "kname": "sda",
+            "label": null,
+            "model": "INTENSO SSD",
+            "mountpoint": null,
+            "name": "sda",
+            "partuuid": null,
+            "path": "/dev/sda",
+            "rota": false,
+            "serial": "AA000000000000000812",
+            "size": 500107862016,
+            "tran": "sata",
+            "type": "disk",
+            "uuid": null
+         },
+         {
+            "fstype": null,
+            "kname": "sr0",
+            "label": null,
+            "model": "HL-DT-ST DVDRAM GT80N",
+            "mountpoint": null,
+            "name": "sr0",
+            "partuuid": null,
+            "path": "/dev/sr0",
+            "rota": true,
+            "serial": "M8N21AF2058",
+            "size": 1073741312,
+            "tran": "sata",
+            "type": "rom",
+            "uuid": null
+         },
+         {
+            "fstype": null,
+            "kname": "zram0",
+            "label": null,
+            "model": null,
+            "mountpoint": "[SWAP]",
+            "name": "zram0",
+            "partuuid": null,
+            "path": "/dev/zram0",
+            "rota": false,
+            "serial": null,
+            "size": 2147483648,
+            "tran": null,
+            "type": "disk",
+            "uuid": null
+         }
+      ],
+      "source": "lsblk"
+   },
+   "usb": {
+      "devices": [
+         {
+            "bus": 2,
+            "description": "SiGma Micro HID controller",
+            "device": 3,
+            "product_id": "0003",
+            "vendor_id": "1c4f"
+         },
+         {
+            "bus": 2,
+            "description": "Intel Corp. Integrated Rate Matching Hub",
+            "device": 2,
+            "product_id": "0024",
+            "vendor_id": "8087"
+         },
+         {
+            "bus": 2,
+            "description": "Linux Foundation 2.0 root hub",
+            "device": 1,
+            "product_id": "0002",
+            "vendor_id": "1d6b"
+         },
+         {
+            "bus": 1,
+            "description": "Chicony Electronics Co., Ltd thinkpad t430s camera",
+            "device": 5,
+            "product_id": "b2da",
+            "vendor_id": "04f2"
+         },
+         {
+            "bus": 1,
+            "description": "Lenovo Black Silk Keyboard",
+            "device": 3,
+            "product_id": "602d",
+            "vendor_id": "17ef"
+         },
+         {
+            "bus": 1,
+            "description": "Intel Corp. Integrated Rate Matching Hub",
+            "device": 2,
+            "product_id": "0024",
+            "vendor_id": "8087"
+         },
+         {
+            "bus": 1,
+            "description": "Linux Foundation 2.0 root hub",
+            "device": 1,
+            "product_id": "0002",
+            "vendor_id": "1d6b"
+         },
+         {
+            "bus": 4,
+            "description": "Linux Foundation 3.0 root hub",
+            "device": 1,
+            "product_id": "0003",
+            "vendor_id": "1d6b"
+         },
+         {
+            "bus": 3,
+            "description": "Ericsson Business Mobile Networks BV H5321 gw Mobile Broadband Module",
+            "device": 12,
+            "product_id": "1926",
+            "vendor_id": "0bdb"
+         },
+         {
+            "bus": 3,
+            "description": "Linux Foundation 2.0 root hub",
+            "device": 1,
+            "product_id": "0002",
+            "vendor_id": "1d6b"
+         }
+      ],
+      "source": "lsusb"
+   }
+}

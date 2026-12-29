@@ -1,0 +1,13 @@
+{
+   "desktop_environment" : "sway",
+   "display_manager" : "greetd",
+   "display_server" : "wayland",
+   "form_factor" : "vm",
+   "hostname" : "gentoo-test",
+   "kernel_build" : "binary",
+   "source_strategy" : "compile_core_binary_heavy",
+   "target_disk" : "/dev/sda",
+   "terminal" : "foot",
+   "timezone" : "UTC",
+   "window_manager" : "sway"
+}

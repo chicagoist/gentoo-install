@@ -1,0 +1,49 @@
+# Minimal XFCE + modern desktop USE flags for ThinkPad T430 (VM: VIDEO_CARDS=intel).
+# Kept in sync with /etc/portage/package.use/T430_xfce written by
+# vm-demo/scripts/install_desktop_T430.sh.
+x11-base/xorg-server elogind udev xorg
+media-libs/mesa X llvm opengl proprietary-codecs sysprof vulkan wayland zstd -debug -lm-sensors -opencl -test -unwind -vaapi -valgrind
+x11-libs/libdrm -doc -test -tools -udev -valgrind
+x11-drivers/xf86-input-libinput
+x11-libs/gtk+ X
+x11-libs/gtk+:3 X
+x11-libs/cairo X
+media-libs/freetype harfbuzz
+media-libs/libglvnd X
+sys-auth/pambase elogind
+sys-auth/elogind acl pam -policykit -audit -cgroup-hybrid -debug -doc -selinux -test
+xfce-base/libxfce4windowing X
+xfce-base/xfce4-session X -elogind -policykit -xscreensaver
+xfce-base/xfwm4 X
+xfce-base/xfce4-panel X -dbusmenu -introspection
+xfce-base/xfce4-settings X
+xfce-base/xfce4-appfinder X
+xfce-base/libxfce4ui X
+xfce-base/exo X
+xfce-base/garcon X
+x11-terms/xfce4-terminal X
+# NetworkManager + applet (Wi-Fi: wpa_supplicant/iw; no ModemManager/PPP/Bluetooth)
+net-misc/networkmanager elogind policykit dhcpcd wifi wext tools -modemmanager -ppp -bluetooth -audit -teamd -ovs -iptables -nftables -nbft -psl -resolvconf -syslog -selinux -systemd -vala -gtk-doc -debug -test -ofono -connection-sharing -clat
+gnome-extra/nm-applet -appindicator -modemmanager -teamd -selinux
+net-wireless/wpa_supplicant dbus
+# Polkit, udisks, gvfs and sudo
+sys-auth/polkit elogind -systemd -examples -pam -selinux
+sys-fs/udisks elogind -systemd -lvm -smart -debug
+gnome-base/gvfs udisks udev elogind -gcr -keyring -gnome-online-accounts -archive -afp -bluray -cdda -fuse -gphoto2 -ios -mtp -nfs -onedrive -policykit -samba -sftp -systemd -zeroconf -http
+app-admin/sudo -sendmail
+# Thunar: udisks + volman; no trash plugin/exif/libnotify/pcre
+xfce-base/thunar udisks -exif -introspection -libnotify -pcre -trash-panel-plugin
+xfce-base/thunar-volman -libnotify
+xfce-base/tumbler jpeg -curl -epub -ffmpeg -gstreamer -gtk-doc -odf -pdf -raw
+x11-themes/elementary-xfce-icon-theme
+# Power management and screensaver
+xfce-base/xfce4-power-manager X policykit -wayland
+sys-power/upower elogind -systemd
+xfce-extra/xfce4-screensaver X elogind -systemd -wayland -pam
+# Audio: PulseAudio only (PipeWire is not installed to avoid a duplicate stack)
+xfce-extra/xfce4-pulseaudio-plugin -keybinder -libcanberra -libnotify
+media-sound/pulseaudio-daemon X dbus glib elogind -alsa-plugin -systemd -valgrind -bluetooth -equalizer -fftw -gstreamer -jack -lirc -aptx -ldac -ofono-headset -oss -sox -ssl -tcpd -webrtc-aec -zeroconf -system-wide
+media-libs/libpulse X dbus glib -systemd -valgrind -gtk -selinux
+app-crypt/gcr gtk
+sys-firmware/intel-microcode initramfs
+x11-drivers/nvidia-drivers -X

@@ -1,0 +1,166 @@
+#!/bin/bash
+# install_desktop_T430.sh - install the minimal modern XFCE desktop and
+# system helpers for ThinkPad T430 (run as root inside the target system).
+# Idempotent: configures USE flags, services, sudo, zram swap and microcode.
+set -u
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export TERM=linux
+
+step() { echo; echo "### $*"; }
+warn() { echo "WARN: $*"; }
+die()  { echo "ERROR: $*"; exit 1; }
+
+[ -f /etc/portage/make.conf ] || die "not inside the target Gentoo system"
+
+step "T430 desktop: USE flags, licenses and package list"
+mkdir -p /etc/portage/package.use /etc/portage/package.license
+cat > /etc/portage/package.use/T430_xfce <<'EOF'
+# Minimal XFCE + modern desktop packages for ThinkPad T430 (VM: VIDEO_CARDS=intel).
+x11-base/xorg-server elogind udev xorg
+media-libs/mesa X llvm opengl proprietary-codecs sysprof vulkan wayland zstd -debug -lm-sensors -opencl -test -unwind -vaapi -valgrind
+x11-libs/libdrm -doc -test -tools -udev -valgrind
+x11-drivers/xf86-input-libinput
+x11-libs/gtk+ X
+x11-libs/gtk+:3 X
+x11-libs/cairo X
+media-libs/freetype harfbuzz
+media-libs/libglvnd X
+sys-auth/pambase elogind
+sys-auth/elogind acl pam -policykit -audit -cgroup-hybrid -debug -doc -selinux -test
+xfce-base/libxfce4windowing X
+xfce-base/xfce4-session X -elogind -policykit -xscreensaver
+xfce-base/xfwm4 X
+xfce-base/xfce4-panel X -dbusmenu -introspection
+xfce-base/xfce4-settings X
+xfce-base/xfce4-appfinder X
+xfce-base/libxfce4ui X
+xfce-base/exo X
+xfce-base/garcon X
+x11-terms/xfce4-terminal X
+# NetworkManager + applet (Wi-Fi: wpa_supplicant/iw; no ModemManager/PPP/Bluetooth)
+net-misc/networkmanager elogind policykit dhcpcd wifi wext tools -modemmanager -ppp -bluetooth -audit -teamd -ovs -iptables -nftables -nbft -psl -resolvconf -syslog -selinux -systemd -vala -gtk-doc -debug -test -ofono -connection-sharing -clat
+gnome-extra/nm-applet -appindicator -modemmanager -teamd -selinux
+net-wireless/wpa_supplicant dbus
+# Polkit, udisks, gvfs and sudo
+sys-auth/polkit elogind -systemd -examples -pam -selinux
+sys-fs/udisks elogind -systemd -lvm -smart -debug
+gnome-base/gvfs udisks udev elogind -gcr -keyring -gnome-online-accounts -archive -afp -bluray -cdda -fuse -gphoto2 -ios -mtp -nfs -onedrive -policykit -samba -sftp -systemd -zeroconf -http
+app-admin/sudo -sendmail
+# Thunar: udisks + volman; no trash plugin/exif/libnotify/pcre
+xfce-base/thunar udisks -exif -introspection -libnotify -pcre -trash-panel-plugin
+xfce-base/thunar-volman -libnotify
+xfce-base/tumbler jpeg -curl -epub -ffmpeg -gstreamer -gtk-doc -odf -pdf -raw
+x11-themes/elementary-xfce-icon-theme
+# Power management and screensaver
+xfce-base/xfce4-power-manager X policykit -wayland
+sys-power/upower elogind -systemd
+xfce-extra/xfce4-screensaver X elogind -systemd -wayland -pam
+# Audio: PulseAudio only (PipeWire is not installed to avoid a duplicate stack)
+xfce-extra/xfce4-pulseaudio-plugin -keybinder -libcanberra -libnotify
+media-sound/pulseaudio-daemon X dbus glib elogind -alsa-plugin -systemd -valgrind -bluetooth -equalizer -fftw -gstreamer -jack -lirc -aptx -ldac -ofono-headset -oss -sox -ssl -tcpd -webrtc-aec -zeroconf -system-wide
+media-libs/libpulse X dbus glib -systemd -valgrind -gtk -selinux
+app-crypt/gcr gtk
+sys-firmware/intel-microcode initramfs
+x11-drivers/nvidia-drivers -X
+EOF
+cat > /etc/portage/package.license/T430_intel_microcode <<'EOF'
+sys-firmware/intel-microcode intel-ucode
+EOF
+
+DESKTOP_PKGS="
+x11-base/xorg-server x11-apps/xinit x11-apps/xauth
+x11-drivers/xf86-input-libinput sys-apps/dbus
+xfce-base/xfce4-session xfce-base/xfwm4 xfce-base/xfce4-panel
+xfce-base/xfce4-settings xfce-base/xfce4-appfinder
+xfce-base/thunar x11-terms/xfce4-terminal
+net-misc/networkmanager gnome-extra/nm-applet
+net-wireless/wpa_supplicant net-wireless/iw
+sys-auth/polkit xfce-base/xfce4-polkit
+net-misc/chrony media-sound/alsa-utils
+media-sound/pulseaudio-daemon xfce-extra/xfce4-pulseaudio-plugin
+xfce-base/xfce4-power-manager sys-power/upower xfce-extra/xfce4-battery-plugin
+xfce-extra/xfce4-screensaver
+sys-fs/udisks gnome-base/gvfs
+xfce-base/thunar-volman xfce-base/tumbler
+x11-themes/elementary-xfce-icon-theme
+app-admin/sudo sys-firmware/intel-microcode
+sys-block/zram-init
+"
+
+step "T430 desktop: emerge minimal desktop and helpers"
+# Old unused bin-kernel and old XFCE marker files are not needed.
+emerge --deselect sys-kernel/gentoo-kernel-bin >/dev/null 2>&1 || true
+rm -f /etc/portage/make.conf.T430_xfce
+# shellcheck disable=SC2086
+emerge --getbinpkg --binpkg-respect-use=y $DESKTOP_PKGS
+rc=$?
+[ "$rc" -eq 0 ] || die "emerge failed with rc=$rc"
+
+step "T430 desktop: sudo for wheel"
+mkdir -p /etc/sudoers.d
+cat > /etc/sudoers.d/10-wheel <<'EOF'
+%wheel ALL=(ALL:ALL) ALL
+EOF
+chmod 0440 /etc/sudoers.d/10-wheel
+if id legioner >/dev/null 2>&1; then
+    ADD_GROUPS=""
+    for g in wheel audio cdrom video usb input plugdev; do
+        grep -q "^$g:" /etc/group && ADD_GROUPS="${ADD_GROUPS:+$ADD_GROUPS,}$g"
+    done
+    [ -n "$ADD_GROUPS" ] && usermod -aG "$ADD_GROUPS" legioner 2>&1 || true
+fi
+
+step "T430 desktop: zram swap instead of swapfile/partition"
+if [ -f /swapfile ]; then
+    swapoff /swapfile 2>/dev/null || true
+    rm -f /swapfile
+fi
+if [ -f /etc/fstab ]; then
+    sed -i '/^[^#].*swap[[:space:]]/d; /^\/swapfile[[:space:]]/d' /etc/fstab
+fi
+cat > /etc/conf.d/zram-init <<'EOF'
+# T430: swap in RAM via zram (created at boot, no disk swapfile/partition).
+load_on_start=yes
+unload_on_stop=no
+num_devices=1
+type0=swap
+flag0=100
+# 50% of RAM, clamped to 1024..8192 MB.
+size0=$(awk '/^MemTotal:/ { m=int($2/1024/2); if (m>8192) m=8192; if (m<1024) m=1024; print m }' /proc/meminfo)
+algo0=zstd
+labl0=zram_swap
+EOF
+rm -f /etc/local.d/10-T430-resume.start 2>/dev/null || true
+if [ -x /etc/init.d/zram-init ]; then
+    rc-update add zram-init boot >/dev/null 2>&1 || true
+fi
+rc-update del swap boot >/dev/null 2>&1 || true
+
+step "T430 desktop: services"
+for pair in "dbus default" "elogind boot" "polkitd default" "NetworkManager default" "chronyd default" "thinkfan default" "local default"; do
+    set -- $pair
+    if [ -x "/etc/init.d/$1" ]; then
+        rc-update add "$1" "$2" >/dev/null 2>&1 || true
+    else
+        warn "init script not found: $1"
+    fi
+done
+# NetworkManager replaces dhcpcd for wired and wireless connections.
+rc-update del dhcpcd default >/dev/null 2>&1 || true
+
+step "T430 desktop: intel-microcode and GRUB"
+# sys-firmware/intel-microcode[initramfs] creates /boot/intel-uc.img.
+# GRUB 2 detects that file name automatically in grub-mkconfig.
+if command -v grub-mkconfig >/dev/null 2>&1 && [ -f /boot/grub/grub.cfg ]; then
+    grub-mkconfig -o /boot/grub/grub.cfg >/tmp/t430-grub.log 2>&1 || warn "grub-mkconfig failed"
+    grep -q 'intel-uc.img' /boot/grub/grub.cfg && echo "GRUB: intel-uc.img found" || warn "intel-uc.img is not in grub.cfg"
+fi
+
+step "T430 desktop: summary"
+command -v thunar; command -v nmcli; command -v nm-applet; command -v sudo
+ls -lh /boot/intel-uc.img 2>/dev/null || warn "/boot/intel-uc.img not found"
+rc-update show 2>/dev/null | grep -E 'dbus|elogind|polkitd|NetworkManager|chronyd|thinkfan|zram-init|dhcpcd' || true
+grep -nE 'swap' /etc/fstab || true
+rm -rf /var/cache/binhost/gentoo/* /var/tmp/portage/* 2>/dev/null || true
+sync
+echo "T430_DESKTOP_INSTALL_OK"
