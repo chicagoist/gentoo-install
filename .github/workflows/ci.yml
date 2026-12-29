@@ -37,7 +37,9 @@ jobs:
       - name: Perl syntax
         run: |
           set -eu
-          for f in vm-demo/scripts/*.pl *.pl tools/gentoo-install-skills/scripts/*.pl; do
+          for f in vm-demo/scripts/*.pl collect_system_info.pl \
+            tools/gentoo-install-skills/scripts/gentoo_profile.pl \
+            tools/gentoo-install-skills/scripts/collect_system_info.pl; do
             echo "perl -c $f"
             perl -c "$f"
           done

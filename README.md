@@ -127,7 +127,9 @@ tools/gentoo-install-skills/  генератор профиля, сбор фак
 
 ```sh
 for f in vm-demo/scripts/*.sh; do bash -n "$f" || exit 1; done
-for f in vm-demo/scripts/*.pl *.pl tools/gentoo-install-skills/scripts/*.pl; do
+for f in vm-demo/scripts/*.pl collect_system_info.pl \
+    tools/gentoo-install-skills/scripts/gentoo_profile.pl \
+    tools/gentoo-install-skills/scripts/collect_system_info.pl; do
     perl -c "$f" || exit 1
 done
 sh tools/gentoo-install-skills/tests/smoke.sh
