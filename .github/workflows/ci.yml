@@ -60,5 +60,10 @@ jobs:
             perl -MJSON::PP -e 'local $/; open my $h, "<", $ARGV[0] or die $!; decode_json(<$h>);' "$f"
           done
 
+      - name: Install cpanminus for the wiki fetcher
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+
       - name: Profile tool smoke tests
         run: sh tools/gentoo-install-skills/tests/smoke.sh
