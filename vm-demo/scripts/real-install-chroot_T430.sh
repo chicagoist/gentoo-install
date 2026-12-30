@@ -47,15 +47,17 @@ step "T430: updating @system and @world (system compiled, rest binary)"
 emerge -vuDN @world || die "@world update failed"
 # The old bin-kernel is not used (kernel 6.1 is built manually).
 emerge --deselect sys-kernel/gentoo-kernel-bin >/dev/null 2>&1 || true
-HELPERS="app-laptop/thinkfan media-fonts/terminus-font sys-block/zram-init sys-boot/grub net-misc/dhcpcd sys-fs/dosfstools"
+HELPERS="app-laptop/thinkfan media-fonts/terminus-font sys-block/zram-init sys-boot/grub net-misc/dhcpcd sys-fs/dosfstools sys-kernel/dracut"
 if grep -qE '[[:space:]]btrfs[[:space:]]' /etc/fstab 2>/dev/null; then
     HELPERS="$HELPERS sys-fs/btrfs-progs"
 fi
 emerge --noreplace --getbinpkg --binpkg-respect-use=y $HELPERS || warn "some helper packages failed"
 
-step "T430: kernel 6.1 sources and manual build"
-emerge --noreplace sys-kernel/gentoo-sources:6.1 || die "cannot install gentoo-sources:6.1"
-KSRC=$(ls -d /usr/src/linux-6.1.* 2>/dev/null | sort -V | tail -n1)
+step "T430: kernel 6.1.196 sources (frozen version) and manual build"
+KERNEL_VERSION=6.1.196
+# Use ~ to accept an ebuild revision (-r1) of the same upstream 6.1.196.
+emerge --noreplace "~sys-kernel/gentoo-sources-$KERNEL_VERSION" || die "cannot install gentoo-sources-$KERNEL_VERSION"
+KSRC=$(ls -d /usr/src/linux-$KERNEL_VERSION* 2>/dev/null | sort -V | tail -n1)
 [ -n "$KSRC" ] || die "kernel source directory not found"
 ln -sfn "$KSRC" /usr/src/linux
 cd /usr/src/linux || die "cannot enter $KSRC"
@@ -102,8 +104,14 @@ bash /root/install_desktop_T430.sh || die "install_desktop_T430.sh failed"
 step "T430: GRUB UEFI (zram swap, no hibernation)"
 # Suspend to RAM stays enabled; hibernate/resume is removed with disk swap.
 if [ -f /etc/default/grub ]; then
-    grep -q 'mem_sleep_default=deep' /etc/default/grub || \
-        sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"$/GRUB_CMDLINE_LINUX_DEFAULT="\1 mem_sleep_default=deep"/' /etc/default/grub
+    if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub; then
+        grep -q 'mem_sleep_default=deep' /etc/default/grub || \
+            sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"$/GRUB_CMDLINE_LINUX_DEFAULT="\1 mem_sleep_default=deep"/' /etc/default/grub
+    elif grep -q '^#GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub; then
+        sed -i 's|^#GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT="mem_sleep_default=deep"|' /etc/default/grub
+    else
+        echo 'GRUB_CMDLINE_LINUX_DEFAULT="mem_sleep_default=deep"' >> /etc/default/grub
+    fi
     sed -i 's/[[:space:]]*resume=UUID=[^" ]*//g' /etc/default/grub 2>/dev/null || true
 fi
 mkdir -p /efi

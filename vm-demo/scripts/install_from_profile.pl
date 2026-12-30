@@ -83,10 +83,14 @@ say_msg("package policy  = " . ($pk->{source_strategy} // '?'));
 step("Partitioning $disk (MBR, one Linux partition)");
 system('dd', 'if=/dev/zero', "of=$disk", 'bs=1M', 'count=4', 'conv=fsync', 'status=none') == 0
     or die_msg("cannot wipe $disk");
-open(my $fdisk, '|-', 'fdisk', $disk) or die_msg("cannot run fdisk: $!");
-print $fdisk "o\nn\np\n1\n\n\nw\n";
-close $fdisk;
-die_msg("fdisk failed") if $? != 0;
+# Use sfdisk: fdisk 2.42 can break non-interactive stdin scripts.
+open(my $sfdisk, '|-', 'sfdisk', '--wipe', 'always', $disk) or die_msg("cannot run sfdisk: $!");
+print $sfdisk <<'SFDISK';
+label: dos
+start=2048, type=83
+SFDISK
+close $sfdisk;
+die_msg("sfdisk failed") if $? != 0;
 
 system('partx', '-u', $disk) if system('sh', '-c', 'command -v partx >/dev/null 2>&1') == 0;
 for (1 .. 10) { last if -b $part; select(undef, undef, undef, 1); }

@@ -2,9 +2,10 @@
 
 [![CI](https://github.com/chicagoist/gentoo-install-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/chicagoist/gentoo-install-skills/actions/workflows/ci.yml)
 
-Набор навыков и Perl-скриптов для подготовки установки Gentoo: сбор фактов о
-компьютере, локальная копия wiki.gentoo.org, интерактивный опрос и проверенный
-JSON-профиль будущей системы.
+Набор навыков и Perl-скриптов для подготовки и генерации установки Gentoo:
+сбор фактов о компьютере, локальная копия wiki.gentoo.org, интерактивный опрос,
+проверенный JSON-профиль будущей системы и генерация полного установочного
+комплекта (скрипты, минимальный XFCE, панель, шрифты, обои) под любой компьютер.
 
 ## Состав
 
@@ -12,10 +13,13 @@ JSON-профиль будущей системы.
 skills/
   gentoo-install-profile/SKILL.md   профиль установки Gentoo
   gentoo-prepare-data/SKILL.md      сбор system_info.json и локальной wiki
+  gentoo-install-generate/SKILL.md  генерация полного комплекта скриптов и настроек
 scripts/
   gentoo_profile.pl                 самодиагностика, вопросы, сборка и проверка JSON
+  gentoo_profile_T430.pl            вариант профиля с эталонными настройками T430
   collect_system_info.pl            факты о железе и системе
   fetch_gentoo_wiki.pl              локальная wiki.gentoo.org в gentoo_wiki_pl_md/
+  gentoo_generate_install.pl        генератор установочного комплекта из профиля
   build-release.sh                  сборка релизного tar.gz и SHA256SUMS
 tests/
   smoke.sh                          дымовые тесты
@@ -73,11 +77,20 @@ perl scripts/gentoo_profile.pl --interactive --out gentoo_profile.json
 
 # 5. Проверить готовый профиль
 perl scripts/gentoo_profile.pl --validate gentoo_profile.json
+
+# 6. Сгенерировать полный установочный комплект под этот компьютер
+perl scripts/gentoo_generate_install.pl \
+  --profile gentoo_profile.json \
+  --system-info system_info.json \
+  --out gentoo-install-bundle
 ```
 
-Навыки `skills/gentoo-prepare-data/SKILL.md` и
-`skills/gentoo-install-profile/SKILL.md` описывают тот же процесс для агента:
-самодиагностика, вопросы через `ask_user`, проверка ошибок и сохранение JSON.
+Навыки `skills/gentoo-prepare-data/SKILL.md`,
+`skills/gentoo-install-profile/SKILL.md` и
+`skills/gentoo-install-generate/SKILL.md` описывают процесс для агента:
+самодиагностика, вопросы через `ask_user`, проверка ошибок, сохранение JSON и
+генерация скриптов/настроек (минимальный XFCE, панель, шрифты Ubuntu, обои Vim,
+zram, NetworkManager, Bluetooth и т. п.).
 
 ## Скрипты
 

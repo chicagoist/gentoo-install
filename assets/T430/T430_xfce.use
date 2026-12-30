@@ -16,6 +16,7 @@ xfce-base/libxfce4windowing X
 xfce-base/xfce4-session X -elogind -policykit -xscreensaver
 xfce-base/xfwm4 X
 xfce-base/xfce4-panel X -dbusmenu -introspection
+xfce-base/xfdesktop X -wayland -libnotify
 xfce-base/xfce4-settings X
 xfce-base/xfce4-appfinder X
 xfce-base/libxfce4ui X
@@ -42,8 +43,15 @@ sys-power/upower elogind -systemd
 xfce-extra/xfce4-screensaver X elogind -systemd -wayland -pam
 # Audio: PulseAudio only (PipeWire is not installed to avoid a duplicate stack)
 xfce-extra/xfce4-pulseaudio-plugin -keybinder -libcanberra -libnotify
-media-sound/pulseaudio-daemon X dbus glib elogind -alsa-plugin -systemd -valgrind -bluetooth -equalizer -fftw -gstreamer -jack -lirc -aptx -ldac -ofono-headset -oss -sox -ssl -tcpd -webrtc-aec -zeroconf -system-wide
+media-sound/pulseaudio-daemon X dbus glib elogind -alsa-plugin -systemd -valgrind bluetooth -equalizer -fftw -gstreamer -jack -lirc -aptx -ldac -ofono-headset -oss -sox -ssl -tcpd -webrtc-aec -zeroconf -system-wide
 media-libs/libpulse X dbus glib -systemd -valgrind -gtk -selinux
+# Sound mixer, keyboard layout widget, Bluetooth manager and Ubuntu fonts
+media-sound/pavucontrol -sound
+# pavucontrol -> gtkmm:4 -> cairomm[X=] must match cairo[X].
+dev-cpp/cairomm X
+xfce-extra/xfce4-xkb-plugin -libnotify
+net-wireless/bluez -systemd -cups
+net-wireless/blueman policykit pulseaudio nls -network -selinux
 app-crypt/gcr gtk
 sys-firmware/intel-microcode initramfs
 x11-drivers/nvidia-drivers -X

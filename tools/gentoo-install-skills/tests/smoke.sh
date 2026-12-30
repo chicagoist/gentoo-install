@@ -14,14 +14,18 @@ fail() {
 for f in \
     skills/gentoo-install-profile/SKILL.md \
     skills/gentoo-prepare-data/SKILL.md \
+    skills/gentoo-install-generate/SKILL.md \
     scripts/gentoo_profile.pl \
+    scripts/gentoo_profile_T430.pl \
     scripts/collect_system_info.pl \
-    scripts/fetch_gentoo_wiki.pl
+    scripts/fetch_gentoo_wiki.pl \
+    scripts/gentoo_generate_install.pl \
+    assets/T430/vim-cheatsheet.png
 do
     test -f "$f" || fail "missing $f"
 done
 
-for s in gentoo_profile.pl collect_system_info.pl fetch_gentoo_wiki.pl; do
+for s in gentoo_profile.pl gentoo_profile_T430.pl collect_system_info.pl fetch_gentoo_wiki.pl gentoo_generate_install.pl; do
     perl -c "scripts/$s" >/dev/null 2>&1 || fail "syntax error in scripts/$s"
 done
 
@@ -57,6 +61,87 @@ perl scripts/gentoo_profile.pl --answers tests/fixtures/answers.json \
 perl scripts/gentoo_profile.pl --validate "$TMP/profile.json" \
     > "$TMP/validate.out" 2>&1 \
     || { cat "$TMP/validate.out"; fail "profile validation failed"; }
+
+# Generate an install bundle from the fixture profile.
+perl scripts/gentoo_generate_install.pl --help >/dev/null \
+    || fail "gentoo_generate_install.pl --help failed"
+perl scripts/gentoo_generate_install.pl \
+    --profile "$TMP/profile.json" \
+    --system-info tests/fixtures/system_info.json \
+    --out "$TMP/bundle" > "$TMP/generate.out" 2>&1 \
+    || { cat "$TMP/generate.out"; fail "install bundle generation failed"; }
+for f in README.md profile.json scripts/01-partition-format.sh \
+    scripts/02-chroot-install.sh scripts/03-desktop-xfce.sh \
+    scripts/run-install.sh assets/xfce4-panel.xml assets/xfce4-desktop.xml \
+    assets/xsettings.xml assets/ubuntu-fonts.conf assets/set-wallpaper.sh \
+    assets/vim-cheatsheet.png assets/vim-cheatsheet-ru.png assets/fastfetch.jsonc
+do
+    test -f "$TMP/bundle/$f" || fail "bundle is missing $f"
+done
+for f in "$TMP/bundle/scripts/"*.sh; do
+    bash -n "$f" || fail "generated script has a syntax error: $f"
+done
+if grep -R '@@' "$TMP/bundle/scripts" "$TMP/bundle/README.md" >/dev/null 2>&1; then
+    fail "generated bundle contains unresolved @@ placeholders"
+fi
+
+# Generate the XFCE variant and check the required panel packages/assets.
+perl -MJSON::PP -e '
+    local $/;
+    my $p = decode_json(do { open my $fh, "<", $ARGV[0] or die $!; <$fh> });
+    $p->{desktop}{environment} = "xfce";
+    $p->{desktop}{display_server} = "x11";
+    $p->{desktop}{window_manager} = "xfwm4";
+    $p->{desktop}{display_manager} = "none";
+    $p->{desktop}{terminal} = "xfce4-terminal";
+    $p->{desktop}{meta_packages} = [qw(
+        xfce-base/xfce4-session xfce-base/xfwm4 xfce-base/xfce4-panel
+        xfce-base/xfce4-settings xfce-base/xfce4-appfinder xfce-base/thunar
+        x11-terms/xfce4-terminal gnome-extra/nm-applet
+        xfce-extra/xfce4-pulseaudio-plugin xfce-extra/xfce4-xkb-plugin
+        media-sound/pavucontrol net-wireless/bluez net-wireless/blueman
+        media-fonts/ubuntu-font-family
+    )];
+    open my $out, ">", $ARGV[1] or die $!;
+    print {$out} encode_json($p);
+' "$TMP/profile.json" "$TMP/xfce-profile.json" \
+    || fail "cannot prepare XFCE fixture profile"
+perl scripts/gentoo_generate_install.pl \
+    --profile "$TMP/xfce-profile.json" \
+    --out "$TMP/xfce-bundle" > "$TMP/generate-xfce.out" 2>&1 \
+    || { cat "$TMP/generate-xfce.out"; fail "XFCE bundle generation failed"; }
+for pkg in media-sound/pavucontrol xfce-extra/xfce4-xkb-plugin \
+    net-wireless/blueman gnome-extra/nm-applet media-fonts/ubuntu-font-family \
+    xfce-base/xfdesktop app-misc/fastfetch
+ do
+    grep -q "$pkg" "$TMP/xfce-bundle/scripts/03-desktop-xfce.sh" \
+        || fail "XFCE bundle does not install $pkg"
+done
+grep -q 'systray' "$TMP/xfce-bundle/assets/xfce4-panel.xml" \
+    || fail "XFCE panel asset has no systray (network/Bluetooth icons)"
+bash -n "$TMP/xfce-bundle/scripts/03-desktop-xfce.sh" \
+    || fail "XFCE generated script has a syntax error"
+
+# ThinkPad in system_info must add app-laptop/thinkfan; generic must not.
+perl -MJSON::PP -e '
+    local $/;
+    my $s = decode_json(do { open my $fh, "<", $ARGV[0] or die $!; <$fh> });
+    $s->{motherboard} = { product_version => "ThinkPad T430", board_vendor => "LENOVO" };
+    open my $out, ">", $ARGV[1] or die $!;
+    print {$out} encode_json($s);
+' tests/fixtures/system_info.json "$TMP/tp-info.json" \
+    || fail "cannot prepare ThinkPad fixture"
+perl scripts/gentoo_generate_install.pl \
+    --profile "$TMP/xfce-profile.json" \
+    --system-info "$TMP/tp-info.json" \
+    --out "$TMP/tp-bundle" > "$TMP/generate-tp.out" 2>&1 \
+    || { cat "$TMP/generate-tp.out"; fail "ThinkPad bundle generation failed"; }
+grep -q 'app-laptop/thinkfan' "$TMP/tp-bundle/scripts/02-chroot-install.sh" \
+    || fail "ThinkPad bundle does not install app-laptop/thinkfan"
+grep -q "THINKPAD_PKGS=''" "$TMP/xfce-bundle/scripts/02-chroot-install.sh" \
+    || fail "non-ThinkPad bundle must leave THINKPAD_PKGS empty"
+bash -n "$TMP/tp-bundle/scripts/02-chroot-install.sh" \
+    || fail "ThinkPad generated script has a syntax error"
 
 # Missing local wiki must be an error.
 if perl scripts/gentoo_profile.pl --check \

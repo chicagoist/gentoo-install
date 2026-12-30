@@ -22,21 +22,35 @@
 - Пользователь: `legioner`, временный пароль `gentoo`.
 - Root: временный пароль `gentoo`.
 - Swap: zram в ОЗУ, без swapfile и swap-раздела.
-- Сеть: NetworkManager, `nm-applet`, `wpa_supplicant` с `dbus`, `iw`.
+- Сеть: NetworkManager, `nm-applet` (меню Wi-Fi/Ethernet, редактор подключений),
+  `wpa_supplicant` с `dbus`, `iw`.
+- Bluetooth: BlueZ + Blueman, значок `blueman-applet` в системном трее,
+  сервис `bluetooth`; Bluetooth-аудио через PulseAudio.
 - Звук: только PulseAudio. PipeWire не устанавливается, чтобы не было двух
-  звуковых стеков.
+  звуковых стеков. `pavucontrol`, `xfce4-pulseaudio-plugin`, `alsa-utils`.
+- Шрифты: Ubuntu и Ubuntu Mono (`media-fonts/ubuntu-font-family`), предпочтение
+  задано через `/etc/fonts/local.conf` и `xsettings.xml`.
+- XFCE минимальный: сессия, оконный менеджер, панель, настройки, appfinder,
+  терминал, Thunar; вход через `startx`, без LightDM. Готовая панель содержит
+  меню, терминал, окна, трей (`nm-applet`, `blueman-applet`), громкость,
+  раскладку `us,de,ru`, батарею и часы.
+- Обои: `assets/T430/vim-cheatsheet.png` — список команд Vim на английском
+  (по умолчанию); русская версия — `assets/T430/vim-cheatsheet-ru.png`,
+  переключение: `T430-set-wallpaper en|ru`.
+- `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
+  (`assets/T430/fastfetch.jsonc`, логотип Gentoo).
+
+Скриншот установленной системы: [`images/t430-xfce-fastfetch.png`](images/t430-xfce-fastfetch.png).
 - Питание: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,
   `xfce4-screensaver`; suspend-to-RAM `deep`, hibernate отключён.
 - USB: polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler.
-- XFCE минимальный: сессия, оконный менеджер, панель, настройки, appfinder,
-  терминал, Thunar; вход через `startx`, без LightDM.
 - Sync времени: chrony (`chronyd`).
 - Микрокод Intel: `sys-firmware/intel-microcode` с USE `initramfs` и
   лицензией `intel-ucode`, файл `/boot/intel-uc.img`.
 
 ## Чем отличается ThinkPad T430
 
-- Ядро `sys-kernel/gentoo-sources:6.1` собирается вручную с конфигом
+- Ядро `sys-kernel/gentoo-sources-6.1.196` собирается вручную с конфигом
   `assets/T430/kernel.config`.
 - Прошивки Intel Wi-Fi 6000 и Bluetooth BCM20702 встраиваются в ядро.
 - NVIDIA NVS 5400M: пакет `x11-drivers/nvidia-drivers-390.157` из локального

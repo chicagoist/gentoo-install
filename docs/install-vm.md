@@ -247,17 +247,23 @@ sh /root/install_xfce_vm_T430.sh
 
 Скрипт выполнит шаги `### minimal desktop install start ...` и внутри chroot:
 
-- запишет `/etc/portage/package.use/T430_xfce` и лицензию microcode;
+- запишет `/etc/portage/package.use/T430_xfce` и лицензии microcode и Ubuntu;
 - установит Xorg, XFCE, Thunar, NetworkManager, `nm-applet`, `wpa_supplicant`,
   `iw`, polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler,
   `elementary-xfce-icon-theme`, sudo, PulseAudio, `xfce4-pulseaudio-plugin`,
+  `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`,
   `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
-  chrony, `intel-microcode`, `zram-init`;
+  chrony, `intel-microcode`, `zram-init`, `xfce-base/xfdesktop`,
+  `app-misc/fastfetch`;
+- создаст панель XFCE с доком, громкостью, раскладкой, сетью (`nm-applet`),
+  Bluetooth (`blueman-applet`), батареей и часами; поставит шрифты Ubuntu,
+  `xfdesktop` с растянутыми обоями `vim-cheatsheet.png` (английские по
+  умолчанию) и `vim-cheatsheet-ru.png`, конфиг `/etc/fastfetch/config.jsonc`;
 - удалит `/swapfile`, уберёт swap из fstab и runlevel;
 - запишет `/etc/conf.d/zram-init` и включит `zram-init` в boot;
-- включит сервисы `dbus`, `elogind`, `polkitd`, `NetworkManager`, `chronyd`,
+- включит сервисы `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
   `thinkfan`, `local`, отключит `dhcpcd`;
-- добавит `legioner` в группы `wheel audio cdrom video usb input plugdev`;
+- добавит `legioner` в группы `wheel audio cdrom video usb input plugdev bluetooth`;
 - создаст `/etc/sudoers.d/10-wheel` для `%wheel`;
 - пересоберёт GRUB, если появился `/boot/intel-uc.img`;
 - очистит кеш binhost и `/var/tmp/portage`.

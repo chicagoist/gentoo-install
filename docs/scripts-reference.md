@@ -15,8 +15,8 @@
 |---|---|---|---|
 | `install_from_profile_T430.pl` | Live-система на реальном T430 (или VM с `--allow-vm`) | Этап 1: GPT, 512 MiB ESP, ext4 или btrfs (`--fs=btrfs`), подразделы btrfs, stage3, hostname, TZ, локаль, клавиатура, make.conf, binhost, fstab без swap, копирует payload и скрипты в `/mnt/gentoo/root` | Код 0 и строка `==> Stage 1 finished. Mount /mnt/gentoo again and run /root/real-install-chroot_T430.sh inside chroot.` |
 | `configure_T430_chroot.sh` | В chroot целевой системы | Hostname `chicagoist`, TZ, локаль, консольный шрифт, X11-раскладка, binhost, `@system` из исходников, NVIDIA 390.157, firmware, параметры thinkfan/suspend, пользователь `legioner` с паролем `gentoo`, zram, сервисы | Код 0 и строка `T430_CONFIGURE_OK` |
-| `install_desktop_T430.sh` | В chroot целевой системы или через `install_xfce_vm_T430.sh` | Пишет USE-флаги и лицензию, ставит минимальный XFCE и окружение, sudo, группы пользователя, zram вместо swapfile, включает сервисы, GRUB c `intel-uc.img` | Код 0 и строка `T430_DESKTOP_INSTALL_OK` |
-| `real-install-chroot_T430.sh` | В chroot `/mnt/gentoo` на T430 | Полная установка: `configure_T430_chroot.sh`, sync, профиль, обновление мира, ядро 6.1, NVIDIA 390.157, `install_desktop_T430.sh`, GRUB UEFI, финальная проверка | Код 0 и строка `T430_REAL_INSTALL_OK` |
+| `install_desktop_T430.sh` | В chroot целевой системы или через `install_xfce_vm_T430.sh` | Пишет USE-флаги и лицензии, ставит минимальный XFCE и окружение (включая `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), настраивает панель XFCE, обои с командами Vim и шрифты Ubuntu, sudo, группы пользователя, zram вместо swapfile, включает сервисы (включая `bluetooth`), GRUB c `intel-uc.img` | Код 0 и строка `T430_DESKTOP_INSTALL_OK` |
+| `real-install-chroot_T430.sh` | В chroot `/mnt/gentoo` на T430 | Полная установка: `configure_T430_chroot.sh`, sync, профиль, обновление мира, ядро 6.1.196 (версия закреплена), NVIDIA 390.157, `install_desktop_T430.sh`, GRUB UEFI, финальная проверка | Код 0 и строка `T430_REAL_INSTALL_OK` |
 
 ### `install_from_profile_T430.pl`
 
@@ -57,8 +57,18 @@ NVIDIA 390.157 atom is visible
   (обычно большая часть ставится из binhost, часть собирается из исходников);
 - удаляет `/swapfile`, чистит swap из fstab, пишет `/etc/conf.d/zram-init`;
 - добавляет `legioner` в группы, создаёт `/etc/sudoers.d/10-wheel`;
-- включает `dbus`, `elogind`, `polkitd`, `NetworkManager`, `chronyd`,
+- включает `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
   `thinkfan`, `local`, `zram-init`; отключает `dhcpcd` и `swap`;
+- ставит `media-sound/pavucontrol`, `xfce-extra/xfce4-xkb-plugin`,
+  `net-wireless/bluez`, `net-wireless/blueman`, `media-fonts/ubuntu-font-family`;
+- настраивает Ubuntu/Ubuntu Mono через `/etc/fonts/local.conf` и `xsettings.xml`;
+- копирует `assets/T430/xfce4-panel.xml` в `legioner` (верхняя панель, виджеты
+  сети `nm-applet`, Bluetooth `blueman-applet`, громкости, раскладки, батареи,
+  часов и док); ставит `xfce-base/xfdesktop` (`X -wayland -libnotify`) и
+  `app-misc/fastfetch` с `/etc/fastfetch/config.jsonc`;
+- ставит обои `/usr/share/backgrounds/T430/vim-cheatsheet.png` (английские,
+  по умолчанию) и `/usr/share/backgrounds/T430/vim-cheatsheet-ru.png` (русские),
+  а также автозапуск `/usr/local/bin/T430-set-wallpaper`;
 - пересобирает GRUB и проверяет `intel-uc.img`;
 - чистит кеш binhost и `/var/tmp/portage`.
 
@@ -95,8 +105,8 @@ NVIDIA 390.157 atom is visible
   каталог `t430-payload/` с `assets/`, `modules/`, `vmlinuz-*`,
   `config-*`, `System.map-*`, `initramfs-*.img`.
 - `install_xfce_vm_T430.sh` ожидает уже установленную на `/dev/vdb1`
-  консольную Gentoo (ext4). Этап 4 из [install-vm.md](install-vm.md) создаёт
-  такую систему.
+  консольную Gentoo (ext4 или btrfs). Скрипт копирует assets в
+  `/root/assets/T430`, чтобы панель, шрифты и обои настроились в chroot.
 
 ## 3. Вспомогательные скрипты
 
@@ -113,16 +123,24 @@ NVIDIA 390.157 atom is visible
 
 | Файл | Содержание |
 |---|---|
-| `vmdemo-profile_T430.json` | Профиль T430: UEFI/GPT, ext4, zram, kernel 6.1, NVIDIA 390.157, XFCE |
+| `vmdemo-profile_T430.json` | Профиль T430: UEFI/GPT, ext4, zram, kernel 6.1.196 (закреплено), NVIDIA 390.157, XFCE |
 | `vmdemo-profile.json` | Пример профиля для VM-демо: BIOS, `/dev/vdb`, ext4, swapfile |
 | `system_T430_info.json` | Факты о железе T430 (CPU, память, диски, GPU, загрузка UEFI) |
 | `vm-demo/scripts/answers_T430.json` | Ответы для генерации профиля T430 |
 | `vm-demo/scripts/answers.txt` | Ответы для автоматического демо без окна |
 | `assets/T430/T430_xfce.use` | Копия USE-флагов; основной файл пишет `install_desktop_T430.sh` |
-| `assets/T430/kernel.config` | Конфиг ядра 6.1 для T430 |
+| `assets/T430/xfce4-panel.xml` | Готовая панель XFCE: меню, терминал, окна, трей, громкость, раскладка, батарея, часы |
+| `assets/T430/xfce4-desktop.xml`, `xsettings.xml` | Обои и шрифты Ubuntu для XFCE |
+| `assets/T430/set-wallpaper_T430.sh` | Скрипт установки обоев на все мониторы (запускается из autostart) |
+| `assets/T430/vim-cheatsheet.png` | Обои с читаемой шпаргалкой команд Vim на английском (по умолчанию) |
+| `assets/T430/vim-cheatsheet-ru.png` | Обои с читаемой шпаргалкой команд Vim на русском |
+| `assets/T430/fastfetch.jsonc` | Конфиг fastfetch (логотип Gentoo, сводка о системе) |
+| `assets/T430/kernel.config` | Конфиг ядра 6.1.196 для T430 |
 | `assets/T430/thinkfan.conf`, `10-thinkpad-fan.conf`, `10-nouveau-blacklist.conf` | Настройки охлаждения и видео |
 | `assets/T430/firmware/` | Wi-Fi 6000 и Bluetooth BCM20702 |
-| `tools/gentoo-install-skills/` | Генератор профиля, сбор фактов, локальная wiki, тесты |
+| `tools/gentoo-install-skills/` | Навыки LLM, генератор профиля и установочного комплекта, сбор фактов, локальная wiki, тесты |
+| `tools/gentoo-install-skills/scripts/gentoo_generate_install.pl` | Генератор полного комплекта под конкретный компьютер из `gentoo_profile.json` и `system_info.json`: разметка/ФС, stage3, chroot, GRUB, минимальный XFCE (панель, виджеты, шрифты Ubuntu, обои Vim), README |
+| `tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md` | Навык LLM: как сгенерировать и адаптировать комплект под железо (драйверы, ядро, сеть, Bluetooth, загрузка) |
 
 ## 5. Итоговые метки успеха
 

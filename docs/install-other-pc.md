@@ -30,6 +30,31 @@ perl tools/gentoo-install-skills/scripts/fetch_gentoo_wiki.pl
 `vmdemo-profile_T430.json` (T430). Для своего компьютера создайте отдельный
 файл, не переписывая примеры.
 
+Затем можно автоматически сгенерировать полный установочный комплект
+(разметка, stage3, chroot, GRUB, минимальный XFCE без LightDM, панель с
+виджетами сети/Bluetooth/звука/раскладки, шрифты Ubuntu, обои Vim, zram):
+
+```sh
+perl tools/gentoo-install-skills/scripts/gentoo_generate_install.pl \
+  --profile gentoo_profile.json --system-info system_info.json \
+  --out gentoo-install-bundle --username legioner
+```
+
+Проверьте сгенерированные скрипты (`bash -n gentoo-install-bundle/scripts/*.sh`)
+и адаптируйте драйверы/прошивки под своё железо по навыку
+`tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md`. Генератор
+создаёт каркас под OpenRC + GRUB и поддерживает ext4/btrfs/xfs, zram/swapfile/
+swap-раздел, `gentoo-kernel-bin`/`gentoo-kernel`/ручное ядро. Для systemd,
+Wayland-композиторов (KDE/GNOME/Sway) и других загрузчиков используйте
+соответствующие разделы wiki и правьте сгенерированные скрипты вручную.
+
+Навыки для LLM-агента:
+
+- `gentoo-prepare-data` — собрать `system_info.json` и локальную wiki;
+- `gentoo-install-profile` — задать вопросы и получить проверенный профиль;
+- `gentoo-install-generate` — сгенерировать и адаптировать установочный
+  комплект под конкретный компьютер.
+
 ## 2. Загрузить live-систему
 
 1. Скачайте официальный Gentoo live ISO amd64 и запишите на USB.
@@ -258,9 +283,19 @@ make install
 emerge --ask --getbinpkg --binpkg-respect-use=y \
   net-misc/networkmanager gnome-extra/nm-applet \
   net-wireless/wpa_supplicant net-wireless/iw \
+  net-wireless/bluez net-wireless/blueman \
+  media-sound/pavucontrol xfce-extra/xfce4-xkb-plugin \
+  media-fonts/ubuntu-font-family \
   sys-auth/polkit sys-fs/udisks gnome-base/gvfs \
   app-admin/sudo sys-block/zram-init
 ```
+
+Если нужны Bluetooth и Bluetooth-аудио, включите USE `bluetooth` у
+`media-sound/pulseaudio-daemon`, добавьте `legioner`/своего пользователя в
+группу `bluetooth` и выполните `rc-update add bluetooth default`.
+Готовую панель, обои и настройки шрифтов Ubuntu можно взять из
+`assets/T430/` (`xfce4-panel.xml`, `xfce4-desktop.xml`, `xsettings.xml`,
+`vim-cheatsheet.png`, `vim-cheatsheet-ru.png`, `fastfetch.jsonc`).
 
 ### 5.4 fstab, zram, сервисы, пользователь
 
@@ -305,7 +340,8 @@ emerge --ask app-admin/sudo
 rc-update add NetworkManager default
 rc-update add dbus default
 rc-update add elogind boot
-rc-update add polkitd default
+# polkitd в новом Gentoo запускается через D-Bus; включайте сервис только если есть /etc/init.d/polkitd
+[ -x /etc/init.d/polkitd ] && rc-update add polkitd default
 rc-update add chronyd default
 useradd -m -G wheel,audio,video,plugdev,cdrom,usb,input -s /bin/bash youruser
 passwd youruser
@@ -375,7 +411,7 @@ findmnt /
 
 | Параметр | T430 | Другой ПК |
 |---|---|---|
-| Ядро | `gentoo-sources:6.1`, ручная сборка | `gentoo-kernel-bin` или своё |
+| Ядро | `gentoo-sources-6.1.196` (закреплено), ручная сборка | `gentoo-kernel-bin` или своё |
 | Видео | Intel HD 4000 + NVIDIA 390.157 | Ваши `VIDEO_CARDS` |
 | Microcode | Intel | Intel или AMD |
 | Fan | thinkfan, `thinkpad_acpi` | Не нужен или свой |

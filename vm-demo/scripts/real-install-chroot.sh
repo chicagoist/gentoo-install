@@ -87,6 +87,7 @@ emerge -vu --getbinpkg --binpkg-respect-use=y \
     sys-kernel/gentoo-kernel-bin \
     sys-boot/grub \
     net-misc/dhcpcd \
+    sys-kernel/dracut \
     || die "package installation failed"
 echo "Cleaning Portage build files to free disk space..."
 rm -rf /var/tmp/portage/* 2>/dev/null || true

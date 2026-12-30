@@ -92,7 +92,7 @@ cat /etc/conf.d/zram-init
 
 Если модуль `zram` отсутствует, проверьте конфиг ядра:
 `CONFIG_ZRAM=m`, `CONFIG_ZCRYPT`/`CONFIG_CRYPTO_ZSTD=m`, `CONFIG_ZSMALLOC=m`.
-В ядре 6.1 T430 эти параметры уже включены в `assets/T430/kernel.config`.
+В ядре T430 6.1.196 эти параметры уже включены в `assets/T430/kernel.config`.
 
 Временная проверка без перезагрузки:
 

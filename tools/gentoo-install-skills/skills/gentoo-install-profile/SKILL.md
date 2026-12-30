@@ -217,7 +217,12 @@ perl scripts/gentoo_profile.pl --interactive --out gentoo_profile.json
 
 - KDE Plasma → Wayland, `kwin`, `sddm`, `konsole`, `kde-plasma/plasma-meta`;
 - GNOME → Wayland, `mutter`, `gdm`, `gnome-terminal`, `gnome-base/gnome` (лучше с systemd);
-- Xfce → X11, `xfwm4`, `lightdm`, `xfce-base/xfce4-meta`;
+- Xfce → X11, `xfwm4`, `display_manager=none` (вход через `startx`), терминал
+  `xfce4-terminal`; минимальный набор пакетов без `xfce4-meta`/LightDM: сессия,
+  панель, настройки, Thunar, NetworkManager + `nm-applet`, BlueZ + Blueman,
+  PulseAudio + `pavucontrol` + `xfce4-pulseaudio-plugin`, `xfce4-xkb-plugin`,
+  `media-fonts/ubuntu-font-family`. Стиль эталонной системы T430 — OpenRC,
+  swap `zram`, готовая панель, шрифты Ubuntu и английская шпаргалка Vim на обоях.
 - Sway/Hyprland/Niri → Wayland, `greetd`, `gui-wm/sway`/`gui-wm/hyprland`/`gui-wm/niri`;
 - i3 → X11, `i3`, `lightdm`, `x11-wm/i3`;
 - `console` → без графики, без DM, `shell` и консоль.
@@ -237,6 +242,15 @@ perl scripts/gentoo_profile.pl --interactive --out gentoo_profile.json
 ```sh
 perl scripts/gentoo_profile.pl --validate gentoo_profile.json
 ```
+
+После успешной проверки передать профиль в навык `gentoo-install-generate`:
+он создаст полный установочный комплект (скрипты разметки, chroot-установки,
+минимальный XFCE, панель, шрифты, обои и README) под конкретный компьютер.
+Для большинства новых компьютеров подходит стиль T430: `init_system=openrc`,
+`swap=zram`, `kernel_build=binary` (или `source`), `bootloader=grub`,
+UEFI, минимальный рабочий стол. Для ноутбуков с кириллицей добавьте
+`console_font=ter-v16n`, для старых NVIDIA — ручное ядро и закреплённую
+версию драйвера (см. `gentoo-install-generate`).
 
 ## Структура `gentoo_profile.json`
 
@@ -285,7 +299,7 @@ perl scripts/gentoo_profile.pl --validate gentoo_profile.json
 
 ## Лучшие практики 2027
 
-- Wayland в приоритете для новых графических систем; X11 — только осознанный выбор.
+- Wayland в приоритете для новых графических систем; X11 — только осознанный выбор. Исключение — эталонная минимальная XFCE-конфигурация T430: X11, `startx`, без LightDM, лёгкая панель и виджеты сети/Bluetooth/звука/раскладки.
 - Бинарные пакеты: официальный Gentoo binhost + локальный кэш (`FEATURES="buildpkg"`, `PKGDIR`), флаг `--binpkg-respect-use=y`; URL binrepos проверять по актуальной документации Gentoo.
 - Тяжёлые пакеты (LLVM, Rust, LibreOffice, браузеры, QtWebEngine) ставить бинарно, ядро и систему — по выбранной стратегии.
 - Питание: не ставить одновременно `power-profiles-daemon` и `tlp`; для ноутбука с экономией — TLP, для рабочего стола/KDE/GNOME — PPD, для сервера/консоли — tuned.

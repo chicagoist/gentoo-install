@@ -49,11 +49,16 @@ my $t430= $p->{t430}      || {};
 
 # Check ThinkPad T430 model (or allow a VM only with --allow-vm).
 my $product = '';
+my $product_name = '';
 if (open(my $dfh, '<', '/sys/devices/virtual/dmi/id/product_version')) {
     my $l = <$dfh>; close $dfh; $l //= ''; $l =~ s/\s+$//; $product = $l;
 }
-my $is_t430 = $product =~ /ThinkPad\s+T430/i;
-my $is_vm = (!length($product) || $product =~ /Standard PC|KVM|QEMU|Virtual|Bochs/i);
+if (open(my $nfh, '<', '/sys/devices/virtual/dmi/id/product_name')) {
+    my $l = <$nfh>; close $nfh; $l //= ''; $l =~ s/\s+$//; $product_name = $l;
+}
+my $dmi = "$product $product_name";
+my $is_t430 = $dmi =~ /ThinkPad\s+T430/i;
+my $is_vm = (!length($dmi) || $dmi =~ /Standard PC|KVM|QEMU|Virtual|Bochs|i440FX|Q35|pc-i440fx|pc-q35/i);
 if (!$is_t430 && !($allow_vm && $is_vm)) {
     die_msg("this is not a ThinkPad T430 (detected '$product'); use --allow-vm only for QEMU");
 }
@@ -100,18 +105,22 @@ say_msg("keyboard        = " . ($kb->{x11_layout} // '?') . " / " . ($kb->{x11_o
 say_msg("console font    = " . ($kb->{console_font} // '?'));
 say_msg("target disk     = $disk (GPT: ESP 512 MiB + ${fs} root, zram swap)");
 say_msg("swap            = zram in RAM (no swap partition/file)");
-say_msg("kernel          = " . ($t430->{kernel_sources} // 'sys-kernel/gentoo-sources:6.1') . " (manual build)");
+say_msg("kernel          = " . ($t430->{kernel_sources} // '~sys-kernel/gentoo-sources-6.1.196') . " (manual build, frozen)");
 say_msg("nvidia          = " . ($t430->{nvidia_package} // 'x11-drivers/nvidia-drivers-390.157'));
-say_msg("desktop         = minimal XFCE + NetworkManager (installed in chroot)");
+say_msg("desktop         = minimal XFCE + NetworkManager + Blueman + pavucontrol + xkb plugin (installed in chroot)");
 say_msg("makeopts        = " . ($pt->{makeopts} // $perf->{makeopts} // '?'));
 
 step("Partitioning $disk (GPT)");
 system('dd', 'if=/dev/zero', "of=$disk", 'bs=1M', 'count=4', 'conv=fsync', 'status=none') == 0
     or die_msg("cannot wipe $disk");
-open(my $fdisk, '|-', 'fdisk', $disk) or die_msg("cannot run fdisk: $!");
-print $fdisk "g\nn\n1\n\n+512M\nt\n1\nef00\nn\n2\n\n\nw\n";
-close $fdisk;
-die_msg("fdisk failed") if $? != 0;
+open(my $sfdisk, '|-', 'sfdisk', '--wipe', 'always', $disk) or die_msg("cannot run sfdisk: $!");
+print $sfdisk <<'SFDISK';
+label: gpt
+start=2048, size=512M, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="ESP"
+size=+, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="T430-root"
+SFDISK
+close $sfdisk;
+die_msg("sfdisk failed") if $? != 0;
 system('partx', '-u', $disk);
 for (1 .. 15) { last if -b $part; select(undef, undef, undef, 1); }
 system('blockdev', '--rereadpt', $disk) unless -b $part;
@@ -151,9 +160,10 @@ if ($fs eq 'btrfs') {
     system('btrfs', 'subvolume', 'set-default', "$mnt/\@") == 0
         or die_msg("cannot set default btrfs subvolume");
     system('umount', $mnt) == 0 or die_msg("cannot unmount $mnt");
+    system('mount', '-t', 'btrfs', '-o', "subvol=\@,$btrfs_opts", $part, $mnt) == 0
+        or die_msg("cannot mount btrfs subvolume \@");
     make_path("$mnt/home", "$mnt/.snapshots", "$mnt/var/log", "$mnt/efi");
     for my $sv (
-        ['@', $mnt],
         ['@home', "$mnt/home"],
         ['@snapshots', "$mnt/.snapshots"],
         ['@var_log', "$mnt/var/log"],

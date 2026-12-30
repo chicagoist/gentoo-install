@@ -22,7 +22,7 @@ uname -r
 - `hostname` — `chicagoist`;
 - `LANG=ru_RU.UTF-8`, кириллица отображается;
 - `/etc/timezone` — `Europe/Berlin`;
-- ядро на T430 — `6.1.*`, на VM — ядро из `gentoo-kernel-bin` или 6.1.
+- ядро на T430 — `6.1.196` (версия закреплена), на VM — ядро из `gentoo-kernel-bin` или 6.1.
 
 Смените пароли:
 
@@ -79,10 +79,28 @@ free -m
 startx
 ```
 
-Ожидается рабочий стол XFCE: панель, меню «Приложения», значок сети,
-регулятор громкости, батарея (на ноутбуке). Откройте Thunar из меню панели —
+Ожидается рабочий стол XFCE: панель, меню «Приложения», значок сети/Wi-Fi
+(`nm-applet`), значок Bluetooth (`blueman-applet`), регулятор громкости
+(`pavucontrol`), виджет раскладки `us,de,ru`, батарея (на ноутбуке), часы.
+Обои — английская шпаргалка команд Vim. Откройте Thunar из меню панели —
 он должен показать `/home/legioner`. LightDM не используется: вход только
 через `startx` из консоли.
+
+Проверьте новые пакеты и шрифты:
+
+```sh
+command -v pavucontrol blueman-applet nm-applet bluetoothctl
+rc-service bluetooth status
+fc-list | grep -i Ubuntu | head
+ls -lh /usr/share/backgrounds/T430/vim-cheatsheet.png /usr/share/backgrounds/T430/vim-cheatsheet-ru.png
+fastfetch --version
+ls -l /etc/fastfetch/config.jsonc
+```
+
+Ожидается: `bluetooth` — `started`, видны `Ubuntu` и `Ubuntu Mono`, файл
+обоев на месте, файл
+`/home/legioner/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`
+содержит плагины `pulseaudio`, `xkb`, `systray`, `battery`, `clock`.
 
 Проверьте группы и sudo:
 
@@ -101,7 +119,8 @@ rc-service NetworkManager status
 ```
 
 Ожидается `NetworkManager` в состоянии `started`, устройства Ethernet/Wi-Fi
-видны. Wi-Fi подключается через `nm-applet` в панели или командой:
+видны. Wi-Fi подключается через значок `nm-applet` в панели (меню сетей и
+«Изменить подключения...») или командой:
 
 ```sh
 nmcli device wifi list
@@ -119,12 +138,14 @@ rc-update show | grep -E 'dhcpcd|NetworkManager'
 ## 6. Звук
 
 ```sh
+pavucontrol
 alsamixer
 pactl info
 ```
 
-(Если `pactl` не установлен, проверьте значок громкости в панели XFCE и
-`alsamixer`.) Ожидается один звуковой стек PulseAudio, без PipeWire.
+Ожидается окно `pavucontrol` и значок громкости в панели XFCE. Один звуковой
+стек PulseAudio, без PipeWire. Bluetooth-наушники подключаются через
+`blueman-applet` (значок Bluetooth в панели) или `bluetoothctl`.
 
 ## 7. Питание и блокировка
 
@@ -175,7 +196,7 @@ glxinfo -B   # если установлен mesa-progs
 Ожидается загруженный `i915`; `nvidia` — если драйвер загружен. Основной
 видеоадаптер в X — Intel HD 4000 (modesetting). При необходимости включите
 NVIDIA для X: добавьте `X` в USE для `x11-drivers/nvidia-drivers` и
-пересоберите пакет под ядро 6.1.
+пересоберите пакет под закреплённое ядро 6.1.196.
 
 VM:
 
@@ -199,10 +220,11 @@ lsblk
 ```sh
 rc-service dbus status
 rc-service elogind status
-rc-service polkitd status
+pgrep -a polkitd || ls -l /usr/lib/polkit-1/polkitd
 ```
 
-Ожидается `started` у всех.
+Ожидается `started` у `dbus` и `elogind`; `polkitd` в новом Gentoo
+запускается через D-Bus (OpenRC-скрипта нет).
 
 ## 12. Сервисы
 
@@ -210,7 +232,7 @@ rc-service polkitd status
 rc-update show | grep -E 'boot|default|zram-init|thinkfan|local'
 ```
 
-Ожидается в boot/default: `dbus`, `elogind`, `polkitd`, `NetworkManager`,
+Ожидается в boot/default: `dbus`, `elogind`, `NetworkManager`,
 `chronyd`, `zram-init`, `local`, `keymaps`, `hostname`, `consolefont`; на
 T430 — `thinkfan`. В QEMU `thinkfan` может писать ошибку про отсутствующий
 hwmon — это нормально.

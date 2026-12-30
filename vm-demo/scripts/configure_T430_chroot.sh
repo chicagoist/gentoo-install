@@ -137,6 +137,25 @@ EOF
 cat > /etc/portage/package.accept_keywords/T430_nvidia_390.conf <<'EOF'
 =x11-drivers/nvidia-drivers-390.157
 EOF
+# gentoo-sources 6.1 is masked and ~amd64 in current trees. T430 needs 6.1
+# for nvidia-drivers 390.157. The kernel is FROZEN at 6.1.196: do not upgrade.
+# Upstream version 6.1.196 may carry an ebuild revision (6.1.196-rN), so use
+# the ~ atom for that exact upstream version (any -rN is still 6.1.196).
+KERNEL_VERSION=6.1.196
+KERNEL_ATOM="~sys-kernel/gentoo-sources-$KERNEL_VERSION"
+mkdir -p /etc/portage/package.unmask /etc/portage/package.accept_keywords /etc/portage/package.mask
+cat > /etc/portage/package.unmask/T430_kernel_6_1.conf <<EOF
+# gentoo-sources 6.1 is masked in current trees; T430 needs it for NVIDIA 390.
+$KERNEL_ATOM
+EOF
+cat > /etc/portage/package.accept_keywords/T430_kernel_6_1.conf <<EOF
+$KERNEL_ATOM
+EOF
+cat > /etc/portage/package.mask/T430_kernel_6_1_pin.conf <<EOF
+# T430: kernel is frozen at $KERNEL_VERSION. Do not upgrade to another version.
+>=sys-kernel/gentoo-sources-6.1.197
+<sys-kernel/gentoo-sources-$KERNEL_VERSION
+EOF
 cat > /etc/portage/package.license/T430_nvidia_390.conf <<'EOF'
 x11-drivers/nvidia-drivers NVIDIA-r2
 EOF
@@ -224,8 +243,14 @@ EOF
 chmod 0755 /etc/local.d/10-T430-performance.start
 # Kernel command line for GRUB: deep suspend and conservative resume defaults.
 if [ -f /etc/default/grub ]; then
-    grep -q 'mem_sleep_default=deep' /etc/default/grub || \
-        sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"$/GRUB_CMDLINE_LINUX_DEFAULT="\1 mem_sleep_default=deep"/' /etc/default/grub
+    if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub; then
+        grep -q 'mem_sleep_default=deep' /etc/default/grub || \
+            sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"$/GRUB_CMDLINE_LINUX_DEFAULT="\1 mem_sleep_default=deep"/' /etc/default/grub
+    elif grep -q '^#GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub; then
+        sed -i 's|^#GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT="mem_sleep_default=deep"|' /etc/default/grub
+    else
+        echo 'GRUB_CMDLINE_LINUX_DEFAULT="mem_sleep_default=deep"' >> /etc/default/grub
+    fi
 fi
 
 step "T430: packages required for font, fan control and zram"
@@ -248,7 +273,7 @@ fi
 step "T430: user legioner (temporary password gentoo; change with passwd)"
 if ! id legioner >/dev/null 2>&1; then
     GROUPS=""
-    for g in wheel audio video plugdev cdrom usb input; do
+    for g in wheel audio video plugdev cdrom usb input bluetooth; do
         grep -q "^$g:" /etc/group && GROUPS="${GROUPS:+$GROUPS,}$g"
     done
     if [ -n "$GROUPS" ]; then
@@ -315,6 +340,10 @@ xkb=us,de,ru
 xkb_options=$XKB_OPTIONS
 console_font=$CONSOLE_FONT
 swap=zram
+bluetooth=bluez+blueman
+fonts=ubuntu-font-family
+panel=ready-xfce4-panel-pavucontrol+blueman+nm-applet+xkb+battery+clock
+wallpaper=/usr/share/backgrounds/T430/vim-cheatsheet.png
 binhost=https://distfiles.gentoo.org/releases/amd64/binpackages/23.0/x86-64
 EOF
 
@@ -338,6 +367,6 @@ cat /etc/T430-release
 echo "--- locale"; locale 2>/dev/null | head -3 || true
 echo "--- make.conf"; tail -n 20 /etc/portage/make.conf
 echo "--- fstab"; cat /etc/fstab
-echo "--- enabled services"; rc-update show 2>/dev/null | grep -E 'keymaps|hostname|zram-init|consolefont|thinkfan|local|dbus|elogind|polkitd|NetworkManager|chronyd' || true
+echo "--- enabled services"; rc-update show 2>/dev/null | grep -E 'keymaps|hostname|zram-init|consolefont|thinkfan|local|dbus|elogind|polkitd|NetworkManager|bluetooth|chronyd' || true
 sync
 echo "T430_CONFIGURE_OK"

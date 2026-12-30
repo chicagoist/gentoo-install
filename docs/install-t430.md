@@ -36,10 +36,15 @@ ping -c 1 distfiles.gentoo.org
 Установите недостающие инструменты в live-системе (если их нет):
 
 ```sh
+# Если в live-системе ещё нет дерева Portage (минимальный stage3):
+emerge-webrsync
 emerge --ask sys-fs/dosfstools sys-apps/util-linux
 # только для btrfs:
 emerge --ask sys-fs/btrfs-progs
 ```
+
+Для btrfs и FAT32 нужны `sfdisk`, `mkfs.vfat` и `btrfs` в `PATH`
+(пакеты `sys-apps/util-linux`, `sys-fs/dosfstools`, `sys-fs/btrfs-progs`).
 
 Проверьте диски и выберите целевой:
 
@@ -112,6 +117,9 @@ perl vm-demo/scripts/install_from_profile_T430.pl \
 ```
 
 В профиле также можно заранее указать `"root": "btrfs"`.
+
+Для пробного запуска в QEMU добавьте флаг `--allow-vm`. На реальном T430
+флаг не нужен: скрипт проверяет модель по DMI иначе откажется работать.
 
 ### 3.3 Что и как ожидать
 
@@ -206,17 +214,21 @@ bash /root/real-install-chroot_T430.sh
 
 1. Запускает `configure_T430_chroot.sh`: hostname, TZ, локаль, консоль,
    клавиатура, пользователь `legioner` с временным паролем `gentoo`,
-   firmware, ядро 6.1, NVIDIA, thinkfan, zram, сервисы.
+   firmware, ядро 6.1.196, NVIDIA, thinkfan, zram, сервисы.
+   Скрипт снимает маску и `~amd64` для `~sys-kernel/gentoo-sources-6.1.196`
+   (допускается ревизия ebuild `-rN`, но upstream-версия строго 6.1.196)
+   и маскирует все остальные версии ядра.
 2. Синхронизирует дерево Portage (`emerge-webrsync` или `emerge --sync`).
 3. Выбирает базовый OpenRC-профиль amd64.
 4. Настраивает политику `@system` из исходников, остальное — из binhost.
 5. Выполняет `emerge -vuDN @world`, ставит `thinkfan`, `terminus-font`,
    `zram-init`, `grub`, `dhcpcd` (для начальной сети), `dosfstools`,
-   при btrfs — `btrfs-progs`.
-6. Собирает ядро `sys-kernel/gentoo-sources:6.1`:
+   `dracut` (для initramfs), при btrfs — `btrfs-progs`.
+6. Собирает ядро `~sys-kernel/gentoo-sources-6.1.196` (upstream-версия
+   закреплена; ревизия ebuild может быть `-rN`):
 
 ```sh
-emerge --noreplace sys-kernel/gentoo-sources:6.1
+emerge --noreplace '~sys-kernel/gentoo-sources-6.1.196'
 ...
 make -j4 bzImage modules
 make modules_install
@@ -224,13 +236,21 @@ cp arch/x86/boot/bzImage /boot/vmlinuz-$(make -s kernelrelease)
 dracut --force /boot/initramfs-$(make -s kernelrelease).img $(make -s kernelrelease)
 ```
 
-Ожидается появление `/boot/vmlinuz-6.1.*`, `/boot/System.map-6.1.*`,
-`/boot/initramfs-6.1.*.img`.
+Ожидается появление `/boot/vmlinuz-6.1.196*`, `/boot/System.map-6.1.196*`,
+`/boot/initramfs-6.1.196*.img`.
+
+**Важно:** ядро T430 заморожено на версии `6.1.196`. Обновление на другую
+версию запрещено. Файл `/etc/portage/package.mask/T430_kernel_6_1_pin.conf`
+блокирует остальные версии `gentoo-sources`; не удаляйте его и не меняйте
+`6.1.196`.
 
 7. Собирает `x11-drivers/nvidia-drivers-390.157` из
    `/var/cache/distfiles/NVIDIA-Linux-x86_64-390.157.run`.
-8. Запускает `install_desktop_T430.sh` — минимальный XFCE, NetworkManager,
-   PulseAudio, питание, udisks/polkit, sudo, микроcode, zram.
+8. Запускает `install_desktop_T430.sh` — минимальный XFCE, NetworkManager
+   с `nm-applet`, BlueZ + Blueman, PulseAudio + `pavucontrol`, питание,
+   udisks/polkit, sudo, микроcode, zram, шрифты Ubuntu. Скрипт также
+   устанавливает готовую панель XFCE (`xfce4-xkb-plugin`, громкость, сеть,
+   Bluetooth, батарея, часы) и обои с командами Vim.
    Ожидается `T430_DESKTOP_INSTALL_OK`.
 9. Ставит GRUB UEFI:
 
@@ -238,6 +258,10 @@ dracut --force /boot/initramfs-$(make -s kernelrelease).img $(make -s kernelrele
 grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=gentoo --removable
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
+
+В `grub.cfg` для закреплённого ядра есть `mem_sleep_default=deep`,
+а также `intel-uc.img` и `initramfs-6.1.196-gentoo.img`, если они есть в
+`/boot`.
 
 10. Выполняет финальную проверку и печатает:
 
@@ -268,6 +292,10 @@ Gentoo. В меню GRUB нажмите Enter.
 - `legioner` / `gentoo`, затем `startx`;
 - или `root` / `gentoo`.
 
+После `startx` на панели будут: меню, терминал, окна, значки сети и
+Bluetooth (`nm-applet`, `blueman-applet`), громкость, раскладка, батарея и
+часы. Обои — шпаргалка команд Vim на английском.
+
 Сразу смените пароли:
 
 ```sh
@@ -297,7 +325,35 @@ btrfs subvolume show /
 Снимки можно подключить позже через Snapper или Timeshift; подраздел
 `@snapshots` уже готов.
 
-## 8. Что не проверено
+## 8. Новые пакеты и оформление
+
+Скрипт `install_desktop_T430.sh` ставит:
+
+- `media-sound/pavucontrol` — регулятор громкости PulseAudio;
+- `xfce-extra/xfce4-xkb-plugin` — виджет раскладки клавиатуры;
+- `net-wireless/bluez`, `net-wireless/blueman` — Bluetooth и менеджер
+  с виджетом в трее; сервис `bluetooth` включается в default;
+- `gnome-extra/nm-applet` — значок сети/Wi-Fi и редактор подключений;
+- `media-fonts/ubuntu-font-family` — шрифты Ubuntu и Ubuntu Mono;
+- `x11-apps/xrandr` — определение мониторов для обоев.
+
+Готовые файлы лежат в `assets/T430/`: `xfce4-panel.xml`,
+`xfce4-desktop.xml`, `xsettings.xml`, `set-wallpaper_T430.sh`,
+`vim-cheatsheet.png`, `vim-cheatsheet-ru.png`, `fastfetch.jsonc`. Проверка после входа:
+
+```sh
+command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch
+rc-service bluetooth status
+groups | tr ' ' '\n' | grep -E 'bluetooth|wheel'
+fastfetch
+ls -l /etc/fastfetch/config.jsonc
+fc-list | grep -i Ubuntu | head
+```
+
+Ожидается: команды найдены, `bluetooth` запущен, в панели есть значки
+громкости, раскладки, сети и Bluetooth, шрифты Ubuntu установлены.
+
+## 9. Что не проверено
 
 Скрипты `install_from_profile_T430.pl` и `real-install-chroot_T430.sh`
 проверены на синтаксис и логику, но не запускались на каждом реальном T430.

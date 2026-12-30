@@ -6,7 +6,7 @@
 - Локаль: `ru_RU.UTF-8`
 - Клавиатура X11: `us,de,ru`, переключение `grp:rctrl_rshift_toggle`
 - Консоль: шрифт `ter-v16n`, keymap `us`
-- Ядро: 6.1, ручная сборка через `sys-kernel/gentoo-sources:6.1` (для реального T430)
+- Ядро: 6.1.196, ручная сборка через `~sys-kernel/gentoo-sources-6.1.196` (версия закреплена, для реального T430)
 - NVIDIA: `x11-drivers/nvidia-drivers-390.157` (драйвер не из binhost)
 - Binhost: `https://distfiles.gentoo.org/releases/amd64/binpackages/23.0/x86-64`
 - Политика пакетов: `@system` собирается из исходников, остальное ставится из binhost
@@ -19,11 +19,16 @@
 - В текущей VM применён zram (swapfile удалён, свободно ~1,7 GiB), CapsLock
   проверен: выключен — LED 0, включён — LED 1
 - Процесс установки обновлён: `install_desktop_T430.sh` добавляет
-  NetworkManager + nm-applet + wpa_supplicant + iw, PulseAudio + alsa-utils +
-  xfce4-pulseaudio-plugin (без PipeWire), xfce4-power-manager + upower +
-  xfce4-battery-plugin + xfce4-screensaver, polkit + xfce4-polkit + udisks +
-  gvfs, Thunar с udisks и thunar-volman, tumbler, elementary-xfce-icon-theme,
-  sudo, chrony, intel-microcode, zram-init
+  NetworkManager + nm-applet + wpa_supplicant + iw, BlueZ + Blueman
+  (bluetooth-applet, сервис bluetooth), PulseAudio + alsa-utils +
+  xfce4-pulseaudio-plugin + pavucontrol (без PipeWire), xfce4-xkb-plugin,
+  xfce4-power-manager + upower + xfce4-battery-plugin + xfce4-screensaver,
+  polkit + xfce4-polkit + udisks + gvfs, Thunar с udisks и thunar-volman,
+  tumbler, elementary-xfce-icon-theme, media-fonts/ubuntu-font-family,
+  sudo, chrony, intel-microcode, zram-init; готовая панель XFCE и обои
+  `vim-cheatsheet.png` с командами Vim на английском (по умолчанию) и
+  `vim-cheatsheet-ru.png` на русском; переключение: `T430-set-wallpaper en|ru`;
+  `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
 - Реальный T430: GPT UEFI, 512 MiB ESP + root (ext4 или btrfs с подразделами
   @, @home, @snapshots, @var_log), swap только zram; установщик поддерживает
   ext4 и btrfs (`--fs=btrfs`)

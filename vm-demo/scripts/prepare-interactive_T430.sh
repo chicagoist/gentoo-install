@@ -32,10 +32,17 @@ cp "$BASE/scripts/configure_T430_chroot.sh" "$ROOT/root/configure_T430_chroot.sh
 cp "$BASE/scripts/install_desktop_T430.sh" "$ROOT/root/install_desktop_T430.sh"
 cp "$BASE/scripts/install_xfce_vm_T430.sh" "$ROOT/root/install_xfce_vm_T430.sh"
 cp "$BASE/scripts/install_from_profile_T430.pl" "$ROOT/root/install_from_profile_T430.pl"
+cp "$BASE/scripts/real-install-chroot_T430.sh" "$ROOT/root/real-install-chroot_T430.sh"
 cp "$BASE/scripts/bash_profile_T430.txt" "$ROOT/root/.bash_profile"
+cp "$ROOT_DIR/vmdemo-profile_T430.json" "$ROOT/root/vmdemo-profile_T430.json"
+if [ -d "$ROOT_DIR/assets/T430" ]; then
+    mkdir -p "$ROOT/assets"
+    rm -rf "$ROOT/assets/T430"
+    cp -a "$ROOT_DIR/assets/T430" "$ROOT/assets/"
+fi
 chmod 0755 "$ROOT/root/apply_T430_live.sh" "$ROOT/root/configure_T430_chroot.sh" \
     "$ROOT/root/install_desktop_T430.sh" "$ROOT/root/install_xfce_vm_T430.sh" \
-    "$ROOT/root/install_from_profile_T430.pl"
+    "$ROOT/root/install_from_profile_T430.pl" "$ROOT/root/real-install-chroot_T430.sh"
 chmod 0644 "$ROOT/root/.bash_profile"
 
 echo "==> Configuring serial autologin for the T430 build"

@@ -37,6 +37,8 @@ done
 
 find "$TMP/$NAME" -type f -exec chmod 0644 {} +
 chmod 0755 "$TMP/$NAME/scripts/gentoo_profile.pl" \
+    "$TMP/$NAME/scripts/gentoo_profile_T430.pl" \
+    "$TMP/$NAME/scripts/gentoo_generate_install.pl" \
     "$TMP/$NAME/scripts/collect_system_info.pl" \
     "$TMP/$NAME/scripts/fetch_gentoo_wiki.pl" \
     "$TMP/$NAME/scripts/build-release.sh" \

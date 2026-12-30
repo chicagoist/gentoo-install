@@ -18,15 +18,26 @@ BCM20702, thinkfan, X11-раскладка `us,de,ru` (`grp:rctrl_rshift_toggle`
 - XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
   `xfce4-appfinder`, `xfce4-terminal`, `thunar` (с `udisks`, без корзины/exif/
   libnotify/pcre), `thunar-volman`, `tumbler`, `elementary-xfce-icon-theme`;
-- сеть: `networkmanager`, `nm-applet`, `wpa_supplicant` (`dbus`), `iw`;
+- сеть: `networkmanager`, `nm-applet` (значок Wi-Fi/Ethernet и редактор подключений), `wpa_supplicant` (`dbus`), `iw`;
+- Bluetooth: `bluez`, `blueman` (`blueman-applet` в трее), сервис `bluetooth`;
 - права/USB: `polkit`, `xfce4-polkit`, `udisks`, `gvfs` (`udisks`,`udev`,
   без gcr/keyring/GNOME online accounts), `sudo` (`%wheel`);
-- звук: только PulseAudio (`pulseaudio-daemon`, `alsa-utils`,
-  `xfce4-pulseaudio-plugin`); PipeWire не ставится, чтобы не было двух стеков;
+- звук: только PulseAudio (`pulseaudio-daemon` с `bluetooth`, `alsa-utils`,
+  `xfce4-pulseaudio-plugin`, `pavucontrol`); PipeWire не ставится, чтобы не было двух стеков;
+- шрифты: `media-fonts/ubuntu-font-family` (Ubuntu и Ubuntu Mono для интерфейса и терминала);
+- панель XFCE: готовая (`assets/T430/xfce4-panel.xml`) — меню, терминал, окна,
+  трей (сеть и Bluetooth), громкость, раскладка `xfce4-xkb-plugin`, батарея, часы;
+- обои: `assets/T430/vim-cheatsheet.png` — список команд Vim на английском
+  (по умолчанию), `assets/T430/vim-cheatsheet-ru.png` — русская версия;
+  устанавливаются на все мониторы через `T430-set-wallpaper` (`en` или `ru`);
+- `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
+  (`assets/T430/fastfetch.jsonc`) — красивая сводка о системе в терминале;
+
+Скриншот готового рабочего стола: [`../docs/images/t430-xfce-fastfetch.png`](../docs/images/t430-xfce-fastfetch.png).
 - питание/блокировка: `xfce4-power-manager`, `upower`,
   `xfce4-battery-plugin`, `xfce4-screensaver`;
 - сервисы: `chrony`, `intel-microcode` (лицензия `intel-ucode`, `initramfs`),
-  `zram-init` (swap в ОЗУ вместо swapfile/swap-раздела).
+  `bluetooth`, `zram-init` (swap в ОЗУ вместо swapfile/swap-раздела).
 
 Удалено/отключено: `/swapfile`, `swap` в fstab и runlevel, отдельный swap-раздел,
 hibernate/resume, сервис `dhcpcd` в default (сеть теперь у NetworkManager),
@@ -172,6 +183,11 @@ sudo, microcode и GRUB.
 Вход: `legioner` / `gentoo`, затем `startx` (без LightDM; `.xinitrc` ->
 `exec startxfce4`). Root-пароль `gentoo`; смените оба пароля:
 `passwd root`, `passwd legioner`.
+
+На панели: меню, терминал, список окон, значки сети (`nm-applet`) и
+Bluetooth (`blueman-applet`), громкость (`pavucontrol`), раскладка
+(`xfce4-xkb-plugin`), батарея, часы. Обои — шпаргалка Vim на английском;
+шрифты — Ubuntu и Ubuntu Mono.
 
 Проверьте после входа:
 1. Рабочий стол XFCE, меню «Приложения», панель, Thunar из меню панели.

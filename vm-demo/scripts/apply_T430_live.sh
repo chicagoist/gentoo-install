@@ -27,11 +27,27 @@ ls -lh /tmp/t430-payload.tar.gz
 rm -rf /tmp/t430-payload
 tar -xzf /tmp/t430-payload.tar.gz -C /tmp || die "cannot extract payload"
 
-step "T430: mounting existing target /dev/vdb1"
+step "T430: mounting existing target root partition"
 [ -b /dev/vdb1 ] || die "/dev/vdb1 not found"
+ROOT_PART=/dev/vdb1
+[ -b /dev/vdb2 ] && ROOT_PART=/dev/vdb2
 if mountpoint -q "$MNT"; then umount -R "$MNT" || die "cannot unmount old $MNT"; fi
 mkdir -p "$MNT"
-mount -t ext4 /dev/vdb1 "$MNT" || die "cannot mount /dev/vdb1"
+FSTYPE=$(blkid -s TYPE -o value "$ROOT_PART" 2>/dev/null || true)
+if [ "$FSTYPE" = btrfs ]; then
+    O="noatime,compress=zstd:3,ssd,discard=async,space_cache=v2"
+    mount -t btrfs -o "subvol=@,$O" "$ROOT_PART" "$MNT" || die "cannot mount $ROOT_PART (btrfs @)"
+    for pair in @home:home @snapshots:.snapshots @var_log:var/log; do
+        mkdir -p "$MNT/${pair#*:}"
+        mount -t btrfs -o "subvol=${pair%%:*},$O" "$ROOT_PART" "$MNT/${pair#*:}" || die "cannot mount btrfs ${pair%%:*}"
+    done
+else
+    mount -t ext4 "$ROOT_PART" "$MNT" || die "cannot mount $ROOT_PART"
+fi
+if [ "$ROOT_PART" = /dev/vdb2 ] && blkid -s TYPE -o value /dev/vdb1 2>/dev/null | grep -q vfat; then
+    mkdir -p "$MNT/efi"
+    mount -t vfat /dev/vdb1 "$MNT/efi" || true
+fi
 cp -L /etc/resolv.conf "$MNT/etc/resolv.conf"
 for d in dev proc sys run; do
     mount --rbind "/$d" "$MNT/$d" || die "cannot bind-mount /$d"

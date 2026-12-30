@@ -330,7 +330,7 @@ sub derive_defaults {
         target_disk => suggest_disk($sys),
         boot_mode => $boot_mode, bootloader => $bl,
         kernel_build => 'binary', root_filesystem => 'ext4', luks => 0,
-        swap => 'swapfile', swap_size_gb => 4,
+        swap => 'zram', swap_size_gb => 0,
         tuning_goal => 'balanced', power_tool => 'auto',
         source_strategy => 'compile_core_binary_heavy',
         compile_from_source => undef, binary_install => undef,
@@ -351,7 +351,7 @@ sub derive_defaults {
 my %DE = (
     kde      => { display_server => 'wayland', window_manager => 'kwin', display_manager => 'sddm', terminal => 'konsole', meta => ['kde-plasma/plasma-meta'] },
     gnome    => { display_server => 'wayland', window_manager => 'mutter', display_manager => 'gdm', terminal => 'gnome-terminal', meta => ['gnome-base/gnome'] },
-    xfce     => { display_server => 'x11', window_manager => 'xfwm4', display_manager => 'lightdm', terminal => 'xterm', meta => ['xfce-base/xfce4-meta'] },
+    xfce     => { display_server => 'x11', window_manager => 'xfwm4', display_manager => 'none', terminal => 'xfce4-terminal', meta => ['xfce-base/xfce4-session', 'xfce-base/xfwm4', 'xfce-base/xfce4-panel', 'xfce-base/xfce4-settings', 'xfce-base/xfce4-appfinder', 'xfce-base/xfdesktop', 'xfce-base/thunar', 'x11-terms/xfce4-terminal', 'gnome-extra/nm-applet', 'xfce-extra/xfce4-pulseaudio-plugin', 'xfce-extra/xfce4-xkb-plugin', 'media-sound/pavucontrol', 'net-wireless/bluez', 'net-wireless/blueman', 'media-fonts/ubuntu-font-family', 'app-misc/fastfetch'] },
     sway     => { display_server => 'wayland', window_manager => 'sway', display_manager => 'greetd', terminal => 'foot', meta => ['gui-wm/sway'] },
     hyprland => { display_server => 'wayland', window_manager => 'hyprland', display_manager => 'greetd', terminal => 'kitty', meta => ['gui-wm/hyprland'] },
     niri     => { display_server => 'wayland', window_manager => 'niri', display_manager => 'greetd', terminal => 'foot', meta => ['gui-wm/niri'] },

@@ -47,9 +47,15 @@ def main():
                     continue
                 if data:
                     try:
+                        s.setblocking(True)
                         s.sendall(data)
                     except (BlockingIOError, BrokenPipeError):
                         pass
+                    finally:
+                        try:
+                            s.setblocking(False)
+                        except OSError:
+                            pass
                 else:
                     clients.remove(c)
                     c.close()

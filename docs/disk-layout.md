@@ -114,9 +114,10 @@ for sv in @ @home @snapshots @var_log; do
 done
 btrfs subvolume set-default /mnt/gentoo/@
 umount /mnt/gentoo
-mkdir -p /mnt/gentoo/{home,.snapshots,var/log,efi}
 O="noatime,compress=zstd:3,ssd,discard=async,space_cache=v2"
 mount -t btrfs -o "subvol=@,$O" /dev/sda2 /mnt/gentoo
+# Каталоги создаются внутри подраздела @ после его монтирования.
+mkdir -p /mnt/gentoo/{home,.snapshots,var/log,efi}
 mount -t btrfs -o "subvol=@home,$O" /dev/sda2 /mnt/gentoo/home
 mount -t btrfs -o "subvol=@snapshots,$O" /dev/sda2 /mnt/gentoo/.snapshots
 mount -t btrfs -o "subvol=@var_log,$O" /dev/sda2 /mnt/gentoo/var/log

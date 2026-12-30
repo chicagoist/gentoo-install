@@ -16,8 +16,8 @@
 | Задача | Инструкция | Результат |
 |---|---|---|
 | Попробовать установку в QEMU | [docs/install-vm.md](docs/install-vm.md) | Рабочая VM с Gentoo, минимальным XFCE, zram и Thunar |
-| Установить на реальный ThinkPad T430 | [docs/install-t430.md](docs/install-t430.md) | UEFI-система на GPT с ext4 или btrfs, ядром 6.1, NVIDIA 390.157 и XFCE |
-| Установить на другой компьютер | [docs/install-other-pc.md](docs/install-other-pc.md) | Универсальные шаги установки и адаптация скриптов |
+| Установить на реальный ThinkPad T430 | [docs/install-t430.md](docs/install-t430.md) | UEFI-система на GPT с ext4 или btrfs, ядром 6.1.196 (версия закреплена), NVIDIA 390.157 и XFCE |
+| Установить на другой компьютер | [docs/install-other-pc.md](docs/install-other-pc.md) | Универсальные шаги, профиль и генератор полного комплекта скриптов/настроек под конкретное железо |
 | Понять состав системы и отличия | [docs/overview.md](docs/overview.md) | Обзор трёх сценариев |
 | Посмотреть карты дисков | [docs/disk-layout.md](docs/disk-layout.md) | Текущая VM, T430 ext4, T430 btrfs |
 | Настроить swap в ОЗУ | [docs/zram.md](docs/zram.md) | zram-init без swapfile и swap-раздела |
@@ -29,14 +29,31 @@
 
 ## Что получится (сценарий T430)
 
+![XFCE T430: fastfetch, панель с доком и обои Vim](docs/images/t430-xfce-fastfetch.png)
+
+На скриншоте: установленная VM с минимальным XFCE, панелью и доком,
+обоями `vim-cheatsheet.png` и командой `fastfetch` в терминале.
+
 - OpenRC, hostname `chicagoist`, локаль `ru_RU.UTF-8`, часовой пояс `Europe/Berlin`.
-- Ядро `sys-kernel/gentoo-sources:6.1`, ручная сборка с прошивками Intel Wi-Fi 6000
+- Ядро `~sys-kernel/gentoo-sources-6.1.196` (upstream-версия 6.1.196 закреплена, обновление на другую запрещено; ревизия ebuild `-rN` допускается), ручная сборка с прошивками Intel Wi-Fi 6000
   и Bluetooth BCM20702 внутри ядра.
 - NVIDIA NVS 5400M: `x11-drivers/nvidia-drivers-390.157` из локального `.run`.
 - Минимальный XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
   `xfce4-appfinder`, `xfce4-terminal`, `thunar`; запуск через `startx`, без LightDM.
-- Сеть: NetworkManager + `nm-applet` + `wpa_supplicant` + `iw`.
-- Звук: PulseAudio (`pulseaudio-daemon`, `alsa-utils`, `xfce4-pulseaudio-plugin`).
+- Сеть: NetworkManager + `nm-applet` (настройка Wi-Fi и Ethernet) + `wpa_supplicant` + `iw`.
+- Bluetooth: BlueZ + Blueman (`bluetoothctl`, `blueman-applet` в панели).
+- Звук: PulseAudio (`pulseaudio-daemon`, `alsa-utils`, `xfce4-pulseaudio-plugin`,
+  `pavucontrol`), Bluetooth-аудио через PulseAudio.
+- Шрифты Ubuntu (`media-fonts/ubuntu-font-family`): интерфейс XFCE и терминал
+  используют Ubuntu и Ubuntu Mono.
+- Готовая панель XFCE: меню, терминал, список окон, системный трей
+  (`nm-applet`, `blueman-applet`), громкость, раскладка `us,de,ru`, батарея,
+  часы.
+- Обои: читаемая шпаргалка команд Vim на английском (`assets/T430/vim-cheatsheet.png`)
+  по умолчанию; русская версия — `assets/T430/vim-cheatsheet-ru.png`,
+  переключение: `T430-set-wallpaper en` или `T430-set-wallpaper ru`.
+- `app-misc/fastfetch`: красивая сводка о системе в терминале (`fastfetch`),
+  конфиг `assets/T430/fastfetch.jsonc` ставится в `/etc/fastfetch/config.jsonc`.
 - USB: udisks, polkit, `xfce4-polkit`, gvfs, `thunar-volman`, tumbler.
 - Питание: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,
   `xfce4-screensaver`; suspend-to-RAM (`deep`), без hibernate.
@@ -84,13 +101,20 @@ vm-demo/
     apply_T430_live.sh        применение T430-настроек к диску VM
     ...
 assets/T430/
-  kernel.config               конфиг ядра 6.1 для T430
+  kernel.config               конфиг ядра 6.1.196 для T430
   T430_xfce.use               USE-флаги XFCE и окружения
+  xfce4-panel.xml             готовая панель XFCE с виджетами
+  xfce4-desktop.xml, xsettings.xml  обои и шрифты Ubuntu
+  set-wallpaper_T430.sh       установка обоев на все мониторы
+  vim-cheatsheet.png          обои: шпаргалка команд Vim (English)
+  vim-cheatsheet-ru.png       обои: шпаргалка команд Vim (русский)
+  fastfetch.jsonc             конфиг fastfetch (логотип Gentoo)
   thinkfan.conf, 10-thinkpad-fan.conf
   firmware/                   Wi-Fi и Bluetooth прошивки
 vmdemo-profile_T430.json      профиль установки T430
 system_T430_info.json         факты о железе T430
-tools/gentoo-install-skills/  генератор профиля, сбор фактов, локальная wiki
+tools/gentoo-install-skills/  навыки LLM: сбор фактов, профиль, локальная wiki,
+                              генератор установочного комплекта (gentoo-install-generate)
 ```
 
 Обратите внимание: файл `assets/T430/NVIDIA-Linux-x86_64-390.157.run`
@@ -129,6 +153,8 @@ tools/gentoo-install-skills/  генератор профиля, сбор фак
 for f in vm-demo/scripts/*.sh; do bash -n "$f" || exit 1; done
 for f in vm-demo/scripts/*.pl collect_system_info.pl \
     tools/gentoo-install-skills/scripts/gentoo_profile.pl \
+    tools/gentoo-install-skills/scripts/gentoo_profile_T430.pl \
+    tools/gentoo-install-skills/scripts/gentoo_generate_install.pl \
     tools/gentoo-install-skills/scripts/collect_system_info.pl; do
     perl -c "$f" || exit 1
 done
