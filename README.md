@@ -16,6 +16,7 @@
 | Задача | Инструкция | Результат |
 |---|---|---|
 | Попробовать установку в QEMU | [docs/install-vm.md](docs/install-vm.md) | Рабочая VM с Gentoo, минимальным XFCE, zram и Thunar |
+| Установить систему силами AI-агента | [docs/install-with-ai-agent.md](docs/install-with-ai-agent.md) | Пошаговая инструкция от скачивания образа Gentoo до готового промпта для агента |
 | Установить на реальный ThinkPad T430 | [docs/install-t430.md](docs/install-t430.md) | UEFI-система на GPT с ext4 или btrfs, ядром 6.1.196 (версия закреплена), NVIDIA 390.157 и XFCE |
 | Установить на другой компьютер | [docs/install-other-pc.md](docs/install-other-pc.md) | Универсальные шаги, профиль и генератор полного комплекта скриптов/настроек под конкретное железо |
 | Понять состав системы и отличия | [docs/overview.md](docs/overview.md) | Обзор трёх сценариев |

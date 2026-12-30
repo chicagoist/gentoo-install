@@ -7,6 +7,7 @@
 |---|---|
 | [overview.md](overview.md) | Что получится, три сценария, требования, ограничения |
 | [install-vm.md](install-vm.md) | Пошаговая установка Gentoo в VM QEMU |
+| [install-with-ai-agent.md](install-with-ai-agent.md) | Установка Gentoo силами AI-агента: от скачивания образа до готового промпта |
 | [install-t430.md](install-t430.md) | Пошаговая установка на ThinkPad T430 |
 | [install-other-pc.md](install-other-pc.md) | Установка на другой компьютер и адаптация |
 | [disk-layout.md](disk-layout.md) | Карты дисков, разделы, btrfs-подразделы |
