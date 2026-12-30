@@ -14,8 +14,8 @@
 | Скрипт | Где запускать | Что делает | Признак успеха |
 |---|---|---|---|
 | `install_from_profile_T430.pl` | Live-система на реальном T430 (или VM с `--allow-vm`) | Этап 1: GPT, 512 MiB ESP, ext4 или btrfs (`--fs=btrfs`), подразделы btrfs, stage3, hostname, TZ, локаль, клавиатура, make.conf, binhost, fstab без swap, копирует payload и скрипты в `/mnt/gentoo/root` | Код 0 и строка `==> Stage 1 finished. Mount /mnt/gentoo again and run /root/real-install-chroot_T430.sh inside chroot.` |
-| `configure_T430_chroot.sh` | В chroot целевой системы | Hostname `chicagoist`, TZ, локаль, консольный шрифт, X11-раскладка, binhost, `@system` из исходников, NVIDIA 390.157, firmware, параметры thinkfan/suspend, пользователь `user` с паролем `gentoo`, zram, сервисы | Код 0 и строка `T430_CONFIGURE_OK` |
-| `install_desktop_T430.sh` | В chroot целевой системы или через `install_xfce_vm_T430.sh` | Пишет USE-флаги и лицензии, ставит минимальный XFCE и окружение (включая `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), настраивает панель XFCE, обои с командами Vim и шрифты Ubuntu, sudo, группы пользователя, zram вместо swapfile, включает сервисы (включая `bluetooth`), GRUB c `intel-uc.img` | Код 0 и строка `T430_DESKTOP_INSTALL_OK` |
+| `configure_T430_chroot.sh` | В chroot целевой системы | Hostname `chicagoist`, TZ, локаль, консольный шрифт, X11-раскладка, binhost, `@system` из исходников, NVIDIA 390.157, firmware, параметры thinkfan/suspend, пользователь `user` с паролем `gentoo`, утилиты разработки (`git`, `vim`, `gdb`, `cmake`, `pkgconf`, `strace`, `lsof`), zram, сервисы | Код 0 и строка `T430_CONFIGURE_OK` |
+| `install_desktop_T430.sh` | В chroot целевой системы или через `install_xfce_vm_T430.sh` | Пишет USE-флаги и лицензии, ставит минимальный XFCE и окружение (включая `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), утилиты разработки (`dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`), настраивает панель XFCE, обои с командами Vim и шрифты Ubuntu, sudo, группы пользователя, zram вместо swapfile, включает сервисы (включая `bluetooth`), GRUB c `intel-uc.img` | Код 0 и строка `T430_DESKTOP_INSTALL_OK` |
 | `real-install-chroot_T430.sh` | В chroot `/mnt/gentoo` на T430 | Полная установка: `configure_T430_chroot.sh`, sync, профиль, обновление мира, ядро 6.1.196 (версия закреплена), NVIDIA 390.157, `install_desktop_T430.sh`, GRUB UEFI, финальная проверка | Код 0 и строка `T430_REAL_INSTALL_OK` |
 
 ### `install_from_profile_T430.pl`
@@ -69,6 +69,9 @@ NVIDIA 390.157 atom is visible
 - ставит обои `/usr/share/backgrounds/T430/vim-cheatsheet.png` (английские,
   по умолчанию) и `/usr/share/backgrounds/T430/vim-cheatsheet-ru.png` (русские),
   а также автозапуск `/usr/local/bin/T430-set-wallpaper`;
+- ставит базовые утилиты разработки: `dev-vcs/git`, `app-editors/vim`,
+  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
+  `dev-util/lsof`;
 - ставит `net-misc/openssh` и `net-firewall/ufw`, настраивает SSH на порт 44
   (`sshd_config.d/10-T430.conf`) и firewall: входящие запрещены, исходящие
   разрешены, открыт только `44/tcp`; добавляет `sshd` в `default`, `ufw` в `boot`;

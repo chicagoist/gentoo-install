@@ -39,6 +39,9 @@
   переключение: `T430-set-wallpaper en|ru`.
 - `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
   (`assets/T430/fastfetch.jsonc`, логотип Gentoo).
+- Базовые утилиты разработки: `dev-vcs/git`, `app-editors/vim`,
+  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
+  `dev-util/lsof`.
 - SSH: `net-misc/openssh`, порт 44, `PermitRootLogin no`, пароль для `user`.
 - Firewall: `net-firewall/ufw`: входящие запрещены, исходящие разрешены
   (браузер, почта, торренты, мессенджеры, Zoom, etc.), открыт только SSH 44/tcp.

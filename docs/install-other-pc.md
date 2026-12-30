@@ -287,7 +287,20 @@ emerge --ask --getbinpkg --binpkg-respect-use=y \
   media-sound/pavucontrol xfce-extra/xfce4-xkb-plugin \
   media-fonts/ubuntu-font-family \
   sys-auth/polkit sys-fs/udisks gnome-base/gvfs \
-  app-admin/sudo sys-block/zram-init
+  app-admin/sudo sys-block/zram-init \
+  dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
+  dev-util/pkgconf dev-util/strace dev-util/lsof
+```
+
+Пакеты `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`,
+`dev-util/pkgconf`, `dev-util/strace` и `dev-util/lsof` входят в базовый
+набор утилит разработки. Для консольной системы без XFCE установите их
+отдельно:
+
+```sh
+emerge --ask --getbinpkg --binpkg-respect-use=y \
+  dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
+  dev-util/pkgconf dev-util/strace dev-util/lsof
 ```
 
 Если нужны Bluetooth и Bluetooth-аудио, включите USE `bluetooth` у

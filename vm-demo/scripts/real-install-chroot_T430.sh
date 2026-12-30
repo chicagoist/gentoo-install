@@ -47,7 +47,7 @@ step "T430: updating @system and @world (system compiled, rest binary)"
 emerge -vuDN @world || die "@world update failed"
 # The old bin-kernel is not used (kernel 6.1 is built manually).
 emerge --deselect sys-kernel/gentoo-kernel-bin >/dev/null 2>&1 || true
-HELPERS="app-laptop/thinkfan media-fonts/terminus-font sys-block/zram-init sys-boot/grub net-misc/dhcpcd sys-fs/dosfstools sys-kernel/dracut"
+HELPERS="app-laptop/thinkfan media-fonts/terminus-font sys-block/zram-init sys-boot/grub net-misc/dhcpcd sys-fs/dosfstools sys-kernel/dracut dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake dev-util/pkgconf dev-util/strace dev-util/lsof"
 if grep -qE '[[:space:]]btrfs[[:space:]]' /etc/fstab 2>/dev/null; then
     HELPERS="$HELPERS sys-fs/btrfs-progs"
 fi

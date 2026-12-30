@@ -100,6 +100,8 @@ x11-themes/elementary-xfce-icon-theme
 app-admin/sudo sys-firmware/intel-microcode
 sys-block/zram-init app-misc/fastfetch
 net-misc/openssh net-firewall/ufw
+dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake
+dev-util/pkgconf dev-util/strace dev-util/lsof
 "
 
 step "T430 desktop: emerge minimal desktop and helpers"

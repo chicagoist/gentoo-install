@@ -95,6 +95,16 @@ fc-list | grep -i Ubuntu | head
 ls -lh /usr/share/backgrounds/T430/vim-cheatsheet.png /usr/share/backgrounds/T430/vim-cheatsheet-ru.png
 fastfetch --version
 ls -l /etc/fastfetch/config.jsonc
+for c in git vim gdb cmake pkg-config strace lsof; do command -v "$c" || echo "MISSING: $c"; done
+for c in git vim gdb cmake pkg-config strace lsof; do
+  case "$c" in vim) vim --version | head -n 1 ;;
+    gdb) gdb --version | head -n 1 ;;
+    cmake) cmake --version | head -n 1 ;;
+    strace) strace --version | head -n 1 ;;
+    lsof) lsof -v 2>&1 | head -n 2 ;;
+    *) "$c" --version 2>&1 | head -n 1 ;;
+  esac
+done
 rc-service sshd status
 ss -ltn | grep ':44 '
 sudo ufw status verbose

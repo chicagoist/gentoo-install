@@ -253,6 +253,17 @@ if [ -f /etc/default/grub ]; then
     fi
 fi
 
+step "T430: base development tools (git, vim, gdb, cmake, pkgconf, strace, lsof)"
+if ! command -v git >/dev/null 2>&1 || ! command -v vim >/dev/null 2>&1 || \
+   ! command -v gdb >/dev/null 2>&1 || ! command -v cmake >/dev/null 2>&1 || \
+   ! command -v pkg-config >/dev/null 2>&1 || ! command -v strace >/dev/null 2>&1 || \
+   ! command -v lsof >/dev/null 2>&1; then
+    echo "Installing development tools from binhost ..."
+    emerge --noreplace --getbinpkg --binpkg-respect-use=y \
+        dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
+        dev-util/pkgconf dev-util/strace dev-util/lsof || warn "development tools install failed"
+fi
+
 step "T430: packages required for font, fan control and zram"
 if ! command -v setfont >/dev/null 2>&1; then
     warn "setfont not found (kbd package)"

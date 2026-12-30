@@ -335,7 +335,9 @@ btrfs subvolume show /
   с виджетом в трее; сервис `bluetooth` включается в default;
 - `gnome-extra/nm-applet` — значок сети/Wi-Fi и редактор подключений;
 - `media-fonts/ubuntu-font-family` — шрифты Ubuntu и Ubuntu Mono;
-- `x11-apps/xrandr` — определение мониторов для обоев.
+- `x11-apps/xrandr` — определение мониторов для обоев;
+- утилиты разработки: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
+  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
 
 Готовые файлы лежат в `assets/T430/`: `xfce4-panel.xml`,
 `xfce4-desktop.xml`, `xsettings.xml`, `set-wallpaper_T430.sh`,
@@ -344,6 +346,8 @@ btrfs subvolume show /
 ```sh
 command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch
 command -v ssh sshd ufw
+git --version; vim --version | head -n 1; gdb --version | head -n 1
+cmake --version | head -n 1; pkg-config --version; strace --version | head -n 1; lsof -v 2>&1 | head -n 1
 rc-service bluetooth status
 rc-service sshd status
 ss -ltn | grep ':44 '

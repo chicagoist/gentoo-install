@@ -254,7 +254,9 @@ sh /root/install_xfce_vm_T430.sh
   `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`,
   `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
   chrony, `intel-microcode`, `zram-init`, `xfce-base/xfdesktop`,
-  `app-misc/fastfetch`, `net-misc/openssh`, `net-firewall/ufw`;
+  `app-misc/fastfetch`, `net-misc/openssh`, `net-firewall/ufw`, а также
+  утилиты разработки: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
+  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`;
 - создаст панель XFCE с доком, громкостью, раскладкой, сетью (`nm-applet`),
   Bluetooth (`blueman-applet`), батареей и часами; поставит шрифты Ubuntu,
   `xfdesktop` с растянутыми обоями `vim-cheatsheet.png` (английские по

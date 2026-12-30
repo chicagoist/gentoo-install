@@ -78,6 +78,11 @@ for f in README.md profile.json scripts/01-partition-format.sh \
 do
     test -f "$TMP/bundle/$f" || fail "bundle is missing $f"
 done
+for pkg in dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
+    dev-util/pkgconf dev-util/strace dev-util/lsof; do
+    grep -q "$pkg" "$TMP/bundle/scripts/02-chroot-install.sh" \
+        || fail "bundle does not install base development tool $pkg"
+done
 for f in "$TMP/bundle/scripts/"*.sh; do
     bash -n "$f" || fail "generated script has a syntax error: $f"
 done

@@ -736,7 +736,7 @@ step "Updating @world (source @system, binary heavy packages)"
 # shellcheck disable=SC2086
 emerge -vuDN @world $EMERGE_OPTS || die "@world update failed"
 
-HELPERS="app-admin/sudo sys-boot/grub net-misc/networkmanager net-wireless/wpa_supplicant net-wireless/iw net-misc/chrony"
+HELPERS="app-admin/sudo sys-boot/grub net-misc/networkmanager net-wireless/wpa_supplicant net-wireless/iw net-misc/chrony dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake dev-util/pkgconf dev-util/strace dev-util/lsof"
 [ "$CONSOLE_FONT" = ter-v16n ] && HELPERS="$HELPERS media-fonts/terminus-font"
 [ "$SWAP_MODE" = zram ] && HELPERS="$HELPERS sys-block/zram-init"
 [ "$SWAP_MODE" = swapfile ] && HELPERS="$HELPERS sys-apps/util-linux"
@@ -954,6 +954,8 @@ xfce-base/thunar-volman xfce-base/tumbler
 x11-themes/elementary-xfce-icon-theme
 app-admin/sudo app-misc/fastfetch
 net-misc/openssh net-firewall/ufw
+dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake
+dev-util/pkgconf dev-util/strace dev-util/lsof
 "
 EMERGE_OPTS="$MAKEOPTS"
 [ "$BINPKG_USE" = 1 ] && EMERGE_OPTS="--getbinpkg --binpkg-respect-use=y $EMERGE_OPTS"
@@ -1185,6 +1187,8 @@ After reboot, log in as `$opt{username}` (password `$opt{password}`), run
 - Fonts: Ubuntu and Ubuntu Mono. Wallpaper: English Vim cheat sheet
   (`vim-cheatsheet.png`) by default, Russian (`vim-cheatsheet-ru.png`) with
   `gentoo-set-wallpaper ru`. Dock panel and hidden desktop icons.
+- Base development tools: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
+  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
 - `app-misc/fastfetch` with `/etc/fastfetch/config.jsonc` (Gentoo logo).
 - `net-misc/openssh` on port 44 (`/etc/ssh/sshd_config.d/10-gentoo.conf`,
   `PermitRootLogin no`) and `net-firewall/ufw` home firewall: deny incoming,

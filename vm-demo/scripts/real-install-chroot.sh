@@ -88,6 +88,8 @@ emerge -vu --getbinpkg --binpkg-respect-use=y \
     sys-boot/grub \
     net-misc/dhcpcd \
     sys-kernel/dracut \
+    dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
+    dev-util/pkgconf dev-util/strace dev-util/lsof \
     || die "package installation failed"
 echo "Cleaning Portage build files to free disk space..."
 rm -rf /var/tmp/portage/* 2>/dev/null || true
