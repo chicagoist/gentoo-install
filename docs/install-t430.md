@@ -213,7 +213,7 @@ bash /root/real-install-chroot_T430.sh
 ### 4.4 Что делает скрипт и что ожидать
 
 1. Запускает `configure_T430_chroot.sh`: hostname, TZ, локаль, консоль,
-   клавиатура, пользователь `legioner` с временным паролем `gentoo`,
+   клавиатура, пользователь `user` с временным паролем `gentoo`,
    firmware, ядро 6.1.196, NVIDIA, thinkfan, zram, сервисы.
    Скрипт снимает маску и `~amd64` для `~sys-kernel/gentoo-sources-6.1.196`
    (допускается ревизия ebuild `-rN`, но upstream-версия строго 6.1.196)
@@ -289,7 +289,7 @@ Gentoo. В меню GRUB нажмите Enter.
 
 ## 6. Первый вход
 
-- `legioner` / `gentoo`, затем `startx`;
+- `user` / `gentoo`, затем `startx`;
 - или `root` / `gentoo`.
 
 После `startx` на панели будут: меню, терминал, окна, значки сети и
@@ -300,7 +300,7 @@ Bluetooth (`nm-applet`, `blueman-applet`), громкость, раскладк�
 
 ```sh
 passwd root
-passwd legioner
+passwd user
 ```
 
 Проверьте систему по чек-листу [verification.md](verification.md).
@@ -343,15 +343,20 @@ btrfs subvolume show /
 
 ```sh
 command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch
+command -v ssh sshd ufw
 rc-service bluetooth status
+rc-service sshd status
+ss -ltn | grep ':44 '
+sudo ufw status verbose
 groups | tr ' ' '\n' | grep -E 'bluetooth|wheel'
 fastfetch
 ls -l /etc/fastfetch/config.jsonc
 fc-list | grep -i Ubuntu | head
 ```
 
-Ожидается: команды найдены, `bluetooth` запущен, в панели есть значки
-громкости, раскладки, сети и Bluetooth, шрифты Ubuntu установлены.
+Ожидается: команды найдены, `bluetooth` и `sshd` (порт 44) запущены,
+UFW активен (входящие запрещены, исходящие разрешены, открыт только `44/tcp`),
+в панели есть значки громкости, раскладки, сети и Bluetooth, шрифты Ubuntu установлены.
 
 ## 9. Что не проверено
 

@@ -6,7 +6,7 @@
 
 ## 1. Вход и базовые данные
 
-Войдите как `legioner` (пароль `gentoo`) или `root` (пароль `gentoo`).
+Войдите как `user` (пароль `gentoo`) или `root` (пароль `gentoo`).
 
 ```sh
 hostname
@@ -28,7 +28,7 @@ uname -r
 
 ```sh
 passwd root
-passwd legioner
+passwd user
 ```
 
 ## 2. Диск и файловая система
@@ -73,7 +73,7 @@ free -m
 
 ## 4. Рабочий стол XFCE
 
-Под `legioner`:
+Под `user`:
 
 ```sh
 startx
@@ -83,7 +83,7 @@ startx
 (`nm-applet`), значок Bluetooth (`blueman-applet`), регулятор громкости
 (`pavucontrol`), виджет раскладки `us,de,ru`, батарея (на ноутбуке), часы.
 Обои — английская шпаргалка команд Vim. Откройте Thunar из меню панели —
-он должен показать `/home/legioner`. LightDM не используется: вход только
+он должен показать `/home/user`. LightDM не используется: вход только
 через `startx` из консоли.
 
 Проверьте новые пакеты и шрифты:
@@ -95,11 +95,17 @@ fc-list | grep -i Ubuntu | head
 ls -lh /usr/share/backgrounds/T430/vim-cheatsheet.png /usr/share/backgrounds/T430/vim-cheatsheet-ru.png
 fastfetch --version
 ls -l /etc/fastfetch/config.jsonc
+rc-service sshd status
+ss -ltn | grep ':44 '
+sudo ufw status verbose
+ssh -p 44 user@localhost
+ls -l /etc/ssh/sshd_config.d/10-T430.conf
+
 ```
 
 Ожидается: `bluetooth` — `started`, видны `Ubuntu` и `Ubuntu Mono`, файл
 обоев на месте, файл
-`/home/legioner/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`
+`/home/user/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`
 содержит плагины `pulseaudio`, `xkb`, `systray`, `battery`, `clock`.
 
 Проверьте группы и sudo:

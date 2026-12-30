@@ -270,24 +270,24 @@ if [ ! -x /etc/init.d/zram-init ]; then
     emerge --noreplace --getbinpkg --binpkg-respect-use=y sys-block/zram-init || warn "zram-init install failed"
 fi
 
-step "T430: user legioner (temporary password gentoo; change with passwd)"
-if ! id legioner >/dev/null 2>&1; then
+step "T430: user user (temporary password gentoo; change with passwd)"
+if ! id user >/dev/null 2>&1; then
     GROUPS=""
     for g in wheel audio video plugdev cdrom usb input bluetooth; do
         grep -q "^$g:" /etc/group && GROUPS="${GROUPS:+$GROUPS,}$g"
     done
     if [ -n "$GROUPS" ]; then
-        useradd -m -s /bin/bash -G "$GROUPS" legioner || warn "useradd legioner failed"
+        useradd -m -s /bin/bash -G "$GROUPS" user || warn "useradd user failed"
     else
-        useradd -m -s /bin/bash legioner || warn "useradd legioner failed"
+        useradd -m -s /bin/bash user || warn "useradd user failed"
     fi
     SALT=$(od -An -tx1 -N6 /dev/urandom 2>/dev/null | tr -d ' \n')
     [ -n "$SALT" ] || SALT=t430salt
     HASH=$(printf '%s' gentoo | openssl passwd -6 -salt "$SALT" -stdin 2>/dev/null)
-    case "$HASH" in \$6\$*) usermod -p "$HASH" legioner ;; esac
+    case "$HASH" in \$6\$*) usermod -p "$HASH" user ;; esac
 fi
-[ -f /home/legioner/.xinitrc ] || printf 'exec startxfce4\n' > /home/legioner/.xinitrc
-if id legioner >/dev/null 2>&1; then chown legioner:legioner /home/legioner/.xinitrc 2>/dev/null || true; fi
+[ -f /home/user/.xinitrc ] || printf 'exec startxfce4\n' > /home/user/.xinitrc
+if id user >/dev/null 2>&1; then chown user:user /home/user/.xinitrc 2>/dev/null || true; fi
 
 step "T430: zram swap instead of swapfile"
 # Remove the old 1 GiB swapfile and its fstab entry; swap is created in RAM.

@@ -7,7 +7,7 @@ cd "$BASE"
 
 rm -f "$BASE/vm/interactive-monitor.sock"
 export DISPLAY=${DISPLAY:-:0}
-export XAUTHORITY=${XAUTHORITY:-/home/legioner/.Xauthority}
+export XAUTHORITY=${XAUTHORITY:-$HOME/.Xauthority}
 
 rm -f "$BASE/vm/interactive-qemu.exit"
 nohup sh -c '

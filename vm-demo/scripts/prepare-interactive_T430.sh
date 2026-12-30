@@ -23,8 +23,8 @@ rm -rf "$ROOT/root/project/scripts" "$ROOT/root/project/skills" "$ROOT/root/proj
 cp -a "$PROJECT_SRC/scripts" "$PROJECT_SRC/skills" "$PROJECT_SRC/tests" "$PROJECT_SRC/README.md" "$ROOT/root/project/"
 rm -rf "$ROOT/root/project/scripts/local"
 [ -d "$ROOT/root/project/gentoo_wiki_pl_md" ] || cp -a "$WIKI_SRC" "$ROOT/root/project/gentoo_wiki_pl_md"
-cp /home/legioner/Documents/GentooWiKi_en/system_T430_info.json "$ROOT/root/project/system_T430_info.json"
-cp /home/legioner/Documents/GentooWiKi_en/vmdemo-profile_T430.json "$ROOT/root/project/gentoo_profile_T430.json"
+cp "$ROOT_DIR/system_T430_info.json" "$ROOT/root/project/system_T430_info.json"
+cp "$ROOT_DIR/vmdemo-profile_T430.json" "$ROOT/root/project/gentoo_profile_T430.json"
 
 echo "==> Installing T430 scripts into live rootfs"
 cp "$BASE/scripts/apply_T430_live.sh" "$ROOT/root/apply_T430_live.sh"

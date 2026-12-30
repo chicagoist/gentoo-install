@@ -11,7 +11,7 @@
 hostname `chicagoist`, консольный шрифт `ter-v16n`, ядро 6.1 (ручная сборка),
 NVIDIA 390.157 (локальный `.run`), прошивки Intel Wi-Fi 6000 и Bluetooth
 BCM20702, thinkfan, X11-раскладка `us,de,ru` (`grp:rctrl_rshift_toggle`),
-пользователь `legioner`.
+пользователь `user`.
 
 Минимальный XFCE и полезные пакеты (ставит `install_desktop_T430.sh`):
 - Xorg: `xorg-server`, `xinit`, `xauth`, `xf86-input-libinput`, `dbus`, `elogind`;
@@ -32,6 +32,11 @@ BCM20702, thinkfan, X11-раскладка `us,de,ru` (`grp:rctrl_rshift_toggle`
   устанавливаются на все мониторы через `T430-set-wallpaper` (`en` или `ru`);
 - `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
   (`assets/T430/fastfetch.jsonc`) — красивая сводка о системе в терминале;
+- SSH: `net-misc/openssh`, порт 44 (`sshd_config.d/10-T430.conf`),
+  `PermitRootLogin no`, `PasswordAuthentication yes`;
+- firewall: `net-firewall/ufw` — входящие запрещены, исходящие разрешены
+  (браузер, почта, торренты, мессенджеры, Zoom, etc.), открыт только SSH `44/tcp`;
+  проверить: `sudo ufw status verbose`, `ssh -p 44 user@localhost`;
 
 Скриншот готового рабочего стола: [`../docs/images/t430-xfce-fastfetch.png`](../docs/images/t430-xfce-fastfetch.png).
 - питание/блокировка: `xfce4-power-manager`, `upower`,
@@ -180,9 +185,9 @@ sudo, microcode и GRUB.
 
 ## 5. Первый вход и проверка
 
-Вход: `legioner` / `gentoo`, затем `startx` (без LightDM; `.xinitrc` ->
+Вход: `user` / `gentoo`, затем `startx` (без LightDM; `.xinitrc` ->
 `exec startxfce4`). Root-пароль `gentoo`; смените оба пароля:
-`passwd root`, `passwd legioner`.
+`passwd root`, `passwd user`.
 
 На панели: меню, терминал, список окон, значки сети (`nm-applet`) и
 Bluetooth (`blueman-applet`), громкость (`pavucontrol`), раскладка
@@ -194,7 +199,7 @@ Bluetooth (`blueman-applet`), громкость (`pavucontrol`), расклад
 2. Сеть: `nmcli device status`; Wi-Fi выбирается в `nm-applet` (значок в
    трее/панели); Ethernet тоже через NetworkManager. `dhcpcd` в default
    отключён. При необходимости: `nmcli device wifi list`, `nmcli device wifi connect SSID password ...`.
-3. sudo: `sudo -v` под `legioner` (группа `wheel`).
+3. sudo: `sudo -v` под `user` (группа `wheel`).
 4. USB: флешка появляется в Thunar и монтируется через udisks/polkit.
 5. Звук: `alsamixer`, значок `xfce4-pulseaudio-plugin` в панели; проверьте
    `pactl info` (если команда есть) или громкость.
@@ -221,7 +226,7 @@ Bluetooth (`blueman-applet`), громкость (`pavucontrol`), расклад
 - Нет Wi-Fi: проверьте `iw dev`, `rfkill list`, firmware в `/lib/firmware`,
   `rc-service NetworkManager status`.
 - Нет USB-монтирования: `rc-service dbus status`, `rc-service elogind status`,
-  `rc-service polkitd status`, `groups legioner`.
+  `rc-service polkitd status`, `groups user`.
 - Нет zram: `modprobe zram`, `rc-service zram-init status`,
   `dmesg | grep -i zram`.
 - Нет `intel-uc.img`: проверьте USE `initramfs` у `sys-firmware/intel-microcode`

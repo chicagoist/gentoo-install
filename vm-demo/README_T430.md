@@ -15,7 +15,7 @@
 - Swap: zram в ОЗУ через `sys-block/zram-init`; swapfile и swap-раздел удалены
 - XFCE установлен минимально: Xorg, dbus, elogind, xfce4-session, xfwm4,
   xfce4-panel, xfce4-settings, xfce4-appfinder, xfce4-terminal и Thunar;
-  запуск через `startx` под `legioner` (без LightDM)
+  запуск через `startx` под `user` (без LightDM)
 - В текущей VM применён zram (swapfile удалён, свободно ~1,7 GiB), CapsLock
   проверен: выключен — LED 0, включён — LED 1
 - Процесс установки обновлён: `install_desktop_T430.sh` добавляет
@@ -28,12 +28,14 @@
   sudo, chrony, intel-microcode, zram-init; готовая панель XFCE и обои
   `vim-cheatsheet.png` с командами Vim на английском (по умолчанию) и
   `vim-cheatsheet-ru.png` на русском; переключение: `T430-set-wallpaper en|ru`;
-  `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
+  `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`;
+  `net-misc/openssh` на порту 44 и `net-firewall/ufw` (входящие запрещены,
+  исходящие разрешены, открыт только SSH `44/tcp`)
 - Реальный T430: GPT UEFI, 512 MiB ESP + root (ext4 или btrfs с подразделами
   @, @home, @snapshots, @var_log), swap только zram; установщик поддерживает
   ext4 и btrfs (`--fs=btrfs`)
-- Временный пользователь: `legioner` (пароль `gentoo`), root-пароль `gentoo`
-- `/etc/hostname` и профиль: `chicagoist`; `legioner` — только имя пользователя
+- Временный пользователь: `user` (пароль `gentoo`), root-пароль `gentoo`
+- `/etc/hostname` и профиль: `chicagoist`; `user` — только имя пользователя
 
 ## Новые файлы
 
@@ -71,8 +73,8 @@ Swap создаётся при загрузке в `/dev/zram0` (zram-init, zstd
 ## Проверка в QEMU
 
 - Загрузка через GRUB, hostname `chicagoist`
-- Вход `root/gentoo` и `legioner/gentoo`, запуск `startx`: рабочий стол XFCE
-- Thunar запускается из меню панели, показывает `/home/legioner`
+- Вход `root/gentoo` и `user/gentoo`, запуск `startx`: рабочий стол XFCE
+- Thunar запускается из меню панели, показывает `/home/user`
 - CapsLock: выключен — индикатор 0, включён — 1, повторно выключен — 0
 - zram: `/dev/zram0` 1,5 GiB, приоритет 100, алгоритм zstd, `swapon --show`
   показывает только `/dev/zram0`; `/swapfile` удалён

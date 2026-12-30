@@ -61,7 +61,7 @@ perl scripts/gentoo_generate_install.pl \
   --profile gentoo_profile.json \
   --system-info system_info.json \
   --out gentoo-install-bundle \
-  --username legioner \
+  --username user \
   --force
 ```
 
@@ -71,7 +71,7 @@ perl scripts/gentoo_generate_install.pl \
   готовый `.config` в `assets/kernel.config`;
 - `--wallpaper FILE` — свои обои вместо встроенной английской шпаргалки Vim;
 - `--password PASS` — временный пароль (по умолчанию `gentoo`);
-- `--username NAME` — начальный пользователь (по умолчанию `legioner`).
+- `--username NAME` — начальный пользователь (по умолчанию `user`).
 
 Генератор поддерживает и проверяет:
 
@@ -179,6 +179,10 @@ grep -RInE 'T430|ThinkPad|NVIDIA|nvidia|/dev/sda|chicagoist' gentoo-install-bund
   `vim-cheatsheet-ru.png` (русская, `gentoo-set-wallpaper ru`), автозапуск
   `gentoo-set-wallpaper`;
 - `app-misc/fastfetch` и `/etc/fastfetch/config.jsonc` (логотип Gentoo);
+- `net-misc/openssh` на порту 44 (`/etc/ssh/sshd_config.d/10-gentoo.conf`,
+  `PermitRootLogin no`) и `net-firewall/ufw`: входящие запрещены, исходящие
+  разрешены (браузер, почта, торренты, мессенджеры, Zoom и т.п.), открыт толькo
+  SSH `44/tcp`;
 - NetworkManager + `nm-applet` (Wi-Fi/Ethernet и редактор подключений),
   BlueZ + Blueman, PulseAudio с Bluetooth, `pavucontrol`, `alsa-utils`.
 
@@ -234,7 +238,7 @@ CONFIRM_WIPE=YES bash scripts/run-install.sh /root/stage3-amd64-openrc-*.tar.xz
 
 ```sh
 passwd root
-passwd legioner
+passwd user
 ```
 
 ## Чек-лист качества генерации

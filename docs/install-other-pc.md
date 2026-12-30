@@ -37,7 +37,7 @@ perl tools/gentoo-install-skills/scripts/fetch_gentoo_wiki.pl
 ```sh
 perl tools/gentoo-install-skills/scripts/gentoo_generate_install.pl \
   --profile gentoo_profile.json --system-info system_info.json \
-  --out gentoo-install-bundle --username legioner
+  --out gentoo-install-bundle --username user
 ```
 
 Проверьте сгенерированные скрипты (`bash -n gentoo-install-bundle/scripts/*.sh`)
@@ -291,7 +291,7 @@ emerge --ask --getbinpkg --binpkg-respect-use=y \
 ```
 
 Если нужны Bluetooth и Bluetooth-аудио, включите USE `bluetooth` у
-`media-sound/pulseaudio-daemon`, добавьте `legioner`/своего пользователя в
+`media-sound/pulseaudio-daemon`, добавьте `user`/своего пользователя в
 группу `bluetooth` и выполните `rc-update add bluetooth default`.
 Готовую панель, обои и настройки шрифтов Ubuntu можно взять из
 `assets/T430/` (`xfce4-panel.xml`, `xfce4-desktop.xml`, `xsettings.xml`,

@@ -19,6 +19,10 @@ The format is based on Keep a Changelog, and the project uses Semantic Versionin
   (`vim-cheatsheet-ru.png`, `gentoo-set-wallpaper ru`) Vim cheat-sheet
   wallpapers with window-splitting commands; `SPLITS`/`РАЗБИВКА` section.
 - `app-misc/fastfetch` with `/etc/fastfetch/config.jsonc` (Gentoo logo).
+- `net-misc/openssh` configured on port 44 with `PermitRootLogin no`, and
+  `net-firewall/ufw` home firewall (deny incoming, allow outgoing for browser,
+  mail, torrents, messengers, Zoom, etc.; allow only SSH `44/tcp`).
+- Default desktop username is now `user` (no personal login name).
 - `assets/T430/vim-cheatsheet.png`, `vim-cheatsheet-ru.png` and
   `fastfetch.jsonc` bundled in the skills package.
 - `scripts/gentoo_profile_T430.pl` and OpenRC GRUB bundle smoke tests.

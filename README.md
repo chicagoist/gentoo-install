@@ -54,11 +54,16 @@
   переключение: `T430-set-wallpaper en` или `T430-set-wallpaper ru`.
 - `app-misc/fastfetch`: красивая сводка о системе в терминале (`fastfetch`),
   конфиг `assets/T430/fastfetch.jsonc` ставится в `/etc/fastfetch/config.jsonc`.
+- SSH: `net-misc/openssh`, порт 44 (`/etc/ssh/sshd_config.d/10-T430.conf`),
+  вход по паролю для `user`, `PermitRootLogin no`, сервис `sshd` в `default`.
+- Firewall: `net-firewall/ufw`, входящие запрещены, исходящие разрешены
+  (браузер, почта, торренты, мессенджеры, Zoom и т.п.), открыт только SSH
+  `44/tcp`; сервис `ufw` в `boot`.
 - USB: udisks, polkit, `xfce4-polkit`, gvfs, `thunar-volman`, tumbler.
 - Питание: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,
   `xfce4-screensaver`; suspend-to-RAM (`deep`), без hibernate.
 - Swap: только zram в ОЗУ (`sys-block/zram-init`, zstd, 50% RAM, 1024–8192 MiB).
-- Пользователь `legioner` (временный пароль `gentoo`), root-пароль `gentoo`.
+- Пользователь `user` (временный пароль `gentoo`), root-пароль `gentoo`.
   После установки смените оба пароля.
 
 Профиль T430: [`vmdemo-profile_T430.json`](vmdemo-profile_T430.json).
@@ -109,6 +114,7 @@ assets/T430/
   vim-cheatsheet.png          обои: шпаргалка команд Vim (English)
   vim-cheatsheet-ru.png       обои: шпаргалка команд Vim (русский)
   fastfetch.jsonc             конфиг fastfetch (логотип Gentoo)
+  T430_xfce.use               USE-флаги XFCE, UFW и окружения
   thinkfan.conf, 10-thinkpad-fan.conf
   firmware/                   Wi-Fi и Bluetooth прошивки
 vmdemo-profile_T430.json      профиль установки T430
@@ -141,8 +147,8 @@ tools/gentoo-install-skills/  навыки LLM: сбор фактов, проф�
 - Не запускайте скрипты T430 на другом компьютере: они проверяют модель
   ThinkPad T430 и содержат пакеты NVIDIA 390.157, thinkfan и microcode Intel.
   Для другого компьютера используйте [docs/install-other-pc.md](docs/install-other-pc.md).
-- Пароли `gentoo` и пользователь `legioner` — временные. Смените их:
-  `passwd root` и `passwd legioner`.
+- Пароли `gentoo` и пользователь `user` — временные. Смените их:
+  `passwd root` и `passwd user`.
 - Hibernate отключён: swap находится только в ОЗУ. Suspend-to-RAM работает.
 
 ## Проверка репозитория

@@ -5,7 +5,7 @@ import os
 import socketserver
 import sys
 
-ROOT = "/home/legioner/Documents/GentooWiKi_en"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PORT = 8000
 
 class Handler(http.server.SimpleHTTPRequestHandler):

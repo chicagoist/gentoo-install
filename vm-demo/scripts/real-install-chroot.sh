@@ -101,7 +101,7 @@ NEW_USER=""
 while :; do
     echo
 echo "Step 1 of 2: enter the LOGIN NAME (username) only. Do NOT type a password here."
-    printf 'LOGIN NAME (example: legioner): '
+    printf 'LOGIN NAME (example: user): '
     NEW_USER=""
     IFS= read -r NEW_USER || true
     if [ -z "$NEW_USER" ]; then
@@ -109,7 +109,7 @@ echo "Step 1 of 2: enter the LOGIN NAME (username) only. Do NOT type a password 
         continue
     fi
     if ! printf '%s' "$NEW_USER" | grep -Eq '^[a-z_][a-z0-9_-]{0,31}$'; then
-        echo "Invalid login name '$NEW_USER'. Use lowercase letters, digits, '_' or '-', starting with a letter or '_'. Example: legioner"
+        echo "Invalid login name '$NEW_USER'. Use lowercase letters, digits, '_' or '-', starting with a letter or '_'. Example: user"
         continue
     fi
     echo "Login name read: '$NEW_USER'"

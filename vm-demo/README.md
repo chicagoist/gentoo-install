@@ -15,7 +15,7 @@
 проекта:
 
 ```sh
-cd /home/legioner/Documents/GentooWiKi_en
+cd /home/user/Documents/GentooWiKi_en
 ```
 
 ## 1. Что получится в итоге
@@ -98,7 +98,7 @@ vm-demo/
 ```
 
 Основные скрипты проекта (опрос, профиль, wiki) лежат в
-`/home/legioner/Documents/GentooWiKi_en/gentoo-install-skills/scripts`.
+`/home/user/Documents/GentooWiKi_en/gentoo-install-skills/scripts`.
 `prepare-interactive.sh` копирует их в rootfs live-образа.
 
 ## 4. Чистая сборка live-образа с нуля
@@ -255,7 +255,7 @@ Xfce не попадут в установку.
 
 Затем скрипт попросит создать пользователя. Это два разных шага:
 
-1. **LOGIN NAME** — только имя для входа. Пример: `legioner`. Требования:
+1. **LOGIN NAME** — только имя для входа. Пример: `user`. Требования:
    строчные латинские буквы, цифры, `_` и `-`; начинается с буквы или `_`.
    Пароль здесь вводить НЕ нужно. После ввода скрипт покажет
    `Login name read: '...'` и спросит `Is this login name correct? [Y/n]`.
@@ -282,7 +282,7 @@ Xfce не попадут в установку.
 не существует или процесс завершён). Запустите только установленный диск:
 
 ```sh
-cd /home/legioner/Documents/GentooWiKi_en
+cd /home/user/Documents/GentooWiKi_en
 DISPLAY=:0 XAUTHORITY=$HOME/.Xauthority qemu-system-x86_64 \
   -enable-kvm -cpu host -smp 4 -m 4096 \
   -drive "file=$PWD/vm-demo/vm/target.qcow2,if=virtio,format=qcow2" \
@@ -336,7 +336,7 @@ emerge -pv -g --binpkg-respect-use=y app-misc/tmux
 Сначала выключите VM. Затем сожмите диск:
 
 ```sh
-cd /home/legioner/Documents/GentooWiKi_en
+cd /home/user/Documents/GentooWiKi_en
 qemu-img convert -O qcow2 -c \
   vm-demo/vm/target.qcow2 \
   vm-demo/vm/target-console-installed-$(date +%F).qcow2
@@ -431,7 +431,7 @@ sh vm-demo/scripts/run-demo.sh
 Перед пересборкой образа после правки Perl-скриптов:
 
 ```sh
-cd /home/legioner/Documents/GentooWiKi_en/gentoo-install-skills
+cd /home/user/Documents/GentooWiKi_en/gentoo-install-skills
 sh tests/smoke.sh
 perl -c scripts/gentoo_profile.pl
 cd ..

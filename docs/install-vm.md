@@ -187,7 +187,7 @@ DISPLAY=:0 XAUTHORITY=$HOME/.Xauthority sh vm-demo/scripts/run-interactive.sh
 3. В chroot скрипт выполнит `emerge-webrsync`, выберет профиль OpenRC,
    обновит `@world`, поставит `gentoo-kernel-bin`, GRUB и `dhcpcd`.
 4. Скрипт попросит LOGIN NAME и PASSWORD дважды:
-   - логин: например `legioner`;
+   - логин: например `user`;
    - пароль: например `gentoo` (ввод не виден);
    - затем подтверждение логина `y`.
 5. Появится `Password accepted for user '...'`, затем `REAL_INSTALL_OK` и
@@ -254,16 +254,19 @@ sh /root/install_xfce_vm_T430.sh
   `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`,
   `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
   chrony, `intel-microcode`, `zram-init`, `xfce-base/xfdesktop`,
-  `app-misc/fastfetch`;
+  `app-misc/fastfetch`, `net-misc/openssh`, `net-firewall/ufw`;
 - создаст панель XFCE с доком, громкостью, раскладкой, сетью (`nm-applet`),
   Bluetooth (`blueman-applet`), батареей и часами; поставит шрифты Ubuntu,
   `xfdesktop` с растянутыми обоями `vim-cheatsheet.png` (английские по
   умолчанию) и `vim-cheatsheet-ru.png`, конфиг `/etc/fastfetch/config.jsonc`;
+- настроит SSH на порт 44 (`PermitRootLogin no`) и UFW: входящие запрещены,
+  исходящие разрешены (браузер, почта, торренты, мессенджеры, Zoom и т.п.),
+  открыт только SSH `44/tcp`;
 - удалит `/swapfile`, уберёт swap из fstab и runlevel;
 - запишет `/etc/conf.d/zram-init` и включит `zram-init` в boot;
 - включит сервисы `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
   `thinkfan`, `local`, отключит `dhcpcd`;
-- добавит `legioner` в группы `wheel audio cdrom video usb input plugdev bluetooth`;
+- добавит `user` в группы `wheel audio cdrom video usb input plugdev bluetooth`;
 - создаст `/etc/sudoers.d/10-wheel` для `%wheel`;
 - пересоберёт GRUB, если появился `/boot/intel-uc.img`;
 - очистит кеш binhost и `/var/tmp/portage`.
@@ -308,7 +311,7 @@ T430_TARGET_DISK=$PWD/vm-demo/vm/target.qcow2 \
 
 В меню GRUB нажмите Enter. После загрузки войдите:
 
-- `legioner` / `gentoo`, затем `startx`;
+- `user` / `gentoo`, затем `startx`;
 - или `root` / `gentoo`.
 
 Ожидается рабочий стол XFCE, панель, меню «Приложения» и Thunar. Подробный
@@ -334,4 +337,4 @@ qemu-img check vm-demo/vm/target-console-installed-2026-12-29.qcow2
 - fstab содержит только `/` и (если есть) `/efi`; swap-записей нет.
 - `/dev/zram0` — swap в ОЗУ (zstd, приоритет 100, 50% RAM).
 - XFCE запускается через `startx`, без LightDM.
-- Пароли временные: смените `passwd root` и `passwd legioner`.
+- Пароли временные: смените `passwd root` и `passwd user`.

@@ -3,9 +3,9 @@
       "bootloaders_found": [
          "grub2"
       ],
-      "kernel_cmdline": "BOOT_IMAGE=/boot/vmlinuz-6.1.159-nvidia-legacy-390xx-390.157 root=UUID=ed2e20a1-8f45-43e4-8916-258ffb4628ff ro quiet splash",
+      "kernel_cmdline": "BOOT_IMAGE=/boot/vmlinuz-6.1.159-nvidia-legacy-390xx-390.157 root=UUID=REDACTED ro quiet splash",
       "root_filesystem_source": "/dev/sda8",
-      "root_parameter": "UUID=ed2e20a1-8f45-43e4-8916-258ffb4628ff"
+      "root_parameter": "UUID=REDACTED"
    },
    "cpu": {
       "architecture": "x86_64",
@@ -2150,17 +2150,9 @@
       ],
       "interfaces": [
          {
-            "addresses": [
-               {
-                  "address": "172.19.0.1",
-                  "family": "inet",
-                  "label": "br-102f5e456044",
-                  "prefixlen": 16,
-                  "scope": "global"
-               }
-            ],
+            "addresses": [],
             "driver": null,
-            "mac_address": "fa:d1:8a:5c:62:a0",
+            "mac_address": "00:00:00:00:00:00",
             "mtu": 1500,
             "name": "br-102f5e456044",
             "operstate": "down",
@@ -2168,17 +2160,9 @@
             "wireless": false
          },
          {
-            "addresses": [
-               {
-                  "address": "172.18.0.1",
-                  "family": "inet",
-                  "label": "br-7d74157a79d0",
-                  "prefixlen": 16,
-                  "scope": "global"
-               }
-            ],
+            "addresses": [],
             "driver": null,
-            "mac_address": "5a:3d:e4:72:38:54",
+            "mac_address": "00:00:00:00:00:00",
             "mtu": 1500,
             "name": "br-7d74157a79d0",
             "operstate": "down",
@@ -2186,17 +2170,9 @@
             "wireless": false
          },
          {
-            "addresses": [
-               {
-                  "address": "172.17.0.1",
-                  "family": "inet",
-                  "label": "docker0",
-                  "prefixlen": 16,
-                  "scope": "global"
-               }
-            ],
+            "addresses": [],
             "driver": null,
-            "mac_address": "56:5a:08:7a:d7:57",
+            "mac_address": "00:00:00:00:00:00",
             "mtu": 1500,
             "name": "docker0",
             "operstate": "down",
@@ -2206,7 +2182,7 @@
          {
             "addresses": [],
             "driver": "e1000e",
-            "mac_address": "28:d2:44:25:62:53",
+            "mac_address": "00:00:00:00:00:00",
             "mtu": 1500,
             "name": "enp0s25",
             "operstate": "down",
@@ -2215,22 +2191,7 @@
             "wireless": false
          },
          {
-            "addresses": [
-               {
-                  "address": "127.0.0.1",
-                  "family": "inet",
-                  "label": "lo",
-                  "prefixlen": 8,
-                  "scope": "host"
-               },
-               {
-                  "address": "::1",
-                  "family": "inet6",
-                  "label": null,
-                  "prefixlen": 128,
-                  "scope": "host"
-               }
-            ],
+            "addresses": [],
             "driver": null,
             "mac_address": "00:00:00:00:00:00",
             "mtu": 65536,
@@ -2240,38 +2201,9 @@
             "wireless": false
          },
          {
-            "addresses": [
-               {
-                  "address": "192.168.0.137",
-                  "family": "inet",
-                  "label": "wlp3s0",
-                  "prefixlen": 24,
-                  "scope": "global"
-               },
-               {
-                  "address": "2a02:3037:269:6a5b:b761:f57:b7f6:655b",
-                  "family": "inet6",
-                  "label": null,
-                  "prefixlen": 64,
-                  "scope": "global"
-               },
-               {
-                  "address": "2a02:3037:277:fe2:6477:a3fa:af79:d468",
-                  "family": "inet6",
-                  "label": null,
-                  "prefixlen": 64,
-                  "scope": "global"
-               },
-               {
-                  "address": "fe80::998b:c50a:b7cf:9fe6",
-                  "family": "inet6",
-                  "label": null,
-                  "prefixlen": 64,
-                  "scope": "link"
-               }
-            ],
+            "addresses": [],
             "driver": "iwlwifi",
-            "mac_address": "08:11:96:7f:e7:2c",
+            "mac_address": "00:00:00:00:00:00",
             "mtu": 1500,
             "name": "wlp3s0",
             "operstate": "up",
@@ -2282,7 +2214,7 @@
          {
             "addresses": [],
             "driver": "cdc_ncm",
-            "mac_address": "02:15:e0:ec:01:00",
+            "mac_address": "00:00:00:00:00:00",
             "mtu": 1500,
             "name": "wwx0215e0ec0100",
             "operstate": "down",
@@ -2560,14 +2492,14 @@
                   "model": null,
                   "mountpoint": null,
                   "name": "sda1",
-                  "partuuid": "fc5c5fa4-cfa5-4080-b546-57afd6812665",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda1",
                   "rota": false,
                   "serial": null,
                   "size": 104857600,
                   "tran": null,
                   "type": "part",
-                  "uuid": "044C-31BE"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": null,
@@ -2576,7 +2508,7 @@
                   "model": null,
                   "mountpoint": null,
                   "name": "sda2",
-                  "partuuid": "0819f2b1-6b60-4546-b665-3b7ad0208199",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda2",
                   "rota": false,
                   "serial": null,
@@ -2590,16 +2522,16 @@
                   "kname": "sda3",
                   "label": null,
                   "model": null,
-                  "mountpoint": "/media/legioner/90C66A27C66A0DB2",
+                  "mountpoint": "/media/user/90C66A27C66A0DB2",
                   "name": "sda3",
-                  "partuuid": "c4ced6c0-1a00-430e-98ed-348132fa590e",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda3",
                   "rota": false,
                   "serial": null,
                   "size": 237304617472,
                   "tran": null,
                   "type": "part",
-                  "uuid": "90C66A27C66A0DB2"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": "ntfs",
@@ -2608,14 +2540,14 @@
                   "model": null,
                   "mountpoint": null,
                   "name": "sda4",
-                  "partuuid": "bae7ba96-3fd3-45a2-a064-8b270072c90f",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda4",
                   "rota": false,
                   "serial": null,
                   "size": 8388608000,
                   "tran": null,
                   "type": "part",
-                  "uuid": "C4A67409A673FA6E"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": "ntfs",
@@ -2624,14 +2556,14 @@
                   "model": null,
                   "mountpoint": null,
                   "name": "sda5",
-                  "partuuid": "31643c94-920d-4fb5-9571-324b875030e8",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda5",
                   "rota": false,
                   "serial": null,
                   "size": 533725184,
                   "tran": null,
                   "type": "part",
-                  "uuid": "220463F00463C57F"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": "vfat",
@@ -2640,14 +2572,14 @@
                   "model": null,
                   "mountpoint": "/boot/efi",
                   "name": "sda6",
-                  "partuuid": "80efbf64-1186-432e-8088-065284e6acb1",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda6",
                   "rota": false,
                   "serial": null,
                   "size": 536870912,
                   "tran": null,
                   "type": "part",
-                  "uuid": "0280-0AF6"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": "ext4",
@@ -2656,14 +2588,14 @@
                   "model": null,
                   "mountpoint": "/",
                   "name": "sda8",
-                  "partuuid": "aebf2225-1097-4d17-ac83-3c8161c7cbf7",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda8",
                   "rota": false,
                   "serial": null,
                   "size": 101055463424,
                   "tran": null,
                   "type": "part",
-                  "uuid": "ed2e20a1-8f45-43e4-8916-258ffb4628ff"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": "ext4",
@@ -2672,14 +2604,14 @@
                   "model": null,
                   "mountpoint": "/home",
                   "name": "sda9",
-                  "partuuid": "5c2d220d-c807-4c29-9cdf-e24e3d9b5c2c",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda9",
                   "rota": false,
                   "serial": null,
                   "size": 150543007744,
                   "tran": null,
                   "type": "part",
-                  "uuid": "d48a6b85-0258-4f3b-97fa-6d450ad91eba"
+                  "uuid": "REDACTED"
                },
                {
                   "fstype": "ext4",
@@ -2688,14 +2620,14 @@
                   "model": null,
                   "mountpoint": "/var/log",
                   "name": "sda10",
-                  "partuuid": "7af6a3a9-4630-4fb7-81a6-6186e6f72b56",
+                  "partuuid": "REDACTED",
                   "path": "/dev/sda10",
                   "rota": false,
                   "serial": null,
                   "size": 1621098496,
                   "tran": null,
                   "type": "part",
-                  "uuid": "2acb0277-be0a-4d52-9219-c13f997a9ea8"
+                  "uuid": "REDACTED"
                }
             ],
             "fstype": null,
@@ -2707,7 +2639,7 @@
             "partuuid": null,
             "path": "/dev/sda",
             "rota": false,
-            "serial": "AA000000000000000812",
+            "serial": "REDACTED",
             "size": 500107862016,
             "tran": "sata",
             "type": "disk",
@@ -2723,7 +2655,7 @@
             "partuuid": null,
             "path": "/dev/sr0",
             "rota": true,
-            "serial": "M8N21AF2058",
+            "serial": "REDACTED",
             "size": 1073741312,
             "tran": "sata",
             "type": "rom",

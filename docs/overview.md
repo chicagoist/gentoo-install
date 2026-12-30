@@ -19,7 +19,7 @@
 - Клавиатура X11: `us,de,ru`, переключение `grp:rctrl_rshift_toggle`.
 - Консоль: раскладка `us`, шрифт `ter-v16n`.
 - Init: OpenRC.
-- Пользователь: `legioner`, временный пароль `gentoo`.
+- Пользователь: `user`, временный пароль `gentoo`.
 - Root: временный пароль `gentoo`.
 - Swap: zram в ОЗУ, без swapfile и swap-раздела.
 - Сеть: NetworkManager, `nm-applet` (меню Wi-Fi/Ethernet, редактор подключений),
@@ -39,6 +39,9 @@
   переключение: `T430-set-wallpaper en|ru`.
 - `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
   (`assets/T430/fastfetch.jsonc`, логотип Gentoo).
+- SSH: `net-misc/openssh`, порт 44, `PermitRootLogin no`, пароль для `user`.
+- Firewall: `net-firewall/ufw`: входящие запрещены, исходящие разрешены
+  (браузер, почта, торренты, мессенджеры, Zoom, etc.), открыт только SSH 44/tcp.
 
 Скриншот установленной системы: [`images/t430-xfce-fastfetch.png`](images/t430-xfce-fastfetch.png).
 - Питание: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,

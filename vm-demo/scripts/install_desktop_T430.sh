@@ -47,6 +47,8 @@ sys-auth/polkit elogind -systemd -examples -pam -selinux
 sys-fs/udisks elogind -systemd -lvm -smart -debug
 gnome-base/gvfs udisks udev elogind -gcr -keyring -gnome-online-accounts -archive -afp -bluray -cdda -fuse -gphoto2 -ios -mtp -nfs -onedrive -policykit -samba -sftp -systemd -zeroconf -http
 app-admin/sudo -sendmail
+# Home firewall (UFW, IPv6; no examples)
+net-firewall/ufw ipv6 -examples
 # Thunar: udisks + volman; no trash plugin/exif/libnotify/pcre
 xfce-base/thunar udisks -exif -introspection -libnotify -pcre -trash-panel-plugin
 xfce-base/thunar-volman -libnotify
@@ -97,6 +99,7 @@ xfce-base/thunar-volman xfce-base/tumbler
 x11-themes/elementary-xfce-icon-theme
 app-admin/sudo sys-firmware/intel-microcode
 sys-block/zram-init app-misc/fastfetch
+net-misc/openssh net-firewall/ufw
 "
 
 step "T430 desktop: emerge minimal desktop and helpers"
@@ -114,13 +117,47 @@ cat > /etc/sudoers.d/10-wheel <<'EOF'
 %wheel ALL=(ALL:ALL) ALL
 EOF
 chmod 0440 /etc/sudoers.d/10-wheel
-if id legioner >/dev/null 2>&1; then
+if id user >/dev/null 2>&1; then
     ADD_GROUPS=""
     for g in wheel audio cdrom video usb input plugdev bluetooth; do
         grep -q "^$g:" /etc/group && ADD_GROUPS="${ADD_GROUPS:+$ADD_GROUPS,}$g"
     done
-    [ -n "$ADD_GROUPS" ] && usermod -aG "$ADD_GROUPS" legioner 2>&1 || true
+    [ -n "$ADD_GROUPS" ] && usermod -aG "$ADD_GROUPS" user 2>&1 || true
 fi
+
+step "T430 desktop: SSH on port 44 and home firewall (UFW)"
+mkdir -p /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/10-T430.conf <<'EOF'
+Port 44
+PasswordAuthentication yes
+PermitRootLogin no
+EOF
+if [ -f /etc/ssh/sshd_config ] && ! grep -q '^Include /etc/ssh/sshd_config.d' /etc/ssh/sshd_config; then
+    sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' /etc/ssh/sshd_config
+fi
+ssh-keygen -A >/dev/null 2>&1 || true
+[ -x /etc/init.d/sshd ] && rc-update add sshd default >/dev/null 2>&1 || true
+
+# Home firewall: deny incoming, allow outgoing (browser, mail, torrents,
+# messengers, Zoom, etc.); allow only SSH on port 44.
+if command -v ufw >/dev/null 2>&1; then
+    ufw default deny incoming >/dev/null 2>&1 || true
+    ufw default allow outgoing >/dev/null 2>&1 || true
+    ufw allow 44/tcp >/dev/null 2>&1 || true
+    ufw logging low >/dev/null 2>&1 || true
+    ufw --force enable >/dev/null 2>&1 || true
+fi
+if [ -f /etc/ufw/ufw.conf ]; then
+    sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+fi
+# In a chroot ufw cannot apply rules; save the SSH rule directly if needed.
+if [ -f /etc/ufw/user.rules ] && ! grep -q -- '--dport 44 -j ACCEPT' /etc/ufw/user.rules; then
+    sed -i '/^### END RULES ###/i ### tuple ### allow tcp 44 0.0.0.0/0 any 0.0.0.0/0 in\n-A ufw-user-input -p tcp --dport 44 -j ACCEPT' /etc/ufw/user.rules
+fi
+if [ -f /etc/ufw/user6.rules ] && ! grep -q -- '--dport 44 -j ACCEPT' /etc/ufw/user6.rules; then
+    sed -i '/^### END RULES ###/i ### tuple ### allow tcp 44 ::/0 any ::/0 in\n-A ufw6-user-input -p tcp --dport 44 -j ACCEPT' /etc/ufw/user6.rules
+fi
+[ -x /etc/init.d/ufw ] && rc-update add ufw boot >/dev/null 2>&1 || true
 
 step "T430 desktop: panel, widgets, Ubuntu fonts and Vim wallpaper"
 ASSET_DIR=""
@@ -178,8 +215,8 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 EOF
 
-if id legioner >/dev/null 2>&1; then
-    XDG_DIR=/home/legioner/.config/xfce4/xfconf/xfce-perchannel-xml
+if id user >/dev/null 2>&1; then
+    XDG_DIR=/home/user/.config/xfce4/xfconf/xfce-perchannel-xml
     mkdir -p "$XDG_DIR"
     if [ -n "$ASSET_DIR" ]; then
         cp -f "$ASSET_DIR/xfce4-panel.xml" "$XDG_DIR/xfce4-panel.xml"
@@ -188,7 +225,7 @@ if id legioner >/dev/null 2>&1; then
     else
         warn "panel XML asset is missing"
     fi
-    chown -R legioner:legioner /home/legioner/.config
+    chown -R user:user /home/user/.config
 fi
 # Bluetooth manager and network applet are started by XFCE autostart from
 # /etc/xdg/autostart (nm-applet, blueman-applet) and appear in the systray.

@@ -15,7 +15,7 @@ if [ -f "$BASE/vm/t430-gui.pid" ] && kill -0 "$(cat "$BASE/vm/t430-gui.pid")" 2>
     exit 0
 fi
 export DISPLAY=${DISPLAY:-:0}
-export XAUTHORITY=${XAUTHORITY:-/home/legioner/.Xauthority}
+export XAUTHORITY=${XAUTHORITY:-$HOME/.Xauthority}
 rm -f "$BASE/vm/t430-gui.pid" "$BASE/vm/t430-gui.exit"
 nohup sh -c '
     qemu-system-x86_64 \

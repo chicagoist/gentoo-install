@@ -162,4 +162,4 @@ cookie в репозиторий и архив не попадают.
 ## Лицензия
 
 MIT. Автор: Valerii Dundukov aka chicagoist
-&lt;le.legioner@gmail.com&gt;. См. `LICENSE`.
+&lt;chicagoist@users.noreply.github.com&gt;. См. `LICENSE`.

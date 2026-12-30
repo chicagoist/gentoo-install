@@ -26,7 +26,7 @@ my %opt = (
     profile     => 'gentoo_profile.json',
     system_info => '',
     out         => 'gentoo-install-bundle',
-    username    => 'legioner',
+    username    => 'user',
     password    => 'gentoo',
     kernel_config => '',
     wallpaper   => '',
@@ -52,7 +52,7 @@ gentoo_generate_install.pl $VERSION - generate a Gentoo install bundle.
   --profile FILE       validated gentoo_profile.json (default: gentoo_profile.json)
   --system-info FILE   optional system_info.json to include in the bundle
   --out DIR            output directory (default: gentoo-install-bundle)
-  --username NAME      initial desktop user (default: legioner)
+  --username NAME      initial desktop user (default: user)
   --password PASS      temporary password for the user/root (default: gentoo)
   --kernel-config FILE copy a kernel .config into assets/ (manual kernel)
   --wallpaper FILE     custom desktop wallpaper (default: bundled Vim sheet)
@@ -928,6 +928,7 @@ xfce-extra/xfce4-xkb-plugin -libnotify
 net-wireless/bluez -systemd -cups
 net-wireless/blueman policykit pulseaudio nls -network -selinux
 app-crypt/gcr gtk
+net-firewall/ufw ipv6 -examples
 EOF
 cat > /etc/portage/package.license/gentoo_xfce <<'EOF'
 media-fonts/ubuntu-font-family UbuntuFontLicense-1.0
@@ -952,6 +953,7 @@ sys-fs/udisks gnome-base/gvfs
 xfce-base/thunar-volman xfce-base/tumbler
 x11-themes/elementary-xfce-icon-theme
 app-admin/sudo app-misc/fastfetch
+net-misc/openssh net-firewall/ufw
 "
 EMERGE_OPTS="$MAKEOPTS"
 [ "$BINPKG_USE" = 1 ] && EMERGE_OPTS="--getbinpkg --binpkg-respect-use=y $EMERGE_OPTS"
@@ -1005,6 +1007,35 @@ if [ -f "$BUNDLE/assets/set-wallpaper.sh" ]; then
     cp -f "$BUNDLE/assets/set-wallpaper.sh" /usr/local/bin/gentoo-set-wallpaper
     chmod 0755 /usr/local/bin/gentoo-set-wallpaper
 fi
+step "XFCE: SSH on port 44 and home firewall (UFW)"
+mkdir -p /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/10-gentoo.conf <<'EOF'
+Port 44
+PasswordAuthentication yes
+PermitRootLogin no
+EOF
+if [ -f /etc/ssh/sshd_config ] && ! grep -q '^Include /etc/ssh/sshd_config.d' /etc/ssh/sshd_config; then
+    sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' /etc/ssh/sshd_config
+fi
+ssh-keygen -A >/dev/null 2>&1 || true
+[ -x /etc/init.d/sshd ] && rc-update add sshd default >/dev/null 2>&1 || true
+if command -v ufw >/dev/null 2>&1; then
+    ufw default deny incoming >/dev/null 2>&1 || true
+    ufw default allow outgoing >/dev/null 2>&1 || true
+    ufw allow 44/tcp >/dev/null 2>&1 || true
+    ufw logging low >/dev/null 2>&1 || true
+    ufw --force enable >/dev/null 2>&1 || true
+fi
+if [ -f /etc/ufw/ufw.conf ]; then
+    sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+fi
+if [ -f /etc/ufw/user.rules ] && ! grep -q -- '--dport 44 -j ACCEPT' /etc/ufw/user.rules; then
+    sed -i '/^### END RULES ###/i ### tuple ### allow tcp 44 0.0.0.0/0 any 0.0.0.0/0 in\n-A ufw-user-input -p tcp --dport 44 -j ACCEPT' /etc/ufw/user.rules
+fi
+if [ -f /etc/ufw/user6.rules ] && ! grep -q -- '--dport 44 -j ACCEPT' /etc/ufw/user6.rules; then
+    sed -i '/^### END RULES ###/i ### tuple ### allow tcp 44 ::/0 any ::/0 in\n-A ufw6-user-input -p tcp --dport 44 -j ACCEPT' /etc/ufw/user6.rules
+fi
+[ -x /etc/init.d/ufw ] && rc-update add ufw boot >/dev/null 2>&1 || true
 cat > /etc/xdg/autostart/gentoo-wallpaper.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
@@ -1155,6 +1186,10 @@ After reboot, log in as `$opt{username}` (password `$opt{password}`), run
   (`vim-cheatsheet.png`) by default, Russian (`vim-cheatsheet-ru.png`) with
   `gentoo-set-wallpaper ru`. Dock panel and hidden desktop icons.
 - `app-misc/fastfetch` with `/etc/fastfetch/config.jsonc` (Gentoo logo).
+- `net-misc/openssh` on port 44 (`/etc/ssh/sshd_config.d/10-gentoo.conf`,
+  `PermitRootLogin no`) and `net-firewall/ufw` home firewall: deny incoming,
+  allow outgoing (browser, mail, torrents, messengers, Zoom, etc.), allow only
+  SSH `44/tcp`; services `sshd` (default) and `ufw` (boot).
 - Swap `zram` uses `/etc/conf.d/zram-init`; no swap partition/file.
 - This generator does not install hardware-specific drivers such as old NVIDIA
   390 or ThinkPad firmware. Add them in `02-chroot-install.sh` / desktop
