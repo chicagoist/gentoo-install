@@ -1,4 +1,6 @@
-# Обзор: три сценария установки
+# Обзор: три сценария установки / Overview: three install scenarios
+
+[Русский](#обзор-три-сценария-установки) | [English](#overview-three-install-scenarios)
 
 ## Коротко
 
@@ -137,3 +139,145 @@ ls -l /dev/kvm
 2. [install-t430.md](install-t430.md) — для реального ThinkPad T430.
 3. [install-other-pc.md](install-other-pc.md) — для другого компьютера.
 4. [verification.md](verification.md) — чек-лист после первого входа.
+
+---
+
+## Overview: three install scenarios
+
+### In short
+
+| Scenario | Where it runs | Disk | Boot | Result |
+|---|---|---|---|---|
+| QEMU VM | Linux host with KVM | `/dev/vda` live, `/dev/vdb` target | BIOS GRUB | Console base, then minimal XFCE and zram |
+| ThinkPad T430 | Gentoo live system on the T430 itself | `/dev/sda` (or `/dev/nvme0n1`) | UEFI GPT | Gentoo + XFCE + NVIDIA 390.157 + microcode |
+| Another computer | Gentoo live system | `/dev/sdX` or `/dev/nvme0n1` | UEFI or BIOS | System with your settings |
+
+In every scenario the install disk is fully erased. Check the disk name
+before you start.
+
+### Shared T430 and VM T430 settings
+
+- Hostname: `chicagoist`.
+- Locale: `ru_RU.UTF-8`, interface language `ru`.
+- Time zone: `Europe/Berlin`.
+- X11 keyboard: `us,de,ru`, switch with `grp:rctrl_rshift_toggle`.
+- Console: keymap `us`, font `ter-v16n`.
+- Init: OpenRC.
+- User: `user`, temporary password `gentoo`.
+- Root: temporary password `gentoo`.
+- Swap: zram in RAM, no swapfile and no swap partition.
+- Network: NetworkManager, `nm-applet` (Wi-Fi/Ethernet menu, connection editor),
+  `wpa_supplicant` with `dbus`, `iw`.
+- Bluetooth: BlueZ + Blueman, `blueman-applet` icon in the tray,
+  `bluetooth` service; Bluetooth audio through PulseAudio.
+- Sound: PulseAudio only. PipeWire is not installed to avoid two audio stacks.
+  `pavucontrol`, `xfce4-pulseaudio-plugin`, `alsa-utils`.
+- Fonts: Ubuntu and Ubuntu Mono (`media-fonts/ubuntu-font-family`), preference
+  set via `/etc/fonts/local.conf` and `xsettings.xml`.
+- Minimal XFCE: session, window manager, panel, settings, appfinder,
+  terminal, Thunar; login via `startx`, no LightDM. The ready panel has
+  menu, terminal, windows, tray (`nm-applet`, `blueman-applet`), volume,
+  layout `us,de,ru`, battery and clock.
+- Wallpaper: `assets/T430/vim-cheatsheet.png` — English Vim commands
+  (default); Russian version — `assets/T430/vim-cheatsheet-ru.png`,
+  switch with `T430-set-wallpaper en|ru`.
+- `app-misc/fastfetch` with config `/etc/fastfetch/config.jsonc`
+  (`assets/T430/fastfetch.jsonc`, Gentoo logo).
+- Base development tools: `dev-vcs/git`, `app-editors/vim`,
+  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
+  `dev-util/lsof`.
+- SSH: `net-misc/openssh`, port 44, `PermitRootLogin no`, password for `user`.
+- Firewall: `net-firewall/ufw`: incoming denied, outgoing allowed
+  (browser, mail, torrents, messengers, Zoom, etc.), only SSH 44/tcp is open.
+
+Installed system screenshot: [`images/t430-xfce-fastfetch.png`](images/t430-xfce-fastfetch.png).
+- Power: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,
+  `xfce4-screensaver`; suspend-to-RAM `deep`, hibernate off.
+- USB: polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler.
+- Time sync: chrony (`chronyd`).
+- Intel microcode: `sys-firmware/intel-microcode` with USE `initramfs` and
+  license `intel-ucode`, file `/boot/intel-uc.img`.
+
+### What is different on the ThinkPad T430
+
+- Kernel `sys-kernel/gentoo-sources-6.1.196` is built manually with config
+  `assets/T430/kernel.config`.
+- Intel Wi-Fi 6000 and Bluetooth BCM20702 firmware are built into the kernel.
+- NVIDIA NVS 5400M: package `x11-drivers/nvidia-drivers-390.157` from a local
+  `.run` file; Intel HD 4000 stays the main video adapter.
+- `app-laptop/thinkfan` and `thinkpad_acpi fan_control=1`.
+- GRUB UEFI boot loader, 512 MiB ESP in `/efi`, ext4 or btrfs root.
+- Special btrfs layout is supported:
+  `@`, `@home`, `@snapshots`, `@var_log`.
+
+### What is different in the QEMU VM
+
+- The demo stand has two disks: `/dev/vda` — Gentoo live image, `/dev/vdb` —
+  target disk.
+- The base demo installer creates MBR, one ext4 partition and a console
+  system with GRUB BIOS.
+- Then `install_xfce_vm_T430.sh` adds minimal XFCE, NetworkManager,
+  PulseAudio, power, udisks/polkit, sudo, microcode and zram.
+- QEMU has no `thinkpad` sensor for thinkfan and no NVIDIA GPU; `thinkfan`
+  may log an error at VM start — this is normal.
+- Current VM disk map: MBR, `/dev/vda1` ext4, no ESP and no swap partition.
+  Details in [disk-layout.md](disk-layout.md).
+
+### What is different on another computer
+
+Do not run the T430 scripts on an arbitrary computer: they check the
+T430 model and depend on its hardware. For another computer use
+[install-other-pc.md](install-other-pc.md): it is based on the official
+Gentoo Handbook, and you can take the profile and useful settings from
+this repository.
+
+### Requirements
+
+#### Host for the VM
+
+```sh
+command -v qemu-system-x86_64 qemu-img fakeroot mke2fs perl sha256sum tar xz
+ls -l /dev/kvm
+```
+
+You also need host kernel and modules for the live image. The scripts use
+`/boot/vmlinuz-6.1.0-16-amd64`, `/boot/initrd.img-6.1.0-16-amd64` and
+`/lib/modules/6.1.0-16-amd64`. If you have another kernel, change the paths in
+`vm-demo/scripts/run-interactive.sh`, `run-interactive_T430.sh` and
+`prepare-rootfs.sh`.
+
+#### Live system for a real T430
+
+- Gentoo live amd64 (OpenRC), booted in UEFI mode.
+- Internet and DNS.
+- `perl`, `tar`, `xz`, `curl` or `wget`.
+- `sys-fs/dosfstools` for the FAT32 ESP.
+- `sys-fs/btrfs-progs` — only for the btrfs variant.
+- `sys-apps/util-linux` (`lsblk`, `blkid`, `partx`, `blockdev`).
+- Free space on the target root: 4–5 GiB (some packages build from source).
+  For comfortable builds use 10 GiB or more.
+
+#### Free space on the host
+
+About 10 GiB while building the VM: `rootfs` (~2.4 GiB), temporary raw 4–6 GiB,
+`base.qcow2` (~2 GiB), `target.qcow2` (7 GiB, grows with use),
+archives and cache.
+
+### Limits
+
+- Hibernate and resume are off: swap in RAM only.
+- The full T430 package set is not installed in the current VM: building
+  26 source packages (gtk4, NetworkManager, gvfs and others) needs more
+  free space.
+- `install_from_profile_T430.pl` and `real-install-chroot_T430.sh` passed
+  syntax checks but were not run on a real T430.
+- In QEMU `thinkfan` finds no `thinkpad` hwmon; on a real T430 it exists.
+- Default passwords are temporary.
+
+### What to read next
+
+1. [install-vm.md](install-vm.md) — if you have no real T430 or want to test
+   the process safely.
+2. [install-t430.md](install-t430.md) — for a real ThinkPad T430.
+3. [install-other-pc.md](install-other-pc.md) — for another computer.
+4. [verification.md](verification.md) — checklist after the first login.

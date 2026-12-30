@@ -1,4 +1,8 @@
-# Установка Gentoo с помощью AI-агента
+# Установка Gentoo с помощью AI-агента / Gentoo install with an AI agent
+
+[Русский](#установка-gentoo-с-помощью-ai-агента) | [English](#gentoo-install-with-an-ai-agent)
+
+## Установка Gentoo с помощью AI-агента
 
 Эта инструкция описывает установку системы целиком силами AI-агента с
 доступом к терминалу. Человек скачивает образ Gentoo, поднимает live-среду
@@ -571,3 +575,572 @@ amd64-компьютер. Работай самостоятельно, выпо�
 Если агент остановился на этапе самодиагностики или установка вернула
 ошибку, передайте ему текст ошибки и укажите, что нужно исправить; после
 исправления попросите повторить проверку и продолжить с того же этапа.
+
+---
+
+## Gentoo install with an AI agent
+
+This guide describes a full system install done by an AI agent with terminal
+access. The human downloads the Gentoo image, brings up the live environment
+and gives the agent access to it. Then the agent collects hardware data,
+prepares the profile, generates the install bundle, installs the system and
+checks the result.
+
+This document has three ready examples:
+
+- **Example A** — install into a QEMU virtual machine;
+- **Example B** — install on a real ThinkPad T430;
+- **Example C** — install on any other computer (UEFI or BIOS).
+
+> **Warning:** the install erases the selected disk. The agent must get
+explicit confirmation of the target disk from the user before formatting.
+
+### 0. What you need
+
+- A host computer with internet and 20–25 GiB free space.
+- For a virtual install: `qemu-system-x86_64`, `qemu-img` and access to
+  `/dev/kvm` (VirtualBox or VMware also work if needed).
+- For install on a real computer: a bootable USB flash drive 2 GiB+.
+- An AI agent with terminal and file access, for example Codex, Claude Code,
+  Codebuff or another agent that can run shell commands.
+- A copy of this repository: `git clone https://github.com/chicagoist/gentoo-install.git`
+  (or the repository archive).
+
+Base packages in all scenarios include development tools:
+`dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`,
+`dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
+
+### 1. Download the Gentoo image and stage3 (all scenarios)
+
+Open <https://www.gentoo.org/downloads/> and choose architecture **amd64**.
+You need two files:
+
+- install image `install-amd64-minimal-<DATE>.iso`;
+- stage3 `stage3-amd64-openrc-<DATE>.tar.xz` (OpenRC, amd64).
+
+File names change with dates. Below is an example for the current autobuilds
+directory; take the actual names from the download page or from the
+directories `current-install-amd64-minimal/` and `current-stage3-amd64-openrc/`.
+
+```sh
+mkdir -p ~/gentoo-ai/iso ~/gentoo-ai/stage3 ~/gentoo-ai/work
+cd ~/gentoo-ai/iso
+
+# Example: put the current file names from the download page.
+BASE=https://distfiles.gentoo.org/releases/amd64/autobuilds
+curl -LO "$BASE/current-install-amd64-minimal/install-amd64-minimal-<DATE>.iso"
+curl -LO "$BASE/current-install-amd64-minimal/install-amd64-minimal-<DATE>.iso.DIGESTS.asc"
+```
+
+Check the checksum and signature:
+
+```sh
+sha256sum install-amd64-minimal-*.iso
+gpg --verify install-amd64-minimal-*.iso.DIGESTS.asc
+```
+
+Compare the `sha256sum` output with the signed SHA256 value in `.DIGESTS.asc`.
+The Gentoo key and signature check steps are at
+<https://www.gentoo.org/downloads/signatures/>.
+
+Download stage3:
+
+```sh
+cd ~/gentoo-ai/stage3
+curl -LO "$BASE/current-stage3-amd64-openrc/stage3-amd64-openrc-<DATE>.tar.xz"
+curl -LO "$BASE/current-stage3-amd64-openrc/stage3-amd64-openrc-<DATE>.tar.xz.DIGESTS.asc"
+sha256sum stage3-amd64-openrc-*.tar.xz
+gpg --verify stage3-amd64-openrc-*.tar.xz.DIGESTS.asc
+```
+
+### 2. Example A. Install in a QEMU VM
+
+#### A.1 Create the disk and boot the live image
+
+Create an empty disk and start the VM booting from the ISO:
+
+```sh
+cd ~/gentoo-ai
+qemu-img create -f qcow2 gentoo.qcow2 25G
+
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4096 \
+  -drive file=$HOME/gentoo-ai/gentoo.qcow2,if=virtio,format=qcow2 \
+  -cdrom $HOME/gentoo-ai/iso/install-amd64-minimal-*.iso \
+  -boot d \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22 \
+  -device virtio-net-pci,netdev=n0 \
+  -vga std
+```
+
+With this command QEMU uses BIOS (SeaBIOS), so in the profile choose
+`boot_mode=bios`, `filesystem.root=ext4`, `filesystem.swap=zram`,
+target disk `/dev/vda`. For UEFI add the OVMF firmware (`-bios
+/usr/share/OVMF/OVMF_CODE.fd`) and choose `boot_mode=uefi`.
+
+#### A.2 Give the agent access to the live system
+
+In the live system console enable the network, set a temporary root password
+and start SSH:
+
+```sh
+ip -brief addr
+ping -c 1 distfiles.gentoo.org
+passwd root
+rc-service sshd start
+```
+
+Check the login from the host (port 2222 is forwarded to 22 inside the VM):
+
+```sh
+ssh -p 2222 root@127.0.0.1
+```
+
+Copy the repository and stage3 into the VM:
+
+```sh
+scp -P 2222 -r ~/gentoo-install root@127.0.0.1:/root/
+scp -P 2222 ~/gentoo-ai/stage3/stage3-amd64-openrc-*.tar.xz root@127.0.0.1:/root/
+```
+
+The live system must have `perl`, `tar`, `xz`, `curl` or `wget`. For
+`fetch_gentoo_wiki.pl` you need `cpanm`:
+
+```sh
+emerge --ask dev-perl/App-cpanminus
+```
+
+#### A.3 Ready prompt for the VM
+
+Give this prompt to the agent. It installs the system in QEMU itself, creates
+user `user`, installs XFCE, fastfetch, SSH on port 44, UFW,
+zram and development tools.
+
+```text
+You are an AI agent that fully installs Gentoo Linux into a virtual
+QEMU machine. Work on your own, run commands in the terminal, check the
+result of each command and do not hide errors.
+
+Input:
+- Repository: /root/gentoo-install
+- Install scenario: QEMU VM
+- Target disk: /dev/vda (QEMU virtual disk, 25 GiB)
+- Stage3 tarball: /root/stage3-amd64-openrc-*.tar.xz
+- Boot: BIOS (MBR) if the VM runs without OVMF; UEFI if it uses OVMF
+- File system: ext4; swap: zram only
+- User: user (temporary password gentoo, change it later)
+- Hostname: chicagoist
+- Language and time zone: ru_RU.UTF-8, Europe/Berlin
+- Network: virtio-net, NetworkManager
+- Video: QEMU virtual adapter; VIDEO_CARDS="intel", modesetting driver
+- Desktop: minimal XFCE without LightDM (login via startx),
+  panel with dock and widgets, Ubuntu fonts, Vim wallpapers (English by
+  default, Russian with gentoo-set-wallpaper ru), fastfetch.
+- SSH: openssh, port 44, PermitRootLogin no, PasswordAuthentication yes.
+- Firewall: UFW, incoming denied, outgoing allowed, only 44/tcp open.
+- Swap: zram only (zram-init, zstd, 50% RAM, 1024–8192 MiB), no
+  swap partition and no swapfile.
+- Base development tools: dev-vcs/git, app-editors/vim, dev-util/gdb,
+  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+
+You must use all skills from the repository:
+1. Collect information — skill gentoo-prepare-data
+   (tools/gentoo-install-skills/skills/gentoo-prepare-data/SKILL.md):
+   - run collect_system_info.pl for system_info.json;
+   - run fetch_gentoo_wiki.pl for the local wiki.gentoo.org
+     (install cpanm if needed);
+   - check both results and do not overwrite ready files without
+     user confirmation.
+2. Build the profile — skill gentoo-install-profile
+   (tools/gentoo-install-skills/skills/gentoo-install-profile/SKILL.md):
+   - run self-check gentoo_profile.pl --check;
+   - fill the profile with values from the task (via --answers or
+     --interactive), save gentoo_profile.json;
+   - validate the profile with gentoo_profile.pl --validate;
+   - for the VM set target_disk=/dev/vda, boot_mode=bios (or uefi for OVMF),
+     filesystem.root=ext4, filesystem.swap=zram, desktop.environment=xfce.
+3. Build the install bundle — skill gentoo-install-generate
+   (tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md):
+   - generate the bundle:
+     perl tools/gentoo-install-skills/scripts/gentoo_generate_install.pl \
+       --profile gentoo_profile.json \
+       --system-info system_info.json \
+       --out gentoo-install-bundle --username user --force;
+   - check and adapt for the VM everything the generator cannot decide itself
+     (GRUB for BIOS or UEFI, VIDEO_CARDS, modesetting mode, no host
+     NVIDIA/thinkfan/microcode);
+   - check the syntax of all generated shell scripts.
+4. Install:
+   - follow docs/install-vm.md and the generated bundle README;
+   - before formatting show the user the target disk /dev/vda and
+     get confirmation; only then start the install:
+     cd gentoo-install-bundle
+     CONFIRM_WIPE=YES bash scripts/run-install.sh \
+       /root/stage3-amd64-openrc-*.tar.xz;
+   - check the expected markers STAGE1_OK, GENTOO_INSTALL_OK,
+     XFCE_DESKTOP_OK;
+   - on error stop, show the cause, fix it and run again.
+5. Test the result:
+   - before reboot check syntax and repository smoke tests:
+     sh tools/gentoo-install-skills/tests/smoke.sh;
+   - after VM reboot log in (user / gentoo) and run the checks from
+     docs/verification.md:
+     hostname, /etc/os-release, locale, timezone, uname -r;
+     lsblk, /etc/fstab without swap, swapon --show/zramctl (zram only);
+     startx, XFCE panel with dock and widgets, Vim wallpaper without desktop
+     icons, fastfetch;
+     Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet, pavucontrol,
+     xfce4-xkb-plugin, Ubuntu fonts;
+     git --version, vim --version, gdb --version, cmake --version,
+     pkg-config --version, strace --version, lsof -v;
+     rc-service sshd status, ss -ltn | grep ':44 ',
+     ssh -p 44 user@localhost;
+     sudo ufw status verbose (default deny incoming, allow outgoing,
+     only 44/tcp allowed);
+     gentoo-set-wallpaper ru and gentoo-set-wallpaper en;
+   - for the VM you can use the materials in vm-demo/README.md;
+   - write a short report: what was checked, what passed, what failed, which
+     check commands you ran.
+
+Limits:
+- do not format disks other than the explicitly confirmed /dev/vda;
+- do not git commit/push without an explicit user request;
+- do not leave personal data in files — use user name user;
+- do not install Snap or Flatpak and do not install T430 packages (NVIDIA 390.157,
+  thinkfan, host microcode) without a real need;
+- after install remind to change temporary passwords (passwd root and
+  passwd user) and check SSH on port 44.
+```
+
+#### A.4 First boot of the installed VM
+
+Stop the live VM and start only the target disk:
+
+```sh
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
+  -drive file=$HOME/gentoo-ai/gentoo.qcow2,if=virtio,format=qcow2 \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:4444-:44 \
+  -device virtio-net-pci,netdev=n0 \
+  -vga std
+```
+
+Log in as `user` / `gentoo`, then run `startx`. Full checklist
+— in [verification.md](verification.md).
+
+If you need to repeat the repository stand with two disks
+`base.qcow2` and `target.qcow2`, use [install-vm.md](install-vm.md) and
+the `vm-demo/scripts/` scripts; the agent can run them per that document.
+
+### 3. Example B. Install on a ThinkPad T430
+
+#### B.1 Boot the live system and give the agent access
+
+1. Write the ISO to a USB flash drive (replace `/dev/sdX` with the flash drive,
+   not the system disk):
+
+```sh
+sudo dd if=$HOME/gentoo-ai/iso/install-amd64-minimal-*.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+2. Boot from the USB drive in UEFI and check the mode:
+
+```sh
+[ -d /sys/firmware/efi ] && echo "UEFI OK" || echo "BIOS mode"
+```
+
+3. Set up the network, set a temporary root password and start SSH:
+
+```sh
+ip -brief addr
+ping -c 1 distfiles.gentoo.org
+passwd root
+rc-service sshd start
+```
+
+4. From the host copy the repository, stage3 and NVIDIA driver:
+
+```sh
+scp -r ~/gentoo-install root@<T430-IP>:/root/
+scp ~/gentoo-ai/stage3/stage3-amd64-openrc-*.tar.xz root@<T430-IP>:/root/
+scp ~/gentoo-install/assets/T430/NVIDIA-Linux-x86_64-390.157.run \
+  root@<T430-IP>:/root/gentoo-install/assets/T430/
+```
+
+5. In the live system install missing tools:
+
+```sh
+emerge --ask dev-perl/App-cpanminus sys-fs/dosfstools sys-apps/util-linux
+# btrfs only:
+emerge --ask sys-fs/btrfs-progs
+```
+
+T430 profile: `vmdemo-profile_T430.json`. Kernel is pinned to
+`~sys-kernel/gentoo-sources-6.1.196`, NVIDIA driver — 390.157 from a local
+`.run` file.
+
+#### B.2 Ready prompt for the T430
+
+```text
+You are an AI agent that fully installs Gentoo Linux on a ThinkPad
+T430. Work on your own, run commands in the terminal, check the
+result of each command and do not hide errors.
+
+Input:
+- Repository: /root/gentoo-install
+- Install scenario: ThinkPad T430
+- Target disk: /dev/sda (or /dev/nvme0n1; check lsblk)
+- Stage3 tarball: /root/stage3-amd64-openrc-*.tar.xz
+- NVIDIA driver: assets/T430/NVIDIA-Linux-x86_64-390.157.run
+- Boot: UEFI, GPT, 512 MiB ESP in /efi, GRUB UEFI
+- File system: ext4 (or btrfs on user request); swap: zram
+- User: user (temporary password gentoo, change it later)
+- Hostname: chicagoist
+- Language and time zone: ru_RU.UTF-8, Europe/Berlin
+- Network: NetworkManager, Wi-Fi/Ethernet
+- Desktop: minimal XFCE without LightDM (login via startx),
+  panel with dock and widgets, Ubuntu fonts, Vim wallpapers (English by
+  default, Russian with T430-set-wallpaper ru), fastfetch.
+- SSH: openssh, port 44, PermitRootLogin no, PasswordAuthentication yes.
+- Firewall: UFW, incoming denied, outgoing allowed, only 44/tcp open.
+- Swap: zram only (zram-init, zstd, 50% RAM, 1024–8192 MiB), no
+  swap partition and no swapfile.
+- Base development tools: dev-vcs/git, app-editors/vim, dev-util/gdb,
+  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+
+You must use all skills from the repository:
+1. Collect information — skill gentoo-prepare-data
+   (tools/gentoo-install-skills/skills/gentoo-prepare-data/SKILL.md):
+   - run collect_system_info.pl for system_info.json;
+   - run fetch_gentoo_wiki.pl for the local wiki.gentoo.org
+     (install cpanm if needed);
+   - check both results and do not overwrite ready files without
+     user confirmation.
+2. Build the profile — skill gentoo-install-profile
+   (tools/gentoo-install-skills/skills/gentoo-install-profile/SKILL.md):
+   - run detect_T430.pl and gentoo_profile_T430.pl --check;
+   - build and validate the T430 profile (gentoo_profile_T430.pl --validate),
+     using vmdemo-profile_T430.json as a reference;
+   - check target_disk, root=ext4 or btrfs, swap=zram, boot_mode=uefi.
+3. Build the install bundle — skill gentoo-install-generate
+   (tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md):
+   - generate the bundle:
+     perl tools/gentoo-install-skills/scripts/gentoo_generate_install.pl \
+       --profile gentoo_profile.json \
+       --system-info system_info.json \
+       --out gentoo-install-bundle --username user --force;
+   - check it as a completeness check and adapt for T430 per
+     docs/install-t430.md: kernel ~sys-kernel/gentoo-sources-6.1.196
+     (pinned version), NVIDIA 390.157 from the local .run, thinkfan,
+     Wi-Fi 6000 and Bluetooth BCM20702 firmware;
+   - check the syntax of all generated shell scripts.
+4. Install:
+   - the main path for T430 is docs/install-t430.md and the T430 scripts:
+     perl vm-demo/scripts/install_from_profile_T430.pl \
+       vmdemo-profile_T430.json /root/stage3-amd64-openrc-*.tar.xz \
+       [--fs=btrfs];
+     then mount /dev/sda2 (and /dev/sda1 in /efi), enter chroot and
+     run bash /root/real-install-chroot_T430.sh;
+   - before formatting show the user the target disk and get
+     confirmation;
+   - check the expected markers Stage 1 finished, T430_DESKTOP_INSTALL_OK,
+     T430_REAL_INSTALL_OK;
+   - on error stop, show the cause, fix it and run again.
+5. Test the result:
+   - before reboot check syntax and repository smoke tests:
+     sh tools/gentoo-install-skills/tests/smoke.sh;
+   - after reboot log in (user / gentoo) and run the checks from
+     docs/verification.md:
+     hostname, /etc/os-release, locale, timezone, uname -r (kernel 6.1.196);
+     lsblk, /etc/fstab without swap, swapon --show/zramctl (zram only);
+     startx, XFCE panel with dock and widgets, Vim wallpaper without desktop
+     icons, fastfetch;
+     Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet, pavucontrol,
+     xfce4-xkb-plugin, Ubuntu fonts;
+     git --version, vim --version, gdb --version, cmake --version,
+     pkg-config --version, strace --version, lsof -v;
+     rc-service sshd status, ss -ltn | grep ':44 ',
+     ssh -p 44 user@localhost;
+     sudo ufw status verbose (default deny incoming, allow outgoing,
+     only 44/tcp allowed);
+     T430-set-wallpaper ru and T430-set-wallpaper en;
+     lsmod | grep -E 'i915|nvidia', rc-service thinkfan status;
+   - write a short report: what was checked, what passed, what failed, which
+     check commands you ran.
+
+Limits:
+- do not format disks other than the explicitly confirmed target disk;
+- do not git commit/push without an explicit user request;
+- do not leave personal data in files — use user name user;
+- do not install Snap or Flatpak;
+- do not update the T430 kernel above 6.1.196; do not delete the kernel mask;
+- after install remind to change temporary passwords (passwd root and
+  passwd user) and check SSH on port 44.
+```
+
+After install remove the USB drive and boot from the Gentoo disk. Press Enter
+in the GRUB menu. Log in as `user` / `gentoo` and run `startx`.
+
+### 4. Example C. Install on any other computer
+
+#### C.1 Boot the live system and give the agent access
+
+1. Write the ISO to a USB flash drive (replace `/dev/sdX` with the flash drive):
+
+```sh
+sudo dd if=$HOME/gentoo-ai/iso/install-amd64-minimal-*.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+2. Boot from the USB drive. Enable UEFI in firmware if UEFI boot is needed.
+   Check the mode:
+
+```sh
+[ -d /sys/firmware/efi ] && echo "UEFI" || echo "BIOS"
+```
+
+3. Set up the network, set a temporary root password and start SSH:
+
+```sh
+ip -brief addr
+ping -c 1 distfiles.gentoo.org
+passwd root
+rc-service sshd start
+```
+
+4. From the host copy the repository and stage3:
+
+```sh
+scp -r ~/gentoo-install root@<PC-IP>:/root/
+scp ~/gentoo-ai/stage3/stage3-amd64-openrc-*.tar.xz root@<PC-IP>:/root/
+```
+
+5. In the live system install `cpanm` and partitioning tools:
+
+```sh
+emerge --ask dev-perl/App-cpanminus sys-fs/dosfstools sys-apps/util-linux
+# btrfs only:
+emerge --ask sys-fs/btrfs-progs
+# xfs only:
+emerge --ask sys-fs/xfsprogs
+```
+
+6. Find the target disk name and give it to the agent:
+
+```sh
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS
+```
+
+#### C.2 Ready prompt for another computer
+
+Replace the values in square brackets before giving it to the agent.
+
+```text
+You are an AI agent that fully installs Gentoo Linux on a common
+amd64 computer. Work on your own, run commands in the terminal,
+check the result of each command and do not hide errors.
+
+Input:
+- Repository: /root/gentoo-install
+- Install scenario: another computer (not T430, not the vm-demo stand)
+- Target disk: [DISK, for example /dev/sda or /dev/nvme0n1]
+- Stage3 tarball: /root/stage3-amd64-openrc-*.tar.xz
+- Boot: [UEFI or BIOS; check /sys/firmware/efi]
+- File system: [ext4, btrfs or xfs]; swap: zram
+- User: user (temporary password gentoo, change it later)
+- Hostname: chicagoist
+- Language and time zone: ru_RU.UTF-8, Europe/Berlin
+- Network: NetworkManager, [Ethernet and/or Wi-Fi]
+- Video: [amd64 GPU: intel, amdgpu, nouveau or nvidia; set VIDEO_CARDS]
+- Desktop: [xfce or console]; for xfce — minimal XFCE without
+  LightDM (login via startx), panel with dock and widgets, Ubuntu fonts,
+  Vim wallpapers, fastfetch.
+- SSH: openssh, port 44, PermitRootLogin no, PasswordAuthentication yes.
+- Firewall: UFW, incoming denied, outgoing allowed, only 44/tcp open.
+- Swap: zram only (zram-init, zstd, 50% RAM, 1024–8192 MiB), no
+  swap partition and no swapfile.
+- Drivers and firmware: determine from system_info.json and add only what
+  this computer needs (Wi-Fi/Bluetooth firmware, Intel or AMD microcode,
+  video driver). Do not install thinkfan, NVIDIA 390.157 and T430 firmware
+  without confirmation.
+- Base development tools: dev-vcs/git, app-editors/vim, dev-util/gdb,
+  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+
+You must use all skills from the repository:
+1. Collect information — skill gentoo-prepare-data
+   (tools/gentoo-install-skills/skills/gentoo-prepare-data/SKILL.md):
+   - run collect_system_info.pl for system_info.json;
+   - run fetch_gentoo_wiki.pl for the local wiki.gentoo.org
+     (install cpanm if needed);
+   - check both results and do not overwrite ready files without
+     user confirmation.
+2. Build the profile — skill gentoo-install-profile
+   (tools/gentoo-install-skills/skills/gentoo-install-profile/SKILL.md):
+   - run self-check gentoo_profile.pl --check;
+   - ask the user questions (via ask_user or --interactive) and
+     save gentoo_profile.json;
+   - validate the profile with gentoo_profile.pl --validate;
+   - for your computer create a separate profile and do not overwrite
+     vmdemo-profile_T430.json and vmdemo-profile.json.
+3. Build the install bundle — skill gentoo-install-generate
+   (tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md):
+   - generate the bundle:
+     perl tools/gentoo-install-skills/scripts/gentoo_generate_install.pl \
+       --profile gentoo_profile.json \
+       --system-info system_info.json \
+       --out gentoo-install-bundle --username user --force;
+   - check and adapt for the specific hardware everything the generator cannot
+     decide itself: video driver, firmware, Wi-Fi/Bluetooth, kernel,
+     microcode, boot loader, power;
+   - check the syntax of all generated shell scripts.
+4. Install:
+   - follow docs/install-other-pc.md and the generated bundle README;
+   - before formatting show the user the target disk and get
+     confirmation; check that the disk is not mounted;
+   - run the install:
+     cd gentoo-install-bundle
+     CONFIRM_WIPE=YES bash scripts/run-install.sh \
+       /root/stage3-amd64-openrc-*.tar.xz;
+   - check the expected markers STAGE1_OK, GENTOO_INSTALL_OK,
+     XFCE_DESKTOP_OK (if XFCE is selected);
+   - on error stop, show the cause, fix it and run again.
+5. Test the result:
+   - before reboot check syntax and repository smoke tests:
+     sh tools/gentoo-install-skills/tests/smoke.sh;
+   - after reboot log in (user / gentoo) and run the checks from
+     docs/verification.md:
+     hostname, /etc/os-release, locale, timezone, uname -r;
+     lsblk, /etc/fstab without swap, swapon --show/zramctl (zram only);
+     git --version, vim --version, gdb --version, cmake --version,
+     pkg-config --version, strace --version, lsof -v;
+     if XFCE is selected: startx, panel with dock and widgets, Vim wallpaper,
+     fastfetch, Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet,
+     pavucontrol, xfce4-xkb-plugin, Ubuntu fonts;
+     rc-service sshd status, ss -ltn | grep ':44 ',
+     ssh -p 44 user@localhost;
+     sudo ufw status verbose (default deny incoming, allow outgoing,
+     only 44/tcp allowed);
+   - check boot and the video driver per system_info.json (lsmod, lspci -k);
+   - write a short report: what was checked, what passed, what failed, which
+     check commands you ran; take a desktop screenshot if the system is graphical.
+
+Limits:
+- do not format disks other than the explicitly confirmed target disk;
+- do not git commit/push without an explicit user request;
+- do not leave personal data in files — use user name user;
+- do not install Snap or Flatpak;
+- do not run T430 scripts on another computer;
+- after install remind to change temporary passwords (passwd root and
+  passwd user) and check SSH on port 44.
+```
+
+### 5. What the agent does next
+
+The agent goes through five stages: data collection (`gentoo-prepare-data`), profile
+(`gentoo-install-profile`), bundle generation (`gentoo-install-generate`),
+install per the chosen document and check per `docs/verification.md`.
+It asks profile questions itself, so prepare the answers in advance:
+disk name, file system (ext4 or btrfs), boot loader, network and
+user settings.
+
+If the agent stopped at the self-check stage or the install returned
+an error, give it the error text and say what to fix; after the
+fix ask it to repeat the check and continue from the same stage.
+

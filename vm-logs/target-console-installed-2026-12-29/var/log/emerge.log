@@ -1,0 +1,1042 @@
+1798506879: Started emerge on: дек 29, 2026 02:14:39
+1798506879:  *** emerge --newuse --update --binpkg-respect-use=y --deep --jobs=2 --load-average=4.0 --getbinpkg --regex-search-auto=y --verbose --usepkg @world
+1798506890:  >>> emerge (1 of 7) net-libs/nghttp2-1.72.0 to /
+1798506890: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 4.52 GiB, required 19.00 GiB
+1798506890:  === (1 of 7) Merging Binary (net-libs/nghttp2-1.72.0::/var/cache/binhost/gentoo/net-libs/nghttp2/nghttp2-1.72.0-3.gpkg.tar)
+1798506892:  >>> AUTOCLEAN: net-libs/nghttp2:0
+1798506894:  === (1 of 7) Post-Build Cleaning (net-libs/nghttp2-1.72.0::/var/cache/binhost/gentoo/net-libs/nghttp2/nghttp2-1.72.0-3.gpkg.tar)
+1798506894:  ::: completed emerge (1 of 7) net-libs/nghttp2-1.72.0 to /
+1798506894:  >>> emerge (2 of 7) net-libs/nghttp3-1.19.0 to /
+1798506894:  === (2 of 7) Merging Binary (net-libs/nghttp3-1.19.0::/var/cache/binhost/gentoo/net-libs/nghttp3/nghttp3-1.19.0-1.gpkg.tar)
+1798506896:  >>> AUTOCLEAN: net-libs/nghttp3:0
+1798506897:  === (2 of 7) Post-Build Cleaning (net-libs/nghttp3-1.19.0::/var/cache/binhost/gentoo/net-libs/nghttp3/nghttp3-1.19.0-1.gpkg.tar)
+1798506897:  ::: completed emerge (2 of 7) net-libs/nghttp3-1.19.0 to /
+1798506897:  >>> emerge (3 of 7) net-libs/ngtcp2-1.26.0 to /
+1798506897:  === (3 of 7) Merging Binary (net-libs/ngtcp2-1.26.0::/var/cache/binhost/gentoo/net-libs/ngtcp2/ngtcp2-1.26.0-1.gpkg.tar)
+1798506899:  >>> AUTOCLEAN: net-libs/ngtcp2:0
+1798506900:  === (3 of 7) Post-Build Cleaning (net-libs/ngtcp2-1.26.0::/var/cache/binhost/gentoo/net-libs/ngtcp2/ngtcp2-1.26.0-1.gpkg.tar)
+1798506900:  ::: completed emerge (3 of 7) net-libs/ngtcp2-1.26.0 to /
+1798506900:  >>> emerge (4 of 7) net-misc/iputils-20250605-r4 to /
+1798506900:  === (4 of 7) Merging Binary (net-misc/iputils-20250605-r4::/var/cache/binhost/gentoo/net-misc/iputils/iputils-20250605-r4-3.gpkg.tar)
+1798506902:  >>> AUTOCLEAN: net-misc/iputils:0
+1798506902:  === Unmerging... (net-misc/iputils-20250605-r4)
+1798506903:  >>> unmerge success: net-misc/iputils-20250605-r4
+1798506904:  === (4 of 7) Post-Build Cleaning (net-misc/iputils-20250605-r4::/var/cache/binhost/gentoo/net-misc/iputils/iputils-20250605-r4-3.gpkg.tar)
+1798506904:  ::: completed emerge (4 of 7) net-misc/iputils-20250605-r4 to /
+1798506904:  >>> emerge (5 of 7) app-crypt/libb2-0.98.1-r3 to /
+1798506904:  === (5 of 7) Merging Binary (app-crypt/libb2-0.98.1-r3::/var/cache/binhost/gentoo/app-crypt/libb2/libb2-0.98.1-r3-15.gpkg.tar)
+1798506906:  >>> AUTOCLEAN: app-crypt/libb2:0
+1798506906:  === Unmerging... (app-crypt/libb2-0.98.1-r3)
+1798506906:  >>> unmerge success: app-crypt/libb2-0.98.1-r3
+1798506908:  === (5 of 7) Post-Build Cleaning (app-crypt/libb2-0.98.1-r3::/var/cache/binhost/gentoo/app-crypt/libb2/libb2-0.98.1-r3-15.gpkg.tar)
+1798506908:  ::: completed emerge (5 of 7) app-crypt/libb2-0.98.1-r3 to /
+1798506908:  >>> emerge (6 of 7) net-misc/curl-8.23.0-r1 to /
+1798506908:  === (6 of 7) Merging Binary (net-misc/curl-8.23.0-r1::/var/cache/binhost/gentoo/net-misc/curl/curl-8.23.0-r1-1.gpkg.tar)
+1798506910:  >>> AUTOCLEAN: net-misc/curl:0
+1798506910:  === Unmerging... (net-misc/curl-8.23.0-r1)
+1798506912:  >>> unmerge success: net-misc/curl-8.23.0-r1
+1798506913:  === (6 of 7) Post-Build Cleaning (net-misc/curl-8.23.0-r1::/var/cache/binhost/gentoo/net-misc/curl/curl-8.23.0-r1-1.gpkg.tar)
+1798506913:  ::: completed emerge (6 of 7) net-misc/curl-8.23.0-r1 to /
+1798506913:  >>> emerge (7 of 7) app-portage/portage-utils-0.97.1 to /
+1798506913:  === (7 of 7) Merging Binary (app-portage/portage-utils-0.97.1::/var/cache/binhost/gentoo/app-portage/portage-utils/portage-utils-0.97.1-1.gpkg.tar)
+1798506915:  >>> AUTOCLEAN: app-portage/portage-utils:0
+1798506915:  === Unmerging... (app-portage/portage-utils-0.97.1)
+1798506915:  >>> unmerge success: app-portage/portage-utils-0.97.1
+1798506916:  === (7 of 7) Post-Build Cleaning (app-portage/portage-utils-0.97.1::/var/cache/binhost/gentoo/app-portage/portage-utils/portage-utils-0.97.1-1.gpkg.tar)
+1798506916:  ::: completed emerge (7 of 7) app-portage/portage-utils-0.97.1 to /
+1798506916:  *** Finished. Cleaning up...
+1798506916:  *** exiting successfully.
+1798506916:  *** terminating.
+1798506919: Started emerge on: дек 29, 2026 02:15:19
+1798506919:  *** emerge --update --binpkg-respect-use=y --jobs=2 --load-average=4.0 --getbinpkg --regex-search-auto=y --verbose --usepkg sys-kernel/gentoo-kernel-bin sys-boot/grub net-misc/dhcpcd
+1798506927:  >>> emerge (1 of 17) app-crypt/sbsigntools-0.9.5 to /
+1798506927: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 4.51 GiB, required 19.00 GiB
+1798506927:  === (1 of 17) Merging Binary (app-crypt/sbsigntools-0.9.5::/var/cache/binhost/gentoo/app-crypt/sbsigntools/sbsigntools-0.9.5-3.gpkg.tar)
+1798506929:  >>> AUTOCLEAN: app-crypt/sbsigntools:0
+1798506930:  === (1 of 17) Post-Build Cleaning (app-crypt/sbsigntools-0.9.5::/var/cache/binhost/gentoo/app-crypt/sbsigntools/sbsigntools-0.9.5-3.gpkg.tar)
+1798506930:  ::: completed emerge (1 of 17) app-crypt/sbsigntools-0.9.5 to /
+1798506930:  >>> emerge (2 of 17) virtual/libelf-3-r1 to /
+1798506930:  === (2 of 17) Merging Binary (virtual/libelf-3-r1::/var/cache/binhost/gentoo/virtual/libelf/libelf-3-r1-1.gpkg.tar)
+1798506932:  >>> AUTOCLEAN: virtual/libelf:0
+1798506932:  === (2 of 17) Post-Build Cleaning (virtual/libelf-3-r1::/var/cache/binhost/gentoo/virtual/libelf/libelf-3-r1-1.gpkg.tar)
+1798506932:  ::: completed emerge (2 of 17) virtual/libelf-3-r1 to /
+1798506932:  >>> emerge (3 of 17) virtual/libudev-257 to /
+1798506932:  === (3 of 17) Merging Binary (virtual/libudev-257::/var/cache/binhost/gentoo/virtual/libudev/libudev-257-2.gpkg.tar)
+1798506934:  >>> AUTOCLEAN: virtual/libudev:0
+1798506935:  === (3 of 17) Post-Build Cleaning (virtual/libudev-257::/var/cache/binhost/gentoo/virtual/libudev/libudev-257-2.gpkg.tar)
+1798506935:  ::: completed emerge (3 of 17) virtual/libudev-257 to /
+1798506935:  >>> emerge (4 of 17) sys-fs/lvm2-2.03.39 to /
+1798506935:  === (4 of 17) Merging Binary (sys-fs/lvm2-2.03.39::/var/cache/binhost/gentoo/sys-fs/lvm2/lvm2-2.03.39-15.gpkg.tar)
+1798506936:  >>> AUTOCLEAN: sys-fs/lvm2:0
+1798506938:  === (4 of 17) Post-Build Cleaning (sys-fs/lvm2-2.03.39::/var/cache/binhost/gentoo/sys-fs/lvm2/lvm2-2.03.39-15.gpkg.tar)
+1798506938:  ::: completed emerge (4 of 17) sys-fs/lvm2-2.03.39 to /
+1798506938:  >>> emerge (5 of 17) media-libs/libpng-1.6.59-r1 to /
+1798506938:  === (5 of 17) Merging Binary (media-libs/libpng-1.6.59-r1::/var/cache/binhost/gentoo/media-libs/libpng/libpng-1.6.59-r1-1.gpkg.tar)
+1798506939:  >>> AUTOCLEAN: media-libs/libpng:0
+1798506941:  === (5 of 17) Post-Build Cleaning (media-libs/libpng-1.6.59-r1::/var/cache/binhost/gentoo/media-libs/libpng/libpng-1.6.59-r1-1.gpkg.tar)
+1798506941:  ::: completed emerge (5 of 17) media-libs/libpng-1.6.59-r1 to /
+1798506941:  >>> emerge (6 of 17) dev-util/pahole-1.31 to /
+1798506941:  === (6 of 17) Merging Binary (dev-util/pahole-1.31::/var/cache/binhost/gentoo/dev-util/pahole/pahole-1.31-1.gpkg.tar)
+1798506942:  >>> AUTOCLEAN: dev-util/pahole:0
+1798506944:  === (6 of 17) Post-Build Cleaning (dev-util/pahole-1.31::/var/cache/binhost/gentoo/dev-util/pahole/pahole-1.31-1.gpkg.tar)
+1798506944:  ::: completed emerge (6 of 17) dev-util/pahole-1.31 to /
+1798506944:  >>> emerge (7 of 17) media-libs/freetype-2.15.0 to /
+1798506944:  === (7 of 17) Merging Binary (media-libs/freetype-2.15.0::/var/cache/binhost/gentoo/media-libs/freetype/freetype-2.15.0-3.gpkg.tar)
+1798506945:  >>> AUTOCLEAN: media-libs/freetype:2
+1798506947:  === (7 of 17) Post-Build Cleaning (media-libs/freetype-2.15.0::/var/cache/binhost/gentoo/media-libs/freetype/freetype-2.15.0-3.gpkg.tar)
+1798506947:  ::: completed emerge (7 of 17) media-libs/freetype-2.15.0 to /
+1798506947:  >>> emerge (8 of 17) sys-boot/grub-themes-gentoo-1.0-r2 to /
+1798506947:  === (8 of 17) Merging Binary (sys-boot/grub-themes-gentoo-1.0-r2::/var/cache/binhost/gentoo/sys-boot/grub-themes-gentoo/grub-themes-gentoo-1.0-r2-1.gpkg.tar)
+1798506949:  >>> AUTOCLEAN: sys-boot/grub-themes-gentoo:0
+1798506950:  === (8 of 17) Post-Build Cleaning (sys-boot/grub-themes-gentoo-1.0-r2::/var/cache/binhost/gentoo/sys-boot/grub-themes-gentoo/grub-themes-gentoo-1.0-r2-1.gpkg.tar)
+1798506950:  ::: completed emerge (8 of 17) sys-boot/grub-themes-gentoo-1.0-r2 to /
+1798506950:  >>> emerge (9 of 17) sys-boot/grub-2.16-r2 to /
+1798506950:  === (9 of 17) Cleaning (sys-boot/grub-2.16-r2::/var/db/repos/gentoo/sys-boot/grub/grub-2.16-r2.ebuild)
+1798506950:  === (9 of 17) Compiling/Merging (sys-boot/grub-2.16-r2::/var/db/repos/gentoo/sys-boot/grub/grub-2.16-r2.ebuild)
+1798507398:  === (9 of 17) Merging (sys-boot/grub-2.16-r2::/var/db/repos/gentoo/sys-boot/grub/grub-2.16-r2.ebuild)
+1798507399:  >>> AUTOCLEAN: sys-boot/grub:2
+1798507401:  === (9 of 17) Updating world file (sys-boot/grub-2.16-r2)
+1798507401:  === (9 of 17) Post-Build Cleaning (sys-boot/grub-2.16-r2::/var/db/repos/gentoo/sys-boot/grub/grub-2.16-r2.ebuild)
+1798507401:  ::: completed emerge (9 of 17) sys-boot/grub-2.16-r2 to /
+1798507401:  >>> emerge (10 of 17) sys-devel/bc-1.08.2 to /
+1798507401:  === (10 of 17) Merging Binary (sys-devel/bc-1.08.2::/var/cache/binhost/gentoo/sys-devel/bc/bc-1.08.2-6.gpkg.tar)
+1798507403:  >>> AUTOCLEAN: sys-devel/bc:0
+1798507403:  === (10 of 17) Post-Build Cleaning (sys-devel/bc-1.08.2::/var/cache/binhost/gentoo/sys-devel/bc/bc-1.08.2-6.gpkg.tar)
+1798507403:  ::: completed emerge (10 of 17) sys-devel/bc-1.08.2 to /
+1798507403:  >>> emerge (11 of 17) app-alternatives/bc-0 to /
+1798507403:  === (11 of 17) Merging Binary (app-alternatives/bc-0::/var/cache/binhost/gentoo/app-alternatives/bc/bc-0-1.gpkg.tar)
+1798507406:  >>> AUTOCLEAN: app-alternatives/bc:0
+1798507407:  === (11 of 17) Post-Build Cleaning (app-alternatives/bc-0::/var/cache/binhost/gentoo/app-alternatives/bc/bc-0-1.gpkg.tar)
+1798507407:  ::: completed emerge (11 of 17) app-alternatives/bc-0 to /
+1798507407:  >>> emerge (12 of 17) app-arch/cpio-2.15 to /
+1798507407:  === (12 of 17) Merging Binary (app-arch/cpio-2.15::/var/cache/binhost/gentoo/app-arch/cpio/cpio-2.15-6.gpkg.tar)
+1798507408:  >>> AUTOCLEAN: app-arch/cpio:0
+1798507409:  === (12 of 17) Post-Build Cleaning (app-arch/cpio-2.15::/var/cache/binhost/gentoo/app-arch/cpio/cpio-2.15-6.gpkg.tar)
+1798507409:  ::: completed emerge (12 of 17) app-arch/cpio-2.15 to /
+1798507409:  >>> emerge (13 of 17) app-alternatives/cpio-0 to /
+1798507409:  === (13 of 17) Merging Binary (app-alternatives/cpio-0::/var/cache/binhost/gentoo/app-alternatives/cpio/cpio-0-1.gpkg.tar)
+1798507412:  >>> AUTOCLEAN: app-alternatives/cpio:0
+1798507413:  === (13 of 17) Post-Build Cleaning (app-alternatives/cpio-0::/var/cache/binhost/gentoo/app-alternatives/cpio/cpio-0-1.gpkg.tar)
+1798507413:  ::: completed emerge (13 of 17) app-alternatives/cpio-0 to /
+1798507413:  >>> emerge (14 of 17) sys-kernel/dracut-112 to /
+1798507413:  === (14 of 17) Merging Binary (sys-kernel/dracut-112::/var/cache/binhost/gentoo/sys-kernel/dracut/dracut-112-1.gpkg.tar)
+1798507416:  >>> AUTOCLEAN: sys-kernel/dracut:0
+1798507420:  === (14 of 17) Post-Build Cleaning (sys-kernel/dracut-112::/var/cache/binhost/gentoo/sys-kernel/dracut/dracut-112-1.gpkg.tar)
+1798507420:  ::: completed emerge (14 of 17) sys-kernel/dracut-112 to /
+1798507420:  >>> emerge (15 of 17) sys-kernel/installkernel-70-r1 to /
+1798507420:  === (15 of 17) Cleaning (sys-kernel/installkernel-70-r1::/var/db/repos/gentoo/sys-kernel/installkernel/installkernel-70-r1.ebuild)
+1798507420:  === (15 of 17) Compiling/Merging (sys-kernel/installkernel-70-r1::/var/db/repos/gentoo/sys-kernel/installkernel/installkernel-70-r1.ebuild)
+1798507425:  === (15 of 17) Merging (sys-kernel/installkernel-70-r1::/var/db/repos/gentoo/sys-kernel/installkernel/installkernel-70-r1.ebuild)
+1798507425:  >>> AUTOCLEAN: sys-kernel/installkernel:0
+1798507426:  === (15 of 17) Post-Build Cleaning (sys-kernel/installkernel-70-r1::/var/db/repos/gentoo/sys-kernel/installkernel/installkernel-70-r1.ebuild)
+1798507426:  ::: completed emerge (15 of 17) sys-kernel/installkernel-70-r1 to /
+1798507426:  >>> emerge (16 of 17) sys-kernel/gentoo-kernel-bin-6.18.71_p1 to /
+1798507426:  === (16 of 17) Cleaning (sys-kernel/gentoo-kernel-bin-6.18.71_p1::/var/db/repos/gentoo/sys-kernel/gentoo-kernel-bin/gentoo-kernel-bin-6.18.71_p1.ebuild)
+1798507430:  === (16 of 17) Compiling/Merging (sys-kernel/gentoo-kernel-bin-6.18.71_p1::/var/db/repos/gentoo/sys-kernel/gentoo-kernel-bin/gentoo-kernel-bin-6.18.71_p1.ebuild)
+1798507668:  === (16 of 17) Merging (sys-kernel/gentoo-kernel-bin-6.18.71_p1::/var/db/repos/gentoo/sys-kernel/gentoo-kernel-bin/gentoo-kernel-bin-6.18.71_p1.ebuild)
+1798507689:  >>> AUTOCLEAN: sys-kernel/gentoo-kernel-bin:6.18.71_p1
+1798507709:  === (16 of 17) Updating world file (sys-kernel/gentoo-kernel-bin-6.18.71_p1)
+1798507709:  === (16 of 17) Post-Build Cleaning (sys-kernel/gentoo-kernel-bin-6.18.71_p1::/var/db/repos/gentoo/sys-kernel/gentoo-kernel-bin/gentoo-kernel-bin-6.18.71_p1.ebuild)
+1798507709:  ::: completed emerge (16 of 17) sys-kernel/gentoo-kernel-bin-6.18.71_p1 to /
+1798507709:  >>> emerge (17 of 17) virtual/dist-kernel-6.18.71_p1 to /
+1798507709:  === (17 of 17) Cleaning (virtual/dist-kernel-6.18.71_p1::/var/db/repos/gentoo/virtual/dist-kernel/dist-kernel-6.18.71_p1.ebuild)
+1798507709:  === (17 of 17) Compiling/Merging (virtual/dist-kernel-6.18.71_p1::/var/db/repos/gentoo/virtual/dist-kernel/dist-kernel-6.18.71_p1.ebuild)
+1798507711:  === (17 of 17) Merging (virtual/dist-kernel-6.18.71_p1::/var/db/repos/gentoo/virtual/dist-kernel/dist-kernel-6.18.71_p1.ebuild)
+1798507712:  >>> AUTOCLEAN: virtual/dist-kernel:0
+1798507712:  === (17 of 17) Post-Build Cleaning (virtual/dist-kernel-6.18.71_p1::/var/db/repos/gentoo/virtual/dist-kernel/dist-kernel-6.18.71_p1.ebuild)
+1798507712:  ::: completed emerge (17 of 17) virtual/dist-kernel-6.18.71_p1 to /
+1798507712:  *** Finished. Cleaning up...
+1798507712:  *** exiting successfully.
+1798507714:  *** terminating.
+1798510670: Started emerge on: дек 29, 2026 03:17:50
+1798510670:  *** emerge --ask --binpkg-respect-use=y --jobs=2 --load-average=4.0 --getbinpkg --regex-search-auto=y --usepkg sys-process/htop app-misc/mc
+1798510686:  >>> emerge (1 of 6) sys-process/htop-3.5.3 to /
+1798510686: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 1.94 GiB, required 19.00 GiB
+1798510687:  === (1 of 6) Merging Binary (sys-process/htop-3.5.3::/var/cache/binhost/gentoo/sys-process/htop/htop-3.5.3-1.gpkg.tar)
+1798510689:  >>> AUTOCLEAN: sys-process/htop:0
+1798510691:  === (1 of 6) Updating world file (sys-process/htop-3.5.3)
+1798510691:  === (1 of 6) Post-Build Cleaning (sys-process/htop-3.5.3::/var/cache/binhost/gentoo/sys-process/htop/htop-3.5.3-1.gpkg.tar)
+1798510691:  ::: completed emerge (1 of 6) sys-process/htop-3.5.3 to /
+1798510691:  >>> emerge (2 of 6) dev-libs/libpcre-8.45-r4 to /
+1798510691:  === (2 of 6) Merging Binary (dev-libs/libpcre-8.45-r4::/var/cache/binhost/gentoo/dev-libs/libpcre/libpcre-8.45-r4-11.gpkg.tar)
+1798510692:  >>> AUTOCLEAN: dev-libs/libpcre:3
+1798510694:  === (2 of 6) Post-Build Cleaning (dev-libs/libpcre-8.45-r4::/var/cache/binhost/gentoo/dev-libs/libpcre/libpcre-8.45-r4-11.gpkg.tar)
+1798510694:  ::: completed emerge (2 of 6) dev-libs/libpcre-8.45-r4 to /
+1798510694:  >>> emerge (3 of 6) sys-libs/slang-2.3.3-r2 to /
+1798510694:  === (3 of 6) Merging Binary (sys-libs/slang-2.3.3-r2::/var/cache/binhost/gentoo/sys-libs/slang/slang-2.3.3-r2-6.gpkg.tar)
+1798510696:  >>> AUTOCLEAN: sys-libs/slang:0
+1798510697:  === (3 of 6) Post-Build Cleaning (sys-libs/slang-2.3.3-r2::/var/cache/binhost/gentoo/sys-libs/slang/slang-2.3.3-r2-6.gpkg.tar)
+1798510697:  ::: completed emerge (3 of 6) sys-libs/slang-2.3.3-r2 to /
+1798510697:  >>> emerge (4 of 6) dev-libs/glib-2.88.4-r1 to /
+1798510701:  === (4 of 6) Merging Binary (dev-libs/glib-2.88.4-r1::/var/cache/binhost/gentoo/dev-libs/glib/glib-2.88.4-r1-11.gpkg.tar)
+1798510704:  >>> AUTOCLEAN: dev-libs/glib:2
+1798510706:  === (4 of 6) Post-Build Cleaning (dev-libs/glib-2.88.4-r1::/var/cache/binhost/gentoo/dev-libs/glib/glib-2.88.4-r1-11.gpkg.tar)
+1798510706:  ::: completed emerge (4 of 6) dev-libs/glib-2.88.4-r1 to /
+1798510706:  >>> emerge (5 of 6) x11-misc/shared-mime-info-2.5.1 to /
+1798510706:  === (5 of 6) Merging Binary (x11-misc/shared-mime-info-2.5.1::/var/cache/binhost/gentoo/x11-misc/shared-mime-info/shared-mime-info-2.5.1-2.gpkg.tar)
+1798510708:  >>> AUTOCLEAN: x11-misc/shared-mime-info:0
+1798510710:  === (5 of 6) Post-Build Cleaning (x11-misc/shared-mime-info-2.5.1::/var/cache/binhost/gentoo/x11-misc/shared-mime-info/shared-mime-info-2.5.1-2.gpkg.tar)
+1798510710:  ::: completed emerge (5 of 6) x11-misc/shared-mime-info-2.5.1 to /
+1798510710:  >>> emerge (6 of 6) app-misc/mc-4.8.33 to /
+1798510710:  === (6 of 6) Merging Binary (app-misc/mc-4.8.33::/var/cache/binhost/gentoo/app-misc/mc/mc-4.8.33-1.gpkg.tar)
+1798510712:  >>> AUTOCLEAN: app-misc/mc:0
+1798510713:  === (6 of 6) Updating world file (app-misc/mc-4.8.33)
+1798510713:  === (6 of 6) Post-Build Cleaning (app-misc/mc-4.8.33::/var/cache/binhost/gentoo/app-misc/mc/mc-4.8.33-1.gpkg.tar)
+1798510713:  ::: completed emerge (6 of 6) app-misc/mc-4.8.33 to /
+1798510713:  *** Finished. Cleaning up...
+1798510713:  *** exiting successfully.
+1798510713:  *** terminating.
+1798553981: Started emerge on: Dec 29, 2026 15:19:41
+1798553981:  *** emerge --noreplace --binpkg-respect-use=y --jobs=4 --load-average=4.0 --getbinpkg --regex-search-auto=y --usepkg --usepkg-exclude=x11-drivers/nvidia-drivers --usepkg-exclude=sys-kernel/gentoo-kernel --usepkg-exclude=sys-kernel/gentoo-sources --usepkg-exclude=sys-kernel/gentoo-kernel-bin media-fonts/terminus-font
+1798553986:  >>> emerge (1 of 2) x11-apps/bdftopcf-1.1.2 to /
+1798553986: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 1.38 GiB, required 19.00 GiB
+1798553987:  === (1 of 2) Merging Binary (x11-apps/bdftopcf-1.1.2::/var/cache/binhost/gentoo/x11-apps/bdftopcf/bdftopcf-1.1.2-7.gpkg.tar)
+1798553990:  >>> AUTOCLEAN: x11-apps/bdftopcf:0
+1798553992:  === (1 of 2) Post-Build Cleaning (x11-apps/bdftopcf-1.1.2::/var/cache/binhost/gentoo/x11-apps/bdftopcf/bdftopcf-1.1.2-7.gpkg.tar)
+1798553992:  ::: completed emerge (1 of 2) x11-apps/bdftopcf-1.1.2 to /
+1798553992:  >>> emerge (2 of 2) media-fonts/terminus-font-4.49.1-r3 to /
+1798553992:  === (2 of 2) Cleaning (media-fonts/terminus-font-4.49.1-r3::/var/db/repos/gentoo/media-fonts/terminus-font/terminus-font-4.49.1-r3.ebuild)
+1798553993:  === (2 of 2) Compiling/Merging (media-fonts/terminus-font-4.49.1-r3::/var/db/repos/gentoo/media-fonts/terminus-font/terminus-font-4.49.1-r3.ebuild)
+1798554126:  === (2 of 2) Merging (media-fonts/terminus-font-4.49.1-r3::/var/db/repos/gentoo/media-fonts/terminus-font/terminus-font-4.49.1-r3.ebuild)
+1798554127:  >>> AUTOCLEAN: media-fonts/terminus-font:0
+1798554130:  === (2 of 2) Updating world file (media-fonts/terminus-font-4.49.1-r3)
+1798554130:  === (2 of 2) Post-Build Cleaning (media-fonts/terminus-font-4.49.1-r3::/var/db/repos/gentoo/media-fonts/terminus-font/terminus-font-4.49.1-r3.ebuild)
+1798554130:  ::: completed emerge (2 of 2) media-fonts/terminus-font-4.49.1-r3 to /
+1798554130:  *** Finished. Cleaning up...
+1798554130:  *** exiting successfully.
+1798554130:  *** terminating.
+1798554134: Started emerge on: Dec 29, 2026 15:22:14
+1798554134:  *** emerge --noreplace --binpkg-respect-use=y --jobs=4 --load-average=4.0 --getbinpkg --regex-search-auto=y --usepkg --usepkg-exclude=x11-drivers/nvidia-drivers --usepkg-exclude=sys-kernel/gentoo-kernel-bin --usepkg-exclude=sys-kernel/gentoo-sources --usepkg-exclude=sys-kernel/gentoo-kernel app-laptop/thinkfan
+1798554153:  >>> emerge (1 of 6) dev-cpp/yaml-cpp-0.9.0-r1 to /
+1798554153: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 1.36 GiB, required 19.00 GiB
+1798554154:  === (1 of 6) Merging Binary (dev-cpp/yaml-cpp-0.9.0-r1::/var/cache/binhost/gentoo/dev-cpp/yaml-cpp/yaml-cpp-0.9.0-r1-1.gpkg.tar)
+1798554157:  >>> AUTOCLEAN: dev-cpp/yaml-cpp:0
+1798554161:  === (1 of 6) Post-Build Cleaning (dev-cpp/yaml-cpp-0.9.0-r1::/var/cache/binhost/gentoo/dev-cpp/yaml-cpp/yaml-cpp-0.9.0-r1-1.gpkg.tar)
+1798554161:  ::: completed emerge (1 of 6) dev-cpp/yaml-cpp-0.9.0-r1 to /
+1798554161:  >>> emerge (2 of 6) app-crypt/rhash-1.4.6-r1 to /
+1798554161:  === (2 of 6) Merging Binary (app-crypt/rhash-1.4.6-r1::/var/cache/binhost/gentoo/app-crypt/rhash/rhash-1.4.6-r1-1.gpkg.tar)
+1798554165:  >>> AUTOCLEAN: app-crypt/rhash:0
+1798554170:  === (2 of 6) Post-Build Cleaning (app-crypt/rhash-1.4.6-r1::/var/cache/binhost/gentoo/app-crypt/rhash/rhash-1.4.6-r1-1.gpkg.tar)
+1798554170:  ::: completed emerge (2 of 6) app-crypt/rhash-1.4.6-r1 to /
+1798554170:  >>> emerge (3 of 6) dev-libs/jsoncpp-1.9.8 to /
+1798554170:  === (3 of 6) Merging Binary (dev-libs/jsoncpp-1.9.8::/var/cache/binhost/gentoo/dev-libs/jsoncpp/jsoncpp-1.9.8-3.gpkg.tar)
+1798554174:  >>> AUTOCLEAN: dev-libs/jsoncpp:0
+1798554177:  === (3 of 6) Post-Build Cleaning (dev-libs/jsoncpp-1.9.8::/var/cache/binhost/gentoo/dev-libs/jsoncpp/jsoncpp-1.9.8-3.gpkg.tar)
+1798554177:  ::: completed emerge (3 of 6) dev-libs/jsoncpp-1.9.8 to /
+1798554177:  >>> emerge (4 of 6) dev-libs/libuv-1.52.1 to /
+1798554177:  === (4 of 6) Merging Binary (dev-libs/libuv-1.52.1::/var/cache/binhost/gentoo/dev-libs/libuv/libuv-1.52.1-3.gpkg.tar)
+1798554179:  >>> AUTOCLEAN: dev-libs/libuv:0
+1798554181:  === (4 of 6) Post-Build Cleaning (dev-libs/libuv-1.52.1::/var/cache/binhost/gentoo/dev-libs/libuv/libuv-1.52.1-3.gpkg.tar)
+1798554181:  ::: completed emerge (4 of 6) dev-libs/libuv-1.52.1 to /
+1798554181:  >>> emerge (5 of 6) dev-build/cmake-4.3.6 to /
+1798554181:  === (5 of 6) Merging Binary (dev-build/cmake-4.3.6::/var/cache/binhost/gentoo/dev-build/cmake/cmake-4.3.6-1.gpkg.tar)
+1798554192:  >>> AUTOCLEAN: dev-build/cmake:0
+1798554195:  === (5 of 6) Post-Build Cleaning (dev-build/cmake-4.3.6::/var/cache/binhost/gentoo/dev-build/cmake/cmake-4.3.6-1.gpkg.tar)
+1798554195:  ::: completed emerge (5 of 6) dev-build/cmake-4.3.6 to /
+1798554195:  >>> emerge (6 of 6) app-laptop/thinkfan-1.3.1 to /
+1798554195:  === (6 of 6) Cleaning (app-laptop/thinkfan-1.3.1::/var/db/repos/gentoo/app-laptop/thinkfan/thinkfan-1.3.1.ebuild)
+1798554196:  === (6 of 6) Compiling/Merging (app-laptop/thinkfan-1.3.1::/var/db/repos/gentoo/app-laptop/thinkfan/thinkfan-1.3.1.ebuild)
+1798554248:  === (6 of 6) Merging (app-laptop/thinkfan-1.3.1::/var/db/repos/gentoo/app-laptop/thinkfan/thinkfan-1.3.1.ebuild)
+1798554250:  >>> AUTOCLEAN: app-laptop/thinkfan:0
+1798554252:  === (6 of 6) Updating world file (app-laptop/thinkfan-1.3.1)
+1798554252:  === (6 of 6) Post-Build Cleaning (app-laptop/thinkfan-1.3.1::/var/db/repos/gentoo/app-laptop/thinkfan/thinkfan-1.3.1.ebuild)
+1798554252:  ::: completed emerge (6 of 6) app-laptop/thinkfan-1.3.1 to /
+1798554252:  *** Finished. Cleaning up...
+1798554252:  *** exiting successfully.
+1798554252:  *** terminating.
+1798568375: Started emerge on: Dec 29, 2026 19:19:35
+1798568375:  *** emerge --binpkg-respect-use=y --jobs=4 --load-average=4.0 --getbinpkg --regex-search-auto=y --usepkg --usepkg-exclude=sys-apps/baselayout --usepkg-exclude=sys-kernel/gentoo-kernel --usepkg-exclude=app-alternatives/awk --usepkg-exclude=sys-apps/coreutils --usepkg-exclude=net-misc/rsync --usepkg-exclude=virtual/os-headers --usepkg-exclude=app-arch/gzip --usepkg-exclude=sys-apps/grep --usepkg-exclude=sys-kernel/gentoo-sources --usepkg-exclude=sys-process/psmisc --usepkg-exclude=virtual/editor --usepkg-exclude=sys-apps/kmod --usepkg-exclude=sys-devel/gcc --usepkg-exclude=virtual/dev-manager --usepkg-exclude=virtual/man --usepkg-exclude=sys-devel/binutils --usepkg-exclude=app-arch/bzip2 --usepkg-exclude=x11-drivers/nvidia-drivers --usepkg-exclude=sys-apps/findutils --usepkg-exclude=sys-apps/util-linux --usepkg-exclude=app-shells/bash --usepkg-exclude=sys-devel/gnuconfig --usepkg-exclude=virtual/pager --usepkg-exclude=virtual/package-manager --usepkg-exclude=app-alternatives/bzip2 --usepkg-exclude=sys-process/procps --usepkg-exclude=sys-apps/kbd --usepkg-exclude=net-mail/mailbase --usepkg-exclude=sys-apps/sed --usepkg-exclude=sys-devel/patch --usepkg-exclude=virtual/service-manager --usepkg-exclude=sys-apps/man-pages --usepkg-exclude=app-arch/tar --usepkg-exclude=sys-apps/diffutils --usepkg-exclude=app-admin/eselect --usepkg-exclude=sys-apps/less --usepkg-exclude=sys-apps/gawk --usepkg-exclude=sec-keys/openpgp-keys-gentoo-release --usepkg-exclude=sys-apps/file --usepkg-exclude=app-alternatives/tar --usepkg-exclude=sys-apps/shadow --usepkg-exclude=net-misc/iputils --usepkg-exclude=virtual/ssh --usepkg-exclude=app-alternatives/gzip --usepkg-exclude=net-misc/wget --usepkg-exclude=dev-build/make --usepkg-exclude=virtual/libc --usepkg-exclude=sys-fs/e2fsprogs --usepkg-exclude=sys-apps/which --usepkg-exclude=sys-apps/iproute2 --usepkg-exclude=sys-kernel/gentoo-kernel-bin --usepkg-exclude=app-arch/xz-utils --usepkg-exclude=app-alternatives/sh --usepkg-exclude=sys-apps/net-tools x11-base/xorg-server x11-apps/xinit x11-apps/xauth x11-drivers/xf86-input-libinput sys-apps/dbus xfce-base/xfce4-session xfce-base/xfwm4 xfce-base/xfce4-panel xfce-base/xfce4-settings xfce-base/xfce4-appfinder x11-terms/xfce4-terminal
+1798568425:  >>> emerge (1 of 145) x11-base/xorg-proto-2025.1 to /
+1798568425: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 1.87 GiB, required 19.00 GiB
+1798568425:  === (1 of 145) Merging Binary (x11-base/xorg-proto-2025.1::/var/cache/binhost/gentoo/x11-base/xorg-proto/xorg-proto-2025.1-3.gpkg.tar)
+1798568427:  >>> AUTOCLEAN: x11-base/xorg-proto:0
+1798568429:  === (1 of 145) Post-Build Cleaning (x11-base/xorg-proto-2025.1::/var/cache/binhost/gentoo/x11-base/xorg-proto/xorg-proto-2025.1-3.gpkg.tar)
+1798568429:  ::: completed emerge (1 of 145) x11-base/xorg-proto-2025.1 to /
+1798568429:  >>> emerge (2 of 145) x11-themes/hicolor-icon-theme-0.17 to /
+1798568429:  === (2 of 145) Merging Binary (x11-themes/hicolor-icon-theme-0.17::/var/cache/binhost/gentoo/x11-themes/hicolor-icon-theme/hicolor-icon-theme-0.17-1.gpkg.tar)
+1798568431:  >>> AUTOCLEAN: x11-themes/hicolor-icon-theme:0
+1798568432:  === (2 of 145) Post-Build Cleaning (x11-themes/hicolor-icon-theme-0.17::/var/cache/binhost/gentoo/x11-themes/hicolor-icon-theme/hicolor-icon-theme-0.17-1.gpkg.tar)
+1798568432:  ::: completed emerge (2 of 145) x11-themes/hicolor-icon-theme-0.17 to /
+1798568432:  >>> emerge (3 of 145) x11-misc/xkeyboard-config-2.48 to /
+1798568432:  === (3 of 145) Merging Binary (x11-misc/xkeyboard-config-2.48::/var/cache/binhost/gentoo/x11-misc/xkeyboard-config/xkeyboard-config-2.48-3.gpkg.tar)
+1798568435:  >>> AUTOCLEAN: x11-misc/xkeyboard-config:0
+1798568437:  === (3 of 145) Post-Build Cleaning (x11-misc/xkeyboard-config-2.48::/var/cache/binhost/gentoo/x11-misc/xkeyboard-config/xkeyboard-config-2.48-3.gpkg.tar)
+1798568437:  ::: completed emerge (3 of 145) x11-misc/xkeyboard-config-2.48 to /
+1798568437:  >>> emerge (4 of 145) llvm-core/llvm-common-23.1.6 to /
+1798568437:  === (4 of 145) Merging Binary (llvm-core/llvm-common-23.1.6::/var/cache/binhost/gentoo/llvm-core/llvm-common/llvm-common-23.1.6-1.gpkg.tar)
+1798568438:  >>> AUTOCLEAN: llvm-core/llvm-common:0
+1798568440:  === (4 of 145) Post-Build Cleaning (llvm-core/llvm-common-23.1.6::/var/cache/binhost/gentoo/llvm-core/llvm-common/llvm-common-23.1.6-1.gpkg.tar)
+1798568440:  ::: completed emerge (4 of 145) llvm-core/llvm-common-23.1.6 to /
+1798568440:  >>> emerge (5 of 145) x11-misc/compose-tables-1.8.14 to /
+1798568440:  === (5 of 145) Merging Binary (x11-misc/compose-tables-1.8.14::/var/cache/binhost/gentoo/x11-misc/compose-tables/compose-tables-1.8.14-1.gpkg.tar)
+1798568442:  >>> AUTOCLEAN: x11-misc/compose-tables:0
+1798568443:  === (5 of 145) Post-Build Cleaning (x11-misc/compose-tables-1.8.14::/var/cache/binhost/gentoo/x11-misc/compose-tables/compose-tables-1.8.14-1.gpkg.tar)
+1798568443:  ::: completed emerge (5 of 145) x11-misc/compose-tables-1.8.14 to /
+1798568443:  >>> emerge (6 of 145) dev-libs/gobject-introspection-common-1.86.0 to /
+1798568443:  === (6 of 145) Merging Binary (dev-libs/gobject-introspection-common-1.86.0::/var/cache/binhost/gentoo/dev-libs/gobject-introspection-common/gobject-introspection-common-1.86.0-1.gpkg.tar)
+1798568445:  >>> AUTOCLEAN: dev-libs/gobject-introspection-common:0
+1798568446:  === (6 of 145) Post-Build Cleaning (dev-libs/gobject-introspection-common-1.86.0::/var/cache/binhost/gentoo/dev-libs/gobject-introspection-common/gobject-introspection-common-1.86.0-1.gpkg.tar)
+1798568446:  ::: completed emerge (6 of 145) dev-libs/gobject-introspection-common-1.86.0 to /
+1798568446:  >>> emerge (7 of 145) dev-cpp/fast_float-8.0.2 to /
+1798568446:  === (7 of 145) Merging Binary (dev-cpp/fast_float-8.0.2::/var/cache/binhost/gentoo/dev-cpp/fast_float/fast_float-8.0.2-2.gpkg.tar)
+1798568448:  >>> AUTOCLEAN: dev-cpp/fast_float:0
+1798568450:  === (7 of 145) Post-Build Cleaning (dev-cpp/fast_float-8.0.2::/var/cache/binhost/gentoo/dev-cpp/fast_float/fast_float-8.0.2-2.gpkg.tar)
+1798568450:  ::: completed emerge (7 of 145) dev-cpp/fast_float-8.0.2 to /
+1798568450:  >>> emerge (8 of 145) dev-libs/vala-common-0.56.19 to /
+1798568450:  === (8 of 145) Merging Binary (dev-libs/vala-common-0.56.19::/var/cache/binhost/gentoo/dev-libs/vala-common/vala-common-0.56.19-1.gpkg.tar)
+1798568451:  >>> AUTOCLEAN: dev-libs/vala-common:0
+1798568453:  === (8 of 145) Post-Build Cleaning (dev-libs/vala-common-0.56.19::/var/cache/binhost/gentoo/dev-libs/vala-common/vala-common-0.56.19-1.gpkg.tar)
+1798568453:  ::: completed emerge (8 of 145) dev-libs/vala-common-0.56.19 to /
+1798568453:  >>> emerge (9 of 145) app-text/iso-codes-4.20.1 to /
+1798568453:  === (9 of 145) Merging Binary (app-text/iso-codes-4.20.1::/var/cache/binhost/gentoo/app-text/iso-codes/iso-codes-4.20.1-3.gpkg.tar)
+1798568456:  >>> AUTOCLEAN: app-text/iso-codes:0
+1798568459:  === (9 of 145) Post-Build Cleaning (app-text/iso-codes-4.20.1::/var/cache/binhost/gentoo/app-text/iso-codes/iso-codes-4.20.1-3.gpkg.tar)
+1798568459:  ::: completed emerge (9 of 145) app-text/iso-codes-4.20.1 to /
+1798568459:  >>> emerge (10 of 145) x11-misc/xbitmaps-1.1.4 to /
+1798568459:  === (10 of 145) Merging Binary (x11-misc/xbitmaps-1.1.4::/var/cache/binhost/gentoo/x11-misc/xbitmaps/xbitmaps-1.1.4-3.gpkg.tar)
+1798568460:  >>> AUTOCLEAN: x11-misc/xbitmaps:0
+1798568462:  === (10 of 145) Post-Build Cleaning (x11-misc/xbitmaps-1.1.4::/var/cache/binhost/gentoo/x11-misc/xbitmaps/xbitmaps-1.1.4-3.gpkg.tar)
+1798568462:  ::: completed emerge (10 of 145) x11-misc/xbitmaps-1.1.4 to /
+1798568462:  >>> emerge (11 of 145) sys-apps/hwdata-0.413 to /
+1798568462:  === (11 of 145) Merging Binary (sys-apps/hwdata-0.413::/var/cache/binhost/gentoo/sys-apps/hwdata/hwdata-0.413-1.gpkg.tar)
+1798568464:  >>> AUTOCLEAN: sys-apps/hwdata:0
+1798568465:  === (11 of 145) Post-Build Cleaning (sys-apps/hwdata-0.413::/var/cache/binhost/gentoo/sys-apps/hwdata/hwdata-0.413-1.gpkg.tar)
+1798568465:  ::: completed emerge (11 of 145) sys-apps/hwdata-0.413 to /
+1798568466:  >>> emerge (12 of 145) media-fonts/liberation-fonts-2.1.5 to /
+1798568466:  === (12 of 145) Merging Binary (media-fonts/liberation-fonts-2.1.5::/var/cache/binhost/gentoo/media-fonts/liberation-fonts/liberation-fonts-2.1.5-2.gpkg.tar)
+1798568467:  >>> AUTOCLEAN: media-fonts/liberation-fonts:0
+1798568469:  === (12 of 145) Post-Build Cleaning (media-fonts/liberation-fonts-2.1.5::/var/cache/binhost/gentoo/media-fonts/liberation-fonts/liberation-fonts-2.1.5-2.gpkg.tar)
+1798568469:  ::: completed emerge (12 of 145) media-fonts/liberation-fonts-2.1.5 to /
+1798568469:  >>> emerge (13 of 145) gui-libs/display-manager-init-1.1.2-r3 to /
+1798568469:  === (13 of 145) Merging Binary (gui-libs/display-manager-init-1.1.2-r3::/var/cache/binhost/gentoo/gui-libs/display-manager-init/display-manager-init-1.1.2-r3-1.gpkg.tar)
+1798568470:  >>> AUTOCLEAN: gui-libs/display-manager-init:0
+1798568472:  === (13 of 145) Post-Build Cleaning (gui-libs/display-manager-init-1.1.2-r3::/var/cache/binhost/gentoo/gui-libs/display-manager-init/display-manager-init-1.1.2-r3-1.gpkg.tar)
+1798568472:  ::: completed emerge (13 of 145) gui-libs/display-manager-init-1.1.2-r3 to /
+1798568472:  >>> emerge (14 of 145) virtual/ttf-fonts-1-r2 to /
+1798568472:  === (14 of 145) Merging Binary (virtual/ttf-fonts-1-r2::/var/cache/binhost/gentoo/virtual/ttf-fonts/ttf-fonts-1-r2-1.gpkg.tar)
+1798568474:  >>> AUTOCLEAN: virtual/ttf-fonts:0
+1798568474:  === (14 of 145) Post-Build Cleaning (virtual/ttf-fonts-1-r2::/var/cache/binhost/gentoo/virtual/ttf-fonts/ttf-fonts-1-r2-1.gpkg.tar)
+1798568474:  ::: completed emerge (14 of 145) virtual/ttf-fonts-1-r2 to /
+1798568474:  >>> emerge (15 of 145) x11-base/xorg-drivers-21.1-r2 to /
+1798568474:  === (15 of 145) Cleaning (x11-base/xorg-drivers-21.1-r2::/var/db/repos/gentoo/x11-base/xorg-drivers/xorg-drivers-21.1-r2.ebuild)
+1798568474:  === (15 of 145) Compiling/Merging (x11-base/xorg-drivers-21.1-r2::/var/db/repos/gentoo/x11-base/xorg-drivers/xorg-drivers-21.1-r2.ebuild)
+1798568476:  === (15 of 145) Merging (x11-base/xorg-drivers-21.1-r2::/var/db/repos/gentoo/x11-base/xorg-drivers/xorg-drivers-21.1-r2.ebuild)
+1798568476:  >>> AUTOCLEAN: x11-base/xorg-drivers:0
+1798568477:  === (15 of 145) Post-Build Cleaning (x11-base/xorg-drivers-21.1-r2::/var/db/repos/gentoo/x11-base/xorg-drivers/xorg-drivers-21.1-r2.ebuild)
+1798568477:  ::: completed emerge (15 of 145) x11-base/xorg-drivers-21.1-r2 to /
+1798568477:  >>> emerge (16 of 145) x11-libs/libXau-1.0.12 to /
+1798568477:  === (16 of 145) Merging Binary (x11-libs/libXau-1.0.12::/var/cache/binhost/gentoo/x11-libs/libXau/libXau-1.0.12-8.gpkg.tar)
+1798568479:  >>> AUTOCLEAN: x11-libs/libXau:0
+1798568480:  === (16 of 145) Post-Build Cleaning (x11-libs/libXau-1.0.12::/var/cache/binhost/gentoo/x11-libs/libXau/libXau-1.0.12-8.gpkg.tar)
+1798568480:  ::: completed emerge (16 of 145) x11-libs/libXau-1.0.12 to /
+1798568480:  >>> emerge (17 of 145) x11-libs/libXdmcp-1.1.5 to /
+1798568480:  === (17 of 145) Merging Binary (x11-libs/libXdmcp-1.1.5::/var/cache/binhost/gentoo/x11-libs/libXdmcp/libXdmcp-1.1.5-10.gpkg.tar)
+1798568482:  >>> AUTOCLEAN: x11-libs/libXdmcp:0
+1798568483:  === (17 of 145) Post-Build Cleaning (x11-libs/libXdmcp-1.1.5::/var/cache/binhost/gentoo/x11-libs/libXdmcp/libXdmcp-1.1.5-10.gpkg.tar)
+1798568483:  ::: completed emerge (17 of 145) x11-libs/libXdmcp-1.1.5 to /
+1798568483:  >>> emerge (18 of 145) x11-libs/libpciaccess-0.19 to /
+1798568483:  === (18 of 145) Merging Binary (x11-libs/libpciaccess-0.19::/var/cache/binhost/gentoo/x11-libs/libpciaccess/libpciaccess-0.19-3.gpkg.tar)
+1798568485:  >>> AUTOCLEAN: x11-libs/libpciaccess:0
+1798568487:  === (18 of 145) Post-Build Cleaning (x11-libs/libpciaccess-0.19::/var/cache/binhost/gentoo/x11-libs/libpciaccess/libpciaccess-0.19-3.gpkg.tar)
+1798568487:  ::: completed emerge (18 of 145) x11-libs/libpciaccess-0.19 to /
+1798568487:  >>> emerge (19 of 145) x11-libs/libdrm-2.4.134 to /
+1798568487:  === (19 of 145) Merging Binary (x11-libs/libdrm-2.4.134::/var/cache/binhost/gentoo/x11-libs/libdrm/libdrm-2.4.134-6.gpkg.tar)
+1798568488:  >>> AUTOCLEAN: x11-libs/libdrm:0
+1798568490:  === (19 of 145) Post-Build Cleaning (x11-libs/libdrm-2.4.134::/var/cache/binhost/gentoo/x11-libs/libdrm/libdrm-2.4.134-6.gpkg.tar)
+1798568490:  ::: completed emerge (19 of 145) x11-libs/libdrm-2.4.134 to /
+1798568490:  >>> emerge (20 of 145) x11-libs/libxshmfence-1.3.3 to /
+1798568490:  === (20 of 145) Merging Binary (x11-libs/libxshmfence-1.3.3::/var/cache/binhost/gentoo/x11-libs/libxshmfence/libxshmfence-1.3.3-7.gpkg.tar)
+1798568491:  >>> AUTOCLEAN: x11-libs/libxshmfence:0
+1798568493:  === (20 of 145) Post-Build Cleaning (x11-libs/libxshmfence-1.3.3::/var/cache/binhost/gentoo/x11-libs/libxshmfence/libxshmfence-1.3.3-7.gpkg.tar)
+1798568493:  ::: completed emerge (20 of 145) x11-libs/libxshmfence-1.3.3 to /
+1798568493:  >>> emerge (21 of 145) dev-libs/libbsd-0.11.8 to /
+1798568493:  === (21 of 145) Merging Binary (dev-libs/libbsd-0.11.8::/var/cache/binhost/gentoo/dev-libs/libbsd/libbsd-0.11.8-7.gpkg.tar)
+1798568495:  >>> AUTOCLEAN: dev-libs/libbsd:0
+1798568497:  === (21 of 145) Post-Build Cleaning (dev-libs/libbsd-0.11.8::/var/cache/binhost/gentoo/dev-libs/libbsd/libbsd-0.11.8-7.gpkg.tar)
+1798568497:  ::: completed emerge (21 of 145) dev-libs/libbsd-0.11.8 to /
+1798568497:  >>> emerge (22 of 145) x11-libs/libxcvt-0.1.3 to /
+1798568497:  === (22 of 145) Merging Binary (x11-libs/libxcvt-0.1.3::/var/cache/binhost/gentoo/x11-libs/libxcvt/libxcvt-0.1.3-9.gpkg.tar)
+1798568498:  >>> AUTOCLEAN: x11-libs/libxcvt:0
+1798568500:  === (22 of 145) Post-Build Cleaning (x11-libs/libxcvt-0.1.3::/var/cache/binhost/gentoo/x11-libs/libxcvt/libxcvt-0.1.3-9.gpkg.tar)
+1798568500:  ::: completed emerge (22 of 145) x11-libs/libxcvt-0.1.3 to /
+1798568500:  >>> emerge (23 of 145) x11-libs/libICE-1.1.2 to /
+1798568500:  === (23 of 145) Merging Binary (x11-libs/libICE-1.1.2::/var/cache/binhost/gentoo/x11-libs/libICE/libICE-1.1.2-8.gpkg.tar)
+1798568502:  >>> AUTOCLEAN: x11-libs/libICE:0
+1798568503:  === (23 of 145) Post-Build Cleaning (x11-libs/libICE-1.1.2::/var/cache/binhost/gentoo/x11-libs/libICE/libICE-1.1.2-8.gpkg.tar)
+1798568503:  ::: completed emerge (23 of 145) x11-libs/libICE-1.1.2 to /
+1798568503:  >>> emerge (24 of 145) x11-apps/iceauth-1.0.11 to /
+1798568503:  === (24 of 145) Merging Binary (x11-apps/iceauth-1.0.11::/var/cache/binhost/gentoo/x11-apps/iceauth/iceauth-1.0.11-3.gpkg.tar)
+1798568505:  >>> AUTOCLEAN: x11-apps/iceauth:0
+1798568507:  === (24 of 145) Post-Build Cleaning (x11-apps/iceauth-1.0.11::/var/cache/binhost/gentoo/x11-apps/iceauth/iceauth-1.0.11-3.gpkg.tar)
+1798568507:  ::: completed emerge (24 of 145) x11-apps/iceauth-1.0.11 to /
+1798568507:  >>> emerge (25 of 145) x11-libs/libxcb-1.17.0 to /
+1798568507:  === (25 of 145) Merging Binary (x11-libs/libxcb-1.17.0::/var/cache/binhost/gentoo/x11-libs/libxcb/libxcb-1.17.0-13.gpkg.tar)
+1798568508:  >>> AUTOCLEAN: x11-libs/libxcb:0
+1798568510:  === (25 of 145) Post-Build Cleaning (x11-libs/libxcb-1.17.0::/var/cache/binhost/gentoo/x11-libs/libxcb/libxcb-1.17.0-13.gpkg.tar)
+1798568510:  ::: completed emerge (25 of 145) x11-libs/libxcb-1.17.0 to /
+1798568510:  >>> emerge (26 of 145) x11-libs/libX11-1.8.14 to /
+1798568510:  === (26 of 145) Merging Binary (x11-libs/libX11-1.8.14::/var/cache/binhost/gentoo/x11-libs/libX11/libX11-1.8.14-1.gpkg.tar)
+1798568512:  >>> AUTOCLEAN: x11-libs/libX11:0
+1798568514:  === (26 of 145) Post-Build Cleaning (x11-libs/libX11-1.8.14::/var/cache/binhost/gentoo/x11-libs/libX11/libX11-1.8.14-1.gpkg.tar)
+1798568514:  ::: completed emerge (26 of 145) x11-libs/libX11-1.8.14 to /
+1798568514:  >>> emerge (27 of 145) x11-libs/libxkbfile-1.2.0 to /
+1798568514:  === (27 of 145) Merging Binary (x11-libs/libxkbfile-1.2.0::/var/cache/binhost/gentoo/x11-libs/libxkbfile/libxkbfile-1.2.0-3.gpkg.tar)
+1798568515:  >>> AUTOCLEAN: x11-libs/libxkbfile:0
+1798568517:  === (27 of 145) Post-Build Cleaning (x11-libs/libxkbfile-1.2.0::/var/cache/binhost/gentoo/x11-libs/libxkbfile/libxkbfile-1.2.0-3.gpkg.tar)
+1798568517:  ::: completed emerge (27 of 145) x11-libs/libxkbfile-1.2.0 to /
+1798568517:  >>> emerge (28 of 145) x11-apps/xkbcomp-1.5.0-r2 to /
+1798568517:  === (28 of 145) Merging Binary (x11-apps/xkbcomp-1.5.0-r2::/var/cache/binhost/gentoo/x11-apps/xkbcomp/xkbcomp-1.5.0-r2-7.gpkg.tar)
+1798568518:  >>> AUTOCLEAN: x11-apps/xkbcomp:0
+1798568520:  === (28 of 145) Post-Build Cleaning (x11-apps/xkbcomp-1.5.0-r2::/var/cache/binhost/gentoo/x11-apps/xkbcomp/xkbcomp-1.5.0-r2-7.gpkg.tar)
+1798568520:  ::: completed emerge (28 of 145) x11-apps/xkbcomp-1.5.0-r2 to /
+1798568520:  >>> emerge (29 of 145) x11-libs/libXext-1.3.7 to /
+1798568520:  === (29 of 145) Merging Binary (x11-libs/libXext-1.3.7::/var/cache/binhost/gentoo/x11-libs/libXext/libXext-1.3.7-1.gpkg.tar)
+1798568522:  >>> AUTOCLEAN: x11-libs/libXext:0
+1798568524:  === (29 of 145) Post-Build Cleaning (x11-libs/libXext-1.3.7::/var/cache/binhost/gentoo/x11-libs/libXext/libXext-1.3.7-1.gpkg.tar)
+1798568524:  ::: completed emerge (29 of 145) x11-libs/libXext-1.3.7 to /
+1798568524:  >>> emerge (30 of 145) media-libs/libglvnd-1.7.0 to /
+1798568524:  === (30 of 145) Merging Binary (media-libs/libglvnd-1.7.0::/var/cache/binhost/gentoo/media-libs/libglvnd/libglvnd-1.7.0-15.gpkg.tar)
+1798568525:  >>> AUTOCLEAN: media-libs/libglvnd:0
+1798568527:  === (30 of 145) Post-Build Cleaning (media-libs/libglvnd-1.7.0::/var/cache/binhost/gentoo/media-libs/libglvnd/libglvnd-1.7.0-15.gpkg.tar)
+1798568527:  ::: completed emerge (30 of 145) media-libs/libglvnd-1.7.0 to /
+1798568527:  >>> emerge (31 of 145) media-libs/libepoxy-1.5.10-r3 to /
+1798568527:  === (31 of 145) Merging Binary (media-libs/libepoxy-1.5.10-r3::/var/cache/binhost/gentoo/media-libs/libepoxy/libepoxy-1.5.10-r3-12.gpkg.tar)
+1798568529:  >>> AUTOCLEAN: media-libs/libepoxy:0
+1798568530:  === (31 of 145) Post-Build Cleaning (media-libs/libepoxy-1.5.10-r3::/var/cache/binhost/gentoo/media-libs/libepoxy/libepoxy-1.5.10-r3-12.gpkg.tar)
+1798568530:  ::: completed emerge (31 of 145) media-libs/libepoxy-1.5.10-r3 to /
+1798568530:  >>> emerge (32 of 145) x11-libs/libXfixes-6.0.2 to /
+1798568530:  === (32 of 145) Merging Binary (x11-libs/libXfixes-6.0.2::/var/cache/binhost/gentoo/x11-libs/libXfixes/libXfixes-6.0.2-9.gpkg.tar)
+1798568532:  >>> AUTOCLEAN: x11-libs/libXfixes:0
+1798568534:  === (32 of 145) Post-Build Cleaning (x11-libs/libXfixes-6.0.2::/var/cache/binhost/gentoo/x11-libs/libXfixes/libXfixes-6.0.2-9.gpkg.tar)
+1798568534:  ::: completed emerge (32 of 145) x11-libs/libXfixes-6.0.2 to /
+1798568534:  >>> emerge (33 of 145) x11-libs/libXrender-0.9.13 to /
+1798568534:  === (33 of 145) Merging Binary (x11-libs/libXrender-0.9.13::/var/cache/binhost/gentoo/x11-libs/libXrender/libXrender-0.9.13-1.gpkg.tar)
+1798568535:  >>> AUTOCLEAN: x11-libs/libXrender:0
+1798568537:  === (33 of 145) Post-Build Cleaning (x11-libs/libXrender-0.9.13::/var/cache/binhost/gentoo/x11-libs/libXrender/libXrender-0.9.13-1.gpkg.tar)
+1798568537:  ::: completed emerge (33 of 145) x11-libs/libXrender-0.9.13 to /
+1798568537:  >>> emerge (34 of 145) x11-libs/libXrandr-1.5.5 to /
+1798568537:  === (34 of 145) Merging Binary (x11-libs/libXrandr-1.5.5::/var/cache/binhost/gentoo/x11-libs/libXrandr/libXrandr-1.5.5-4.gpkg.tar)
+1798568539:  >>> AUTOCLEAN: x11-libs/libXrandr:0
+1798568540:  === (34 of 145) Post-Build Cleaning (x11-libs/libXrandr-1.5.5::/var/cache/binhost/gentoo/x11-libs/libXrandr/libXrandr-1.5.5-4.gpkg.tar)
+1798568540:  ::: completed emerge (34 of 145) x11-libs/libXrandr-1.5.5 to /
+1798568540:  >>> emerge (35 of 145) x11-libs/libXi-1.8.4 to /
+1798568540:  === (35 of 145) Merging Binary (x11-libs/libXi-1.8.4::/var/cache/binhost/gentoo/x11-libs/libXi/libXi-1.8.4-1.gpkg.tar)
+1798568542:  >>> AUTOCLEAN: x11-libs/libXi:0
+1798568544:  === (35 of 145) Post-Build Cleaning (x11-libs/libXi-1.8.4::/var/cache/binhost/gentoo/x11-libs/libXi/libXi-1.8.4-1.gpkg.tar)
+1798568544:  ::: completed emerge (35 of 145) x11-libs/libXi-1.8.4 to /
+1798568544:  >>> emerge (36 of 145) dev-libs/fribidi-1.0.16 to /
+1798568544:  === (36 of 145) Merging Binary (dev-libs/fribidi-1.0.16::/var/cache/binhost/gentoo/dev-libs/fribidi/fribidi-1.0.16-8.gpkg.tar)
+1798568545:  >>> AUTOCLEAN: dev-libs/fribidi:0
+1798568547:  === (36 of 145) Post-Build Cleaning (dev-libs/fribidi-1.0.16::/var/cache/binhost/gentoo/dev-libs/fribidi/fribidi-1.0.16-8.gpkg.tar)
+1798568547:  ::: completed emerge (36 of 145) dev-libs/fribidi-1.0.16 to /
+1798568547:  >>> emerge (37 of 145) virtual/perl-Time-Local-1.350.0-r2 to /
+1798568547:  === (37 of 145) Merging Binary (virtual/perl-Time-Local-1.350.0-r2::/var/cache/binhost/gentoo/virtual/perl-Time-Local/perl-Time-Local-1.350.0-r2-2.gpkg.tar)
+1798568548:  >>> AUTOCLEAN: virtual/perl-Time-Local:0
+1798568549:  === (37 of 145) Post-Build Cleaning (virtual/perl-Time-Local-1.350.0-r2::/var/cache/binhost/gentoo/virtual/perl-Time-Local/perl-Time-Local-1.350.0-r2-2.gpkg.tar)
+1798568549:  ::: completed emerge (37 of 145) virtual/perl-Time-Local-1.350.0-r2 to /
+1798568549:  >>> emerge (38 of 145) x11-libs/libXcomposite-0.4.7 to /
+1798568549:  === (38 of 145) Merging Binary (x11-libs/libXcomposite-0.4.7::/var/cache/binhost/gentoo/x11-libs/libXcomposite/libXcomposite-0.4.7-4.gpkg.tar)
+1798568550:  >>> AUTOCLEAN: x11-libs/libXcomposite:0
+1798568552:  === (38 of 145) Post-Build Cleaning (x11-libs/libXcomposite-0.4.7::/var/cache/binhost/gentoo/x11-libs/libXcomposite/libXcomposite-0.4.7-4.gpkg.tar)
+1798568552:  ::: completed emerge (38 of 145) x11-libs/libXcomposite-0.4.7 to /
+1798568552:  >>> emerge (39 of 145) x11-libs/libXcursor-1.2.3 to /
+1798568552:  === (39 of 145) Merging Binary (x11-libs/libXcursor-1.2.3::/var/cache/binhost/gentoo/x11-libs/libXcursor/libXcursor-1.2.3-7.gpkg.tar)
+1798568554:  >>> AUTOCLEAN: x11-libs/libXcursor:0
+1798568556:  === (39 of 145) Post-Build Cleaning (x11-libs/libXcursor-1.2.3::/var/cache/binhost/gentoo/x11-libs/libXcursor/libXcursor-1.2.3-7.gpkg.tar)
+1798568556:  ::: completed emerge (39 of 145) x11-libs/libXcursor-1.2.3 to /
+1798568556:  >>> emerge (40 of 145) x11-libs/libXdamage-1.1.7 to /
+1798568556:  === (40 of 145) Merging Binary (x11-libs/libXdamage-1.1.7::/var/cache/binhost/gentoo/x11-libs/libXdamage/libXdamage-1.1.7-4.gpkg.tar)
+1798568557:  >>> AUTOCLEAN: x11-libs/libXdamage:0
+1798568559:  === (40 of 145) Post-Build Cleaning (x11-libs/libXdamage-1.1.7::/var/cache/binhost/gentoo/x11-libs/libXdamage/libXdamage-1.1.7-4.gpkg.tar)
+1798568559:  ::: completed emerge (40 of 145) x11-libs/libXdamage-1.1.7 to /
+1798568559:  >>> emerge (41 of 145) dev-perl/Encode-Locale-1.50.0-r1 to /
+1798568559:  === (41 of 145) Merging Binary (dev-perl/Encode-Locale-1.50.0-r1::/var/cache/binhost/gentoo/dev-perl/Encode-Locale/Encode-Locale-1.50.0-r1-6.gpkg.tar)
+1798568561:  >>> AUTOCLEAN: dev-perl/Encode-Locale:0
+1798568562:  === (41 of 145) Post-Build Cleaning (dev-perl/Encode-Locale-1.50.0-r1::/var/cache/binhost/gentoo/dev-perl/Encode-Locale/Encode-Locale-1.50.0-r1-6.gpkg.tar)
+1798568562:  ::: completed emerge (41 of 145) dev-perl/Encode-Locale-1.50.0-r1 to /
+1798568562:  >>> emerge (42 of 145) x11-libs/libXres-1.2.3 to /
+1798568562:  === (42 of 145) Merging Binary (x11-libs/libXres-1.2.3::/var/cache/binhost/gentoo/x11-libs/libXres/libXres-1.2.3-8.gpkg.tar)
+1798568564:  >>> AUTOCLEAN: x11-libs/libXres:0
+1798568565:  === (42 of 145) Post-Build Cleaning (x11-libs/libXres-1.2.3::/var/cache/binhost/gentoo/x11-libs/libXres/libXres-1.2.3-8.gpkg.tar)
+1798568565:  ::: completed emerge (42 of 145) x11-libs/libXres-1.2.3 to /
+1798568565:  >>> emerge (43 of 145) media-libs/libdisplay-info-0.3.0 to /
+1798568565:  === (43 of 145) Merging Binary (media-libs/libdisplay-info-0.3.0::/var/cache/binhost/gentoo/media-libs/libdisplay-info/libdisplay-info-0.3.0-10.gpkg.tar)
+1798568567:  >>> AUTOCLEAN: media-libs/libdisplay-info:0
+1798568569:  === (43 of 145) Post-Build Cleaning (media-libs/libdisplay-info-0.3.0::/var/cache/binhost/gentoo/media-libs/libdisplay-info/libdisplay-info-0.3.0-10.gpkg.tar)
+1798568569:  ::: completed emerge (43 of 145) media-libs/libdisplay-info-0.3.0 to /
+1798568569:  >>> emerge (44 of 145) virtual/perl-Compress-Raw-Bzip2-2.218.0 to /
+1798568569:  === (44 of 145) Merging Binary (virtual/perl-Compress-Raw-Bzip2-2.218.0::/var/cache/binhost/gentoo/virtual/perl-Compress-Raw-Bzip2/perl-Compress-Raw-Bzip2-2.218.0-1.gpkg.tar)
+1798568570:  >>> AUTOCLEAN: virtual/perl-Compress-Raw-Bzip2:0
+1798568571:  === (44 of 145) Post-Build Cleaning (virtual/perl-Compress-Raw-Bzip2-2.218.0::/var/cache/binhost/gentoo/virtual/perl-Compress-Raw-Bzip2/perl-Compress-Raw-Bzip2-2.218.0-1.gpkg.tar)
+1798568571:  ::: completed emerge (44 of 145) virtual/perl-Compress-Raw-Bzip2-2.218.0 to /
+1798568571:  >>> emerge (45 of 145) virtual/perl-Compress-Raw-Zlib-2.222.0-r1 to /
+1798568571:  === (45 of 145) Merging Binary (virtual/perl-Compress-Raw-Zlib-2.222.0-r1::/var/cache/binhost/gentoo/virtual/perl-Compress-Raw-Zlib/perl-Compress-Raw-Zlib-2.222.0-r1-2.gpkg.tar)
+1798568572:  >>> AUTOCLEAN: virtual/perl-Compress-Raw-Zlib:0
+1798568573:  === (45 of 145) Post-Build Cleaning (virtual/perl-Compress-Raw-Zlib-2.222.0-r1::/var/cache/binhost/gentoo/virtual/perl-Compress-Raw-Zlib/perl-Compress-Raw-Zlib-2.222.0-r1-2.gpkg.tar)
+1798568573:  ::: completed emerge (45 of 145) virtual/perl-Compress-Raw-Zlib-2.222.0-r1 to /
+1798568573:  >>> emerge (46 of 145) dev-perl/LWP-MediaTypes-6.40.0 to /
+1798568573:  === (46 of 145) Merging Binary (dev-perl/LWP-MediaTypes-6.40.0::/var/cache/binhost/gentoo/dev-perl/LWP-MediaTypes/LWP-MediaTypes-6.40.0-6.gpkg.tar)
+1798568574:  >>> AUTOCLEAN: dev-perl/LWP-MediaTypes:0
+1798568576:  === (46 of 145) Post-Build Cleaning (dev-perl/LWP-MediaTypes-6.40.0::/var/cache/binhost/gentoo/dev-perl/LWP-MediaTypes/LWP-MediaTypes-6.40.0-6.gpkg.tar)
+1798568576:  ::: completed emerge (46 of 145) dev-perl/LWP-MediaTypes-6.40.0 to /
+1798568576:  >>> emerge (47 of 145) dev-libs/libfmt-12.1.0 to /
+1798568576:  === (47 of 145) Merging Binary (dev-libs/libfmt-12.1.0::/var/cache/binhost/gentoo/dev-libs/libfmt/libfmt-12.1.0-6.gpkg.tar)
+1798568577:  >>> AUTOCLEAN: dev-libs/libfmt:0
+1798568579:  === (47 of 145) Post-Build Cleaning (dev-libs/libfmt-12.1.0::/var/cache/binhost/gentoo/dev-libs/libfmt/libfmt-12.1.0-6.gpkg.tar)
+1798568579:  ::: completed emerge (47 of 145) dev-libs/libfmt-12.1.0 to /
+1798568579:  >>> emerge (48 of 145) dev-libs/icu-78.3 to /
+1798568579:  === (48 of 145) Merging Binary (dev-libs/icu-78.3::/var/cache/binhost/gentoo/dev-libs/icu/icu-78.3-7.gpkg.tar)
+1798568582:  >>> AUTOCLEAN: dev-libs/icu:0
+1798568584:  === (48 of 145) Post-Build Cleaning (dev-libs/icu-78.3::/var/cache/binhost/gentoo/dev-libs/icu/icu-78.3-7.gpkg.tar)
+1798568584:  ::: completed emerge (48 of 145) dev-libs/icu-78.3 to /
+1798568584:  >>> emerge (49 of 145) dev-cpp/simdutf-9.3.3 to /
+1798568584:  === (49 of 145) Merging Binary (dev-cpp/simdutf-9.3.3::/var/cache/binhost/gentoo/dev-cpp/simdutf/simdutf-9.3.3-1.gpkg.tar)
+1798568585:  >>> AUTOCLEAN: dev-cpp/simdutf:0
+1798568587:  === (49 of 145) Post-Build Cleaning (dev-cpp/simdutf-9.3.3::/var/cache/binhost/gentoo/dev-cpp/simdutf/simdutf-9.3.3-1.gpkg.tar)
+1798568587:  ::: completed emerge (49 of 145) dev-cpp/simdutf-9.3.3 to /
+1798568587:  >>> emerge (50 of 145) app-arch/lz4-1.11.1 to /
+1798568587:  === (50 of 145) Merging Binary (app-arch/lz4-1.11.1::/var/cache/binhost/gentoo/app-arch/lz4/lz4-1.11.1-2.gpkg.tar)
+1798568589:  >>> AUTOCLEAN: app-arch/lz4:0
+1798568590:  === (50 of 145) Post-Build Cleaning (app-arch/lz4-1.11.1::/var/cache/binhost/gentoo/app-arch/lz4/lz4-1.11.1-2.gpkg.tar)
+1798568590:  ::: completed emerge (50 of 145) app-arch/lz4-1.11.1 to /
+1798568590:  >>> emerge (51 of 145) gui-libs/vte-common-0.84.1 to /
+1798568590:  === (51 of 145) Merging Binary (gui-libs/vte-common-0.84.1::/var/cache/binhost/gentoo/gui-libs/vte-common/vte-common-0.84.1-6.gpkg.tar)
+1798568592:  >>> AUTOCLEAN: gui-libs/vte-common:2.91
+1798568594:  === (51 of 145) Post-Build Cleaning (gui-libs/vte-common-0.84.1::/var/cache/binhost/gentoo/gui-libs/vte-common/vte-common-0.84.1-6.gpkg.tar)
+1798568594:  ::: completed emerge (51 of 145) gui-libs/vte-common-0.84.1 to /
+1798568594:  >>> emerge (52 of 145) media-gfx/graphite2-1.3.14_p20210810-r5 to /
+1798568594:  === (52 of 145) Merging Binary (media-gfx/graphite2-1.3.14_p20210810-r5::/var/cache/binhost/gentoo/media-gfx/graphite2/graphite2-1.3.14_p20210810-r5-6.gpkg.tar)
+1798568595:  >>> AUTOCLEAN: media-gfx/graphite2:0
+1798568597:  === (52 of 145) Post-Build Cleaning (media-gfx/graphite2-1.3.14_p20210810-r5::/var/cache/binhost/gentoo/media-gfx/graphite2/graphite2-1.3.14_p20210810-r5-6.gpkg.tar)
+1798568597:  ::: completed emerge (52 of 145) media-gfx/graphite2-1.3.14_p20210810-r5 to /
+1798568597:  >>> emerge (53 of 145) dev-perl/Try-Tiny-0.320.0 to /
+1798568597:  === (53 of 145) Merging Binary (dev-perl/Try-Tiny-0.320.0::/var/cache/binhost/gentoo/dev-perl/Try-Tiny/Try-Tiny-0.320.0-3.gpkg.tar)
+1798568599:  >>> AUTOCLEAN: dev-perl/Try-Tiny:0
+1798568600:  === (53 of 145) Post-Build Cleaning (dev-perl/Try-Tiny-0.320.0::/var/cache/binhost/gentoo/dev-perl/Try-Tiny/Try-Tiny-0.320.0-3.gpkg.tar)
+1798568600:  ::: completed emerge (53 of 145) dev-perl/Try-Tiny-0.320.0 to /
+1798568600:  >>> emerge (54 of 145) dev-perl/Net-SSLeay-1.960.0-r1 to /
+1798568601:  === (54 of 145) Merging Binary (dev-perl/Net-SSLeay-1.960.0-r1::/var/cache/binhost/gentoo/dev-perl/Net-SSLeay/Net-SSLeay-1.960.0-r1-2.gpkg.tar)
+1798568602:  >>> AUTOCLEAN: dev-perl/Net-SSLeay:0
+1798568604:  === (54 of 145) Post-Build Cleaning (dev-perl/Net-SSLeay-1.960.0-r1::/var/cache/binhost/gentoo/dev-perl/Net-SSLeay/Net-SSLeay-1.960.0-r1-2.gpkg.tar)
+1798568604:  ::: completed emerge (54 of 145) dev-perl/Net-SSLeay-1.960.0-r1 to /
+1798568604:  >>> emerge (55 of 145) dev-perl/IO-Socket-SSL-2.95.0 to /
+1798568604:  === (55 of 145) Merging Binary (dev-perl/IO-Socket-SSL-2.95.0::/var/cache/binhost/gentoo/dev-perl/IO-Socket-SSL/IO-Socket-SSL-2.95.0-3.gpkg.tar)
+1798568605:  >>> AUTOCLEAN: dev-perl/IO-Socket-SSL:0
+1798568607:  === (55 of 145) Post-Build Cleaning (dev-perl/IO-Socket-SSL-2.95.0::/var/cache/binhost/gentoo/dev-perl/IO-Socket-SSL/IO-Socket-SSL-2.95.0-3.gpkg.tar)
+1798568607:  ::: completed emerge (55 of 145) dev-perl/IO-Socket-SSL-2.95.0 to /
+1798568607:  >>> emerge (56 of 145) dev-perl/MIME-Base32-1.303.0-r1 to /
+1798568608:  === (56 of 145) Merging Binary (dev-perl/MIME-Base32-1.303.0-r1::/var/cache/binhost/gentoo/dev-perl/MIME-Base32/MIME-Base32-1.303.0-r1-3.gpkg.tar)
+1798568609:  >>> AUTOCLEAN: dev-perl/MIME-Base32:0
+1798568611:  === (56 of 145) Post-Build Cleaning (dev-perl/MIME-Base32-1.303.0-r1::/var/cache/binhost/gentoo/dev-perl/MIME-Base32/MIME-Base32-1.303.0-r1-3.gpkg.tar)
+1798568611:  ::: completed emerge (56 of 145) dev-perl/MIME-Base32-1.303.0-r1 to /
+1798568611:  >>> emerge (57 of 145) dev-perl/Regexp-IPv6-0.30.0-r2 to /
+1798568611:  === (57 of 145) Merging Binary (dev-perl/Regexp-IPv6-0.30.0-r2::/var/cache/binhost/gentoo/dev-perl/Regexp-IPv6/Regexp-IPv6-0.30.0-r2-6.gpkg.tar)
+1798568612:  >>> AUTOCLEAN: dev-perl/Regexp-IPv6:0
+1798568614:  === (57 of 145) Post-Build Cleaning (dev-perl/Regexp-IPv6-0.30.0-r2::/var/cache/binhost/gentoo/dev-perl/Regexp-IPv6/Regexp-IPv6-0.30.0-r2-6.gpkg.tar)
+1798568614:  ::: completed emerge (57 of 145) dev-perl/Regexp-IPv6-0.30.0-r2 to /
+1798568614:  >>> emerge (58 of 145) dev-perl/URI-5.340.0 to /
+1798568614:  === (58 of 145) Merging Binary (dev-perl/URI-5.340.0::/var/cache/binhost/gentoo/dev-perl/URI/URI-5.340.0-2.gpkg.tar)
+1798568616:  >>> AUTOCLEAN: dev-perl/URI:0
+1798568617:  === (58 of 145) Post-Build Cleaning (dev-perl/URI-5.340.0::/var/cache/binhost/gentoo/dev-perl/URI/URI-5.340.0-2.gpkg.tar)
+1798568617:  ::: completed emerge (58 of 145) dev-perl/URI-5.340.0 to /
+1798568617:  >>> emerge (59 of 145) dev-perl/WWW-RobotRules-6.20.0-r2 to /
+1798568617:  === (59 of 145) Merging Binary (dev-perl/WWW-RobotRules-6.20.0-r2::/var/cache/binhost/gentoo/dev-perl/WWW-RobotRules/WWW-RobotRules-6.20.0-r2-6.gpkg.tar)
+1798568619:  >>> AUTOCLEAN: dev-perl/WWW-RobotRules:0
+1798568621:  === (59 of 145) Post-Build Cleaning (dev-perl/WWW-RobotRules-6.20.0-r2::/var/cache/binhost/gentoo/dev-perl/WWW-RobotRules/WWW-RobotRules-6.20.0-r2-6.gpkg.tar)
+1798568621:  ::: completed emerge (59 of 145) dev-perl/WWW-RobotRules-6.20.0-r2 to /
+1798568621:  >>> emerge (60 of 145) dev-perl/Socket6-0.290.0-r2 to /
+1798568621:  === (60 of 145) Merging Binary (dev-perl/Socket6-0.290.0-r2::/var/cache/binhost/gentoo/dev-perl/Socket6/Socket6-0.290.0-r2-11.gpkg.tar)
+1798568622:  >>> AUTOCLEAN: dev-perl/Socket6:0
+1798568624:  === (60 of 145) Post-Build Cleaning (dev-perl/Socket6-0.290.0-r2::/var/cache/binhost/gentoo/dev-perl/Socket6/Socket6-0.290.0-r2-11.gpkg.tar)
+1798568624:  ::: completed emerge (60 of 145) dev-perl/Socket6-0.290.0-r2 to /
+1798568624:  >>> emerge (61 of 145) dev-perl/IO-Socket-INET6-2.730.0 to /
+1798568624:  === (61 of 145) Merging Binary (dev-perl/IO-Socket-INET6-2.730.0::/var/cache/binhost/gentoo/dev-perl/IO-Socket-INET6/IO-Socket-INET6-2.730.0-6.gpkg.tar)
+1798568625:  >>> AUTOCLEAN: dev-perl/IO-Socket-INET6:0
+1798568627:  === (61 of 145) Post-Build Cleaning (dev-perl/IO-Socket-INET6-2.730.0::/var/cache/binhost/gentoo/dev-perl/IO-Socket-INET6/IO-Socket-INET6-2.730.0-6.gpkg.tar)
+1798568627:  ::: completed emerge (61 of 145) dev-perl/IO-Socket-INET6-2.730.0 to /
+1798568627:  >>> emerge (62 of 145) dev-perl/Net-HTTP-6.240.0 to /
+1798568627:  === (62 of 145) Merging Binary (dev-perl/Net-HTTP-6.240.0::/var/cache/binhost/gentoo/dev-perl/Net-HTTP/Net-HTTP-6.240.0-3.gpkg.tar)
+1798568629:  >>> AUTOCLEAN: dev-perl/Net-HTTP:0
+1798568630:  === (62 of 145) Post-Build Cleaning (dev-perl/Net-HTTP-6.240.0::/var/cache/binhost/gentoo/dev-perl/Net-HTTP/Net-HTTP-6.240.0-3.gpkg.tar)
+1798568630:  ::: completed emerge (62 of 145) dev-perl/Net-HTTP-6.240.0 to /
+1798568630:  >>> emerge (63 of 145) dev-perl/Clone-0.470.0 to /
+1798568630:  === (63 of 145) Merging Binary (dev-perl/Clone-0.470.0::/var/cache/binhost/gentoo/dev-perl/Clone/Clone-0.470.0-8.gpkg.tar)
+1798568632:  >>> AUTOCLEAN: dev-perl/Clone:0
+1798568633:  === (63 of 145) Post-Build Cleaning (dev-perl/Clone-0.470.0::/var/cache/binhost/gentoo/dev-perl/Clone/Clone-0.470.0-8.gpkg.tar)
+1798568633:  ::: completed emerge (63 of 145) dev-perl/Clone-0.470.0 to /
+1798568634:  >>> emerge (64 of 145) dev-perl/IO-HTML-1.4.0 to /
+1798568634:  === (64 of 145) Merging Binary (dev-perl/IO-HTML-1.4.0::/var/cache/binhost/gentoo/dev-perl/IO-HTML/IO-HTML-1.4.0-6.gpkg.tar)
+1798568635:  >>> AUTOCLEAN: dev-perl/IO-HTML:0
+1798568637:  === (64 of 145) Post-Build Cleaning (dev-perl/IO-HTML-1.4.0::/var/cache/binhost/gentoo/dev-perl/IO-HTML/IO-HTML-1.4.0-6.gpkg.tar)
+1798568637:  ::: completed emerge (64 of 145) dev-perl/IO-HTML-1.4.0 to /
+1798568637:  >>> emerge (65 of 145) dev-perl/TimeDate-2.330.0-r1 to /
+1798568637:  === (65 of 145) Merging Binary (dev-perl/TimeDate-2.330.0-r1::/var/cache/binhost/gentoo/dev-perl/TimeDate/TimeDate-2.330.0-r1-6.gpkg.tar)
+1798568638:  >>> AUTOCLEAN: dev-perl/TimeDate:0
+1798568640:  === (65 of 145) Post-Build Cleaning (dev-perl/TimeDate-2.330.0-r1::/var/cache/binhost/gentoo/dev-perl/TimeDate/TimeDate-2.330.0-r1-6.gpkg.tar)
+1798568640:  ::: completed emerge (65 of 145) dev-perl/TimeDate-2.330.0-r1 to /
+1798568640:  >>> emerge (66 of 145) dev-perl/HTTP-Date-6.80.0 to /
+1798568640:  === (66 of 145) Merging Binary (dev-perl/HTTP-Date-6.80.0::/var/cache/binhost/gentoo/dev-perl/HTTP-Date/HTTP-Date-6.80.0-2.gpkg.tar)
+1798568642:  >>> AUTOCLEAN: dev-perl/HTTP-Date:0
+1798568643:  === (66 of 145) Post-Build Cleaning (dev-perl/HTTP-Date-6.80.0::/var/cache/binhost/gentoo/dev-perl/HTTP-Date/HTTP-Date-6.80.0-2.gpkg.tar)
+1798568643:  ::: completed emerge (66 of 145) dev-perl/HTTP-Date-6.80.0 to /
+1798568643:  >>> emerge (67 of 145) dev-perl/File-Listing-6.160.0 to /
+1798568643:  === (67 of 145) Merging Binary (dev-perl/File-Listing-6.160.0::/var/cache/binhost/gentoo/dev-perl/File-Listing/File-Listing-6.160.0-6.gpkg.tar)
+1798568645:  >>> AUTOCLEAN: dev-perl/File-Listing:0
+1798568647:  === (67 of 145) Post-Build Cleaning (dev-perl/File-Listing-6.160.0::/var/cache/binhost/gentoo/dev-perl/File-Listing/File-Listing-6.160.0-6.gpkg.tar)
+1798568647:  ::: completed emerge (67 of 145) dev-perl/File-Listing-6.160.0 to /
+1798568647:  >>> emerge (68 of 145) dev-perl/HTML-Tagset-3.240.0 to /
+1798568647:  === (68 of 145) Merging Binary (dev-perl/HTML-Tagset-3.240.0::/var/cache/binhost/gentoo/dev-perl/HTML-Tagset/HTML-Tagset-3.240.0-5.gpkg.tar)
+1798568648:  >>> AUTOCLEAN: dev-perl/HTML-Tagset:0
+1798568650:  === (68 of 145) Post-Build Cleaning (dev-perl/HTML-Tagset-3.240.0::/var/cache/binhost/gentoo/dev-perl/HTML-Tagset/HTML-Tagset-3.240.0-5.gpkg.tar)
+1798568650:  ::: completed emerge (68 of 145) dev-perl/HTML-Tagset-3.240.0 to /
+1798568650:  >>> emerge (69 of 145) x11-libs/libXinerama-1.1.6 to /
+1798568650:  === (69 of 145) Merging Binary (x11-libs/libXinerama-1.1.6::/var/cache/binhost/gentoo/x11-libs/libXinerama/libXinerama-1.1.6-3.gpkg.tar)
+1798568651:  >>> AUTOCLEAN: x11-libs/libXinerama:0
+1798568653:  === (69 of 145) Post-Build Cleaning (x11-libs/libXinerama-1.1.6::/var/cache/binhost/gentoo/x11-libs/libXinerama/libXinerama-1.1.6-3.gpkg.tar)
+1798568653:  ::: completed emerge (69 of 145) x11-libs/libXinerama-1.1.6 to /
+1798568653:  >>> emerge (70 of 145) x11-libs/libXpresent-1.0.2 to /
+1798568653:  === (70 of 145) Merging Binary (x11-libs/libXpresent-1.0.2::/var/cache/binhost/gentoo/x11-libs/libXpresent/libXpresent-1.0.2-7.gpkg.tar)
+1798568655:  >>> AUTOCLEAN: x11-libs/libXpresent:0
+1798568657:  === (70 of 145) Post-Build Cleaning (x11-libs/libXpresent-1.0.2::/var/cache/binhost/gentoo/x11-libs/libXpresent/libXpresent-1.0.2-7.gpkg.tar)
+1798568657:  ::: completed emerge (70 of 145) x11-libs/libXpresent-1.0.2 to /
+1798568657:  >>> emerge (71 of 145) x11-misc/xdg-user-dirs-0.20 to /
+1798568657:  === (71 of 145) Merging Binary (x11-misc/xdg-user-dirs-0.20::/var/cache/binhost/gentoo/x11-misc/xdg-user-dirs/xdg-user-dirs-0.20-5.gpkg.tar)
+1798568659:  >>> AUTOCLEAN: x11-misc/xdg-user-dirs:0
+1798568660:  === (71 of 145) Post-Build Cleaning (x11-misc/xdg-user-dirs-0.20::/var/cache/binhost/gentoo/x11-misc/xdg-user-dirs/xdg-user-dirs-0.20-5.gpkg.tar)
+1798568660:  ::: completed emerge (71 of 145) x11-misc/xdg-user-dirs-0.20 to /
+1798568660:  >>> emerge (72 of 145) dev-libs/libevdev-1.13.7 to /
+1798568660:  === (72 of 145) Merging Binary (dev-libs/libevdev-1.13.7::/var/cache/binhost/gentoo/dev-libs/libevdev/libevdev-1.13.7-3.gpkg.tar)
+1798568662:  >>> AUTOCLEAN: dev-libs/libevdev:0
+1798568664:  === (72 of 145) Post-Build Cleaning (dev-libs/libevdev-1.13.7::/var/cache/binhost/gentoo/dev-libs/libevdev/libevdev-1.13.7-3.gpkg.tar)
+1798568664:  ::: completed emerge (72 of 145) dev-libs/libevdev-1.13.7 to /
+1798568664:  >>> emerge (73 of 145) sys-libs/mtdev-1.1.7 to /
+1798568664:  === (73 of 145) Merging Binary (sys-libs/mtdev-1.1.7::/var/cache/binhost/gentoo/sys-libs/mtdev/mtdev-1.1.7-6.gpkg.tar)
+1798568665:  >>> AUTOCLEAN: sys-libs/mtdev:0
+1798568667:  === (73 of 145) Post-Build Cleaning (sys-libs/mtdev-1.1.7::/var/cache/binhost/gentoo/sys-libs/mtdev/mtdev-1.1.7-6.gpkg.tar)
+1798568667:  ::: completed emerge (73 of 145) sys-libs/mtdev-1.1.7 to /
+1798568667:  >>> emerge (74 of 145) dev-util/spirv-tools-1.4.363.0 to /
+1798568667:  === (74 of 145) Merging Binary (dev-util/spirv-tools-1.4.363.0::/var/cache/binhost/gentoo/dev-util/spirv-tools/spirv-tools-1.4.363.0-1.gpkg.tar)
+1798568669:  >>> AUTOCLEAN: dev-util/spirv-tools:0
+1798568671:  === (74 of 145) Post-Build Cleaning (dev-util/spirv-tools-1.4.363.0::/var/cache/binhost/gentoo/dev-util/spirv-tools/spirv-tools-1.4.363.0-1.gpkg.tar)
+1798568671:  ::: completed emerge (74 of 145) dev-util/spirv-tools-1.4.363.0 to /
+1798568671:  >>> emerge (75 of 145) dev-libs/wayland-1.26.0 to /
+1798568671:  === (75 of 145) Merging Binary (dev-libs/wayland-1.26.0::/var/cache/binhost/gentoo/dev-libs/wayland/wayland-1.26.0-5.gpkg.tar)
+1798568672:  >>> AUTOCLEAN: dev-libs/wayland:0
+1798568674:  === (75 of 145) Post-Build Cleaning (dev-libs/wayland-1.26.0::/var/cache/binhost/gentoo/dev-libs/wayland/wayland-1.26.0-5.gpkg.tar)
+1798568674:  ::: completed emerge (75 of 145) dev-libs/wayland-1.26.0 to /
+1798568674:  >>> emerge (76 of 145) x11-libs/libXxf86vm-1.1.7 to /
+1798568674:  === (76 of 145) Merging Binary (x11-libs/libXxf86vm-1.1.7::/var/cache/binhost/gentoo/x11-libs/libXxf86vm/libXxf86vm-1.1.7-4.gpkg.tar)
+1798568676:  >>> AUTOCLEAN: x11-libs/libXxf86vm:0
+1798568678:  === (76 of 145) Post-Build Cleaning (x11-libs/libXxf86vm-1.1.7::/var/cache/binhost/gentoo/x11-libs/libXxf86vm/libXxf86vm-1.1.7-4.gpkg.tar)
+1798568678:  ::: completed emerge (76 of 145) x11-libs/libXxf86vm-1.1.7 to /
+1798568678:  >>> emerge (77 of 145) x11-libs/xcb-util-keysyms-0.4.1 to /
+1798568678:  === (77 of 145) Merging Binary (x11-libs/xcb-util-keysyms-0.4.1::/var/cache/binhost/gentoo/x11-libs/xcb-util-keysyms/xcb-util-keysyms-0.4.1-11.gpkg.tar)
+1798568679:  >>> AUTOCLEAN: x11-libs/xcb-util-keysyms:0
+1798568681:  === (77 of 145) Post-Build Cleaning (x11-libs/xcb-util-keysyms-0.4.1::/var/cache/binhost/gentoo/x11-libs/xcb-util-keysyms/xcb-util-keysyms-0.4.1-11.gpkg.tar)
+1798568681:  ::: completed emerge (77 of 145) x11-libs/xcb-util-keysyms-0.4.1 to /
+1798568681:  >>> emerge (78 of 145) x11-libs/libfontenc-1.1.10 to /
+1798568681:  === (78 of 145) Merging Binary (x11-libs/libfontenc-1.1.10::/var/cache/binhost/gentoo/x11-libs/libfontenc/libfontenc-1.1.10-2.gpkg.tar)
+1798568683:  >>> AUTOCLEAN: x11-libs/libfontenc:0
+1798568685:  === (78 of 145) Post-Build Cleaning (x11-libs/libfontenc-1.1.10::/var/cache/binhost/gentoo/x11-libs/libfontenc/libfontenc-1.1.10-2.gpkg.tar)
+1798568685:  ::: completed emerge (78 of 145) x11-libs/libfontenc-1.1.10 to /
+1798568685:  >>> emerge (79 of 145) x11-libs/libXfont2-2.0.10 to /
+1798568685:  === (79 of 145) Merging Binary (x11-libs/libXfont2-2.0.10::/var/cache/binhost/gentoo/x11-libs/libXfont2/libXfont2-2.0.10-2.gpkg.tar)
+1798568686:  >>> AUTOCLEAN: x11-libs/libXfont2:0
+1798568688:  === (79 of 145) Post-Build Cleaning (x11-libs/libXfont2-2.0.10::/var/cache/binhost/gentoo/x11-libs/libXfont2/libXfont2-2.0.10-2.gpkg.tar)
+1798568688:  ::: completed emerge (79 of 145) x11-libs/libXfont2-2.0.10 to /
+1798568688:  >>> emerge (80 of 145) virtual/perl-IO-Compress-2.223.0-r1 to /
+1798568688:  === (80 of 145) Merging Binary (virtual/perl-IO-Compress-2.223.0-r1::/var/cache/binhost/gentoo/virtual/perl-IO-Compress/perl-IO-Compress-2.223.0-r1-1.gpkg.tar)
+1798568689:  >>> AUTOCLEAN: virtual/perl-IO-Compress:0
+1798568690:  === (80 of 145) Post-Build Cleaning (virtual/perl-IO-Compress-2.223.0-r1::/var/cache/binhost/gentoo/virtual/perl-IO-Compress/perl-IO-Compress-2.223.0-r1-1.gpkg.tar)
+1798568690:  ::: completed emerge (80 of 145) virtual/perl-IO-Compress-2.223.0-r1 to /
+1798568690:  >>> emerge (81 of 145) virtual/perl-MIME-Base64-3.160.100_rc-r3 to /
+1798568690:  === (81 of 145) Merging Binary (virtual/perl-MIME-Base64-3.160.100_rc-r3::/var/cache/binhost/gentoo/virtual/perl-MIME-Base64/perl-MIME-Base64-3.160.100_rc-r3-2.gpkg.tar)
+1798568692:  >>> AUTOCLEAN: virtual/perl-MIME-Base64:0
+1798568692:  === (81 of 145) Post-Build Cleaning (virtual/perl-MIME-Base64-3.160.100_rc-r3::/var/cache/binhost/gentoo/virtual/perl-MIME-Base64/perl-MIME-Base64-3.160.100_rc-r3-2.gpkg.tar)
+1798568692:  ::: completed emerge (81 of 145) virtual/perl-MIME-Base64-3.160.100_rc-r3 to /
+1798568692:  >>> emerge (82 of 145) dev-perl/HTTP-Message-7.10.0 to /
+1798568692:  === (82 of 145) Merging Binary (dev-perl/HTTP-Message-7.10.0::/var/cache/binhost/gentoo/dev-perl/HTTP-Message/HTTP-Message-7.10.0-2.gpkg.tar)
+1798568694:  >>> AUTOCLEAN: dev-perl/HTTP-Message:0
+1798568695:  === (82 of 145) Post-Build Cleaning (dev-perl/HTTP-Message-7.10.0::/var/cache/binhost/gentoo/dev-perl/HTTP-Message/HTTP-Message-7.10.0-2.gpkg.tar)
+1798568695:  ::: completed emerge (82 of 145) dev-perl/HTTP-Message-7.10.0 to /
+1798568695:  >>> emerge (83 of 145) dev-perl/HTML-Parser-3.830.0 to /
+1798568695:  === (83 of 145) Merging Binary (dev-perl/HTML-Parser-3.830.0::/var/cache/binhost/gentoo/dev-perl/HTML-Parser/HTML-Parser-3.830.0-8.gpkg.tar)
+1798568697:  >>> AUTOCLEAN: dev-perl/HTML-Parser:0
+1798568699:  === (83 of 145) Post-Build Cleaning (dev-perl/HTML-Parser-3.830.0::/var/cache/binhost/gentoo/dev-perl/HTML-Parser/HTML-Parser-3.830.0-8.gpkg.tar)
+1798568699:  ::: completed emerge (83 of 145) dev-perl/HTML-Parser-3.830.0 to /
+1798568699:  >>> emerge (84 of 145) dev-perl/HTTP-Cookies-6.110.0 to /
+1798568699:  === (84 of 145) Merging Binary (dev-perl/HTTP-Cookies-6.110.0::/var/cache/binhost/gentoo/dev-perl/HTTP-Cookies/HTTP-Cookies-6.110.0-5.gpkg.tar)
+1798568700:  >>> AUTOCLEAN: dev-perl/HTTP-Cookies:0
+1798568702:  === (84 of 145) Post-Build Cleaning (dev-perl/HTTP-Cookies-6.110.0::/var/cache/binhost/gentoo/dev-perl/HTTP-Cookies/HTTP-Cookies-6.110.0-5.gpkg.tar)
+1798568702:  ::: completed emerge (84 of 145) dev-perl/HTTP-Cookies-6.110.0 to /
+1798568702:  >>> emerge (85 of 145) dev-perl/HTTP-Negotiate-6.10.0-r2 to /
+1798568702:  === (85 of 145) Merging Binary (dev-perl/HTTP-Negotiate-6.10.0-r2::/var/cache/binhost/gentoo/dev-perl/HTTP-Negotiate/HTTP-Negotiate-6.10.0-r2-6.gpkg.tar)
+1798568703:  >>> AUTOCLEAN: dev-perl/HTTP-Negotiate:0
+1798568705:  === (85 of 145) Post-Build Cleaning (dev-perl/HTTP-Negotiate-6.10.0-r2::/var/cache/binhost/gentoo/dev-perl/HTTP-Negotiate/HTTP-Negotiate-6.10.0-r2-6.gpkg.tar)
+1798568705:  ::: completed emerge (85 of 145) dev-perl/HTTP-Negotiate-6.10.0-r2 to /
+1798568705:  >>> emerge (86 of 145) media-libs/freetype-2.15.0 to /
+1798568705:  === (86 of 145) Merging Binary (media-libs/freetype-2.15.0::/var/cache/binhost/gentoo/media-libs/freetype/freetype-2.15.0-4.gpkg.tar)
+1798568708:  >>> AUTOCLEAN: media-libs/freetype:2
+1798568708:  === Unmerging... (media-libs/freetype-2.15.0)
+1798568710:  >>> unmerge success: media-libs/freetype-2.15.0
+1798568711:  === (86 of 145) Post-Build Cleaning (media-libs/freetype-2.15.0::/var/cache/binhost/gentoo/media-libs/freetype/freetype-2.15.0-4.gpkg.tar)
+1798568711:  ::: completed emerge (86 of 145) media-libs/freetype-2.15.0 to /
+1798568711:  >>> emerge (87 of 145) dev-perl/libwww-perl-6.810.0 to /
+1798568711:  === (87 of 145) Merging Binary (dev-perl/libwww-perl-6.810.0::/var/cache/binhost/gentoo/dev-perl/libwww-perl/libwww-perl-6.810.0-2.gpkg.tar)
+1798568713:  >>> AUTOCLEAN: dev-perl/libwww-perl:0
+1798568715:  === (87 of 145) Post-Build Cleaning (dev-perl/libwww-perl-6.810.0::/var/cache/binhost/gentoo/dev-perl/libwww-perl/libwww-perl-6.810.0-2.gpkg.tar)
+1798568715:  ::: completed emerge (87 of 145) dev-perl/libwww-perl-6.810.0 to /
+1798568715:  >>> emerge (88 of 145) dev-perl/LWP-Protocol-https-6.140.0 to /
+1798568715:  === (88 of 145) Merging Binary (dev-perl/LWP-Protocol-https-6.140.0::/var/cache/binhost/gentoo/dev-perl/LWP-Protocol-https/LWP-Protocol-https-6.140.0-6.gpkg.tar)
+1798568716:  >>> AUTOCLEAN: dev-perl/LWP-Protocol-https:0
+1798568718:  === (88 of 145) Post-Build Cleaning (dev-perl/LWP-Protocol-https-6.140.0::/var/cache/binhost/gentoo/dev-perl/LWP-Protocol-https/LWP-Protocol-https-6.140.0-6.gpkg.tar)
+1798568718:  ::: completed emerge (88 of 145) dev-perl/LWP-Protocol-https-6.140.0 to /
+1798568718:  >>> emerge (89 of 145) dev-perl/XML-Parser-2.470.0-r1 to /
+1798568718:  === (89 of 145) Merging Binary (dev-perl/XML-Parser-2.470.0-r1::/var/cache/binhost/gentoo/dev-perl/XML-Parser/XML-Parser-2.470.0-r1-6.gpkg.tar)
+1798568719:  >>> AUTOCLEAN: dev-perl/XML-Parser:0
+1798568721:  === (89 of 145) Post-Build Cleaning (dev-perl/XML-Parser-2.470.0-r1::/var/cache/binhost/gentoo/dev-perl/XML-Parser/XML-Parser-2.470.0-r1-6.gpkg.tar)
+1798568721:  ::: completed emerge (89 of 145) dev-perl/XML-Parser-2.470.0-r1 to /
+1798568721:  >>> emerge (90 of 145) dev-util/intltool-0.51.0-r3 to /
+1798568721:  === (90 of 145) Merging Binary (dev-util/intltool-0.51.0-r3::/var/cache/binhost/gentoo/dev-util/intltool/intltool-0.51.0-r3-1.gpkg.tar)
+1798568722:  >>> AUTOCLEAN: dev-util/intltool:0
+1798568724:  === (90 of 145) Post-Build Cleaning (dev-util/intltool-0.51.0-r3::/var/cache/binhost/gentoo/dev-util/intltool/intltool-0.51.0-r3-1.gpkg.tar)
+1798568724:  ::: completed emerge (90 of 145) dev-util/intltool-0.51.0-r3 to /
+1798568724:  >>> emerge (91 of 145) llvm-core/llvm-22.1.8 to /
+1798568725:  === (91 of 145) Merging Binary (llvm-core/llvm-22.1.8::/var/cache/binhost/gentoo/llvm-core/llvm/llvm-22.1.8-4.gpkg.tar)
+1798568736:  >>> AUTOCLEAN: llvm-core/llvm:22
+1798568740:  === (91 of 145) Post-Build Cleaning (llvm-core/llvm-22.1.8::/var/cache/binhost/gentoo/llvm-core/llvm/llvm-22.1.8-4.gpkg.tar)
+1798568740:  ::: completed emerge (91 of 145) llvm-core/llvm-22.1.8 to /
+1798568740:  >>> emerge (92 of 145) llvm-core/llvm-toolchain-symlinks-22 to /
+1798568740:  === (92 of 145) Merging Binary (llvm-core/llvm-toolchain-symlinks-22::/var/cache/binhost/gentoo/llvm-core/llvm-toolchain-symlinks/llvm-toolchain-symlinks-22-1.gpkg.tar)
+1798568741:  >>> AUTOCLEAN: llvm-core/llvm-toolchain-symlinks:22
+1798568742:  === (92 of 145) Post-Build Cleaning (llvm-core/llvm-toolchain-symlinks-22::/var/cache/binhost/gentoo/llvm-core/llvm-toolchain-symlinks/llvm-toolchain-symlinks-22-1.gpkg.tar)
+1798568742:  ::: completed emerge (92 of 145) llvm-core/llvm-toolchain-symlinks-22 to /
+1798568742:  >>> emerge (93 of 145) llvm-core/llvm-23.1.6 to /
+1798568758:  === (93 of 145) Merging Binary (llvm-core/llvm-23.1.6::/var/cache/binhost/gentoo/llvm-core/llvm/llvm-23.1.6-5.gpkg.tar)
+1798568768:  >>> AUTOCLEAN: llvm-core/llvm:23
+1798568771:  === (93 of 145) Post-Build Cleaning (llvm-core/llvm-23.1.6::/var/cache/binhost/gentoo/llvm-core/llvm/llvm-23.1.6-5.gpkg.tar)
+1798568771:  ::: completed emerge (93 of 145) llvm-core/llvm-23.1.6 to /
+1798568771:  >>> emerge (94 of 145) llvm-core/llvmgold-23 to /
+1798568771:  === (94 of 145) Merging Binary (llvm-core/llvmgold-23::/var/cache/binhost/gentoo/llvm-core/llvmgold/llvmgold-23-1.gpkg.tar)
+1798568773:  >>> AUTOCLEAN: llvm-core/llvmgold:0
+1798568774:  === (94 of 145) Post-Build Cleaning (llvm-core/llvmgold-23::/var/cache/binhost/gentoo/llvm-core/llvmgold/llvmgold-23-1.gpkg.tar)
+1798568774:  ::: completed emerge (94 of 145) llvm-core/llvmgold-23 to /
+1798568774:  >>> emerge (95 of 145) llvm-core/llvm-toolchain-symlinks-23 to /
+1798568774:  === (95 of 145) Merging Binary (llvm-core/llvm-toolchain-symlinks-23::/var/cache/binhost/gentoo/llvm-core/llvm-toolchain-symlinks/llvm-toolchain-symlinks-23-1.gpkg.tar)
+1798568776:  >>> AUTOCLEAN: llvm-core/llvm-toolchain-symlinks:23
+1798568777:  === (95 of 145) Post-Build Cleaning (llvm-core/llvm-toolchain-symlinks-23::/var/cache/binhost/gentoo/llvm-core/llvm-toolchain-symlinks/llvm-toolchain-symlinks-23-1.gpkg.tar)
+1798568777:  ::: completed emerge (95 of 145) llvm-core/llvm-toolchain-symlinks-23 to /
+1798568777:  >>> emerge (96 of 145) acct-group/messagebus-0-r3 to /
+1798568777:  === (96 of 145) Merging Binary (acct-group/messagebus-0-r3::/var/cache/binhost/gentoo/acct-group/messagebus/messagebus-0-r3-2.gpkg.tar)
+1798568779:  >>> AUTOCLEAN: acct-group/messagebus:0
+1798568780:  === (96 of 145) Post-Build Cleaning (acct-group/messagebus-0-r3::/var/cache/binhost/gentoo/acct-group/messagebus/messagebus-0-r3-2.gpkg.tar)
+1798568780:  ::: completed emerge (96 of 145) acct-group/messagebus-0-r3 to /
+1798568780:  >>> emerge (97 of 145) app-eselect/eselect-fontconfig-20220403 to /
+1798568780:  === (97 of 145) Merging Binary (app-eselect/eselect-fontconfig-20220403::/var/cache/binhost/gentoo/app-eselect/eselect-fontconfig/eselect-fontconfig-20220403-1.gpkg.tar)
+1798568782:  >>> AUTOCLEAN: app-eselect/eselect-fontconfig:0
+1798568784:  === (97 of 145) Post-Build Cleaning (app-eselect/eselect-fontconfig-20220403::/var/cache/binhost/gentoo/app-eselect/eselect-fontconfig/eselect-fontconfig-20220403-1.gpkg.tar)
+1798568784:  ::: completed emerge (97 of 145) app-eselect/eselect-fontconfig-20220403 to /
+1798568784:  >>> emerge (98 of 145) media-libs/fontconfig-2.18.4 to /
+1798568784:  === (98 of 145) Merging Binary (media-libs/fontconfig-2.18.4::/var/cache/binhost/gentoo/media-libs/fontconfig/fontconfig-2.18.4-3.gpkg.tar)
+1798568786:  >>> AUTOCLEAN: media-libs/fontconfig:1.0
+1798568791:  === (98 of 145) Post-Build Cleaning (media-libs/fontconfig-2.18.4::/var/cache/binhost/gentoo/media-libs/fontconfig/fontconfig-2.18.4-3.gpkg.tar)
+1798568791:  ::: completed emerge (98 of 145) media-libs/fontconfig-2.18.4 to /
+1798568791:  >>> emerge (99 of 145) x11-libs/libSM-1.2.6 to /
+1798568791:  === (99 of 145) Merging Binary (x11-libs/libSM-1.2.6::/var/cache/binhost/gentoo/x11-libs/libSM/libSM-1.2.6-6.gpkg.tar)
+1798568793:  >>> AUTOCLEAN: x11-libs/libSM:0
+1798568795:  === (99 of 145) Post-Build Cleaning (x11-libs/libSM-1.2.6::/var/cache/binhost/gentoo/x11-libs/libSM/libSM-1.2.6-6.gpkg.tar)
+1798568795:  ::: completed emerge (99 of 145) x11-libs/libSM-1.2.6 to /
+1798568795:  >>> emerge (100 of 145) x11-libs/libXt-1.3.1-r1 to /
+1798568795:  === (100 of 145) Merging Binary (x11-libs/libXt-1.3.1-r1::/var/cache/binhost/gentoo/x11-libs/libXt/libXt-1.3.1-r1-8.gpkg.tar)
+1798568796:  >>> AUTOCLEAN: x11-libs/libXt:0
+1798568798:  === (100 of 145) Post-Build Cleaning (x11-libs/libXt-1.3.1-r1::/var/cache/binhost/gentoo/x11-libs/libXt/libXt-1.3.1-r1-8.gpkg.tar)
+1798568798:  ::: completed emerge (100 of 145) x11-libs/libXt-1.3.1-r1 to /
+1798568798:  >>> emerge (101 of 145) x11-libs/libXmu-1.3.1 to /
+1798568798:  === (101 of 145) Merging Binary (x11-libs/libXmu-1.3.1::/var/cache/binhost/gentoo/x11-libs/libXmu/libXmu-1.3.1-1.gpkg.tar)
+1798568800:  >>> AUTOCLEAN: x11-libs/libXmu:0
+1798568801:  === (101 of 145) Post-Build Cleaning (x11-libs/libXmu-1.3.1::/var/cache/binhost/gentoo/x11-libs/libXmu/libXmu-1.3.1-1.gpkg.tar)
+1798568801:  ::: completed emerge (101 of 145) x11-libs/libXmu-1.3.1 to /
+1798568802:  >>> emerge (102 of 145) x11-apps/xauth-1.1.5 to /
+1798568802:  === (102 of 145) Merging Binary (x11-apps/xauth-1.1.5::/var/cache/binhost/gentoo/x11-apps/xauth/xauth-1.1.5-5.gpkg.tar)
+1798568803:  >>> AUTOCLEAN: x11-apps/xauth:0
+1798568805:  === (102 of 145) Updating world file (x11-apps/xauth-1.1.5)
+1798568805:  === (102 of 145) Post-Build Cleaning (x11-apps/xauth-1.1.5::/var/cache/binhost/gentoo/x11-apps/xauth/xauth-1.1.5-5.gpkg.tar)
+1798568805:  ::: completed emerge (102 of 145) x11-apps/xauth-1.1.5 to /
+1798568805:  >>> emerge (103 of 145) x11-apps/xrdb-1.2.3-r2 to /
+1798568805:  === (103 of 145) Merging Binary (x11-apps/xrdb-1.2.3-r2::/var/cache/binhost/gentoo/x11-apps/xrdb/xrdb-1.2.3-r2-3.gpkg.tar)
+1798568806:  >>> AUTOCLEAN: x11-apps/xrdb:0
+1798568808:  === (103 of 145) Post-Build Cleaning (x11-apps/xrdb-1.2.3-r2::/var/cache/binhost/gentoo/x11-apps/xrdb/xrdb-1.2.3-r2-3.gpkg.tar)
+1798568808:  ::: completed emerge (103 of 145) x11-apps/xrdb-1.2.3-r2 to /
+1798568808:  >>> emerge (104 of 145) x11-apps/xinit-1.4.4 to /
+1798568808:  === (104 of 145) Merging Binary (x11-apps/xinit-1.4.4::/var/cache/binhost/gentoo/x11-apps/xinit/xinit-1.4.4-5.gpkg.tar)
+1798568810:  >>> AUTOCLEAN: x11-apps/xinit:0
+1798568812:  === (104 of 145) Updating world file (x11-apps/xinit-1.4.4)
+1798568812:  === (104 of 145) Post-Build Cleaning (x11-apps/xinit-1.4.4::/var/cache/binhost/gentoo/x11-apps/xinit/xinit-1.4.4-5.gpkg.tar)
+1798568812:  ::: completed emerge (104 of 145) x11-apps/xinit-1.4.4 to /
+1798568812:  >>> emerge (105 of 145) x11-libs/pixman-0.46.4 to /
+1798568812:  === (105 of 145) Cleaning (x11-libs/pixman-0.46.4::/var/db/repos/gentoo/x11-libs/pixman/pixman-0.46.4.ebuild)
+1798568812:  === (105 of 145) Compiling/Merging (x11-libs/pixman-0.46.4::/var/db/repos/gentoo/x11-libs/pixman/pixman-0.46.4.ebuild)
+1798568852:  === (105 of 145) Merging (x11-libs/pixman-0.46.4::/var/db/repos/gentoo/x11-libs/pixman/pixman-0.46.4.ebuild)
+1798568853:  >>> AUTOCLEAN: x11-libs/pixman:0
+1798568855:  === (105 of 145) Post-Build Cleaning (x11-libs/pixman-0.46.4::/var/db/repos/gentoo/x11-libs/pixman/pixman-0.46.4.ebuild)
+1798568855:  ::: completed emerge (105 of 145) x11-libs/pixman-0.46.4 to /
+1798568855:  >>> emerge (106 of 145) dev-util/glib-utils-2.88.4 to /
+1798568855:  === (106 of 145) Merging Binary (dev-util/glib-utils-2.88.4::/var/cache/binhost/gentoo/dev-util/glib-utils/glib-utils-2.88.4-1.gpkg.tar)
+1798568856:  >>> AUTOCLEAN: dev-util/glib-utils:0
+1798568858:  === (106 of 145) Post-Build Cleaning (dev-util/glib-utils-2.88.4::/var/cache/binhost/gentoo/dev-util/glib-utils/glib-utils-2.88.4-1.gpkg.tar)
+1798568858:  ::: completed emerge (106 of 145) dev-util/glib-utils-2.88.4 to /
+1798568858:  >>> emerge (107 of 145) dev-python/lxml-6.2.0 to /
+1798568858:  === (107 of 145) Merging Binary (dev-python/lxml-6.2.0::/var/cache/binhost/gentoo/dev-python/lxml/lxml-6.2.0-1.gpkg.tar)
+1798568860:  >>> AUTOCLEAN: dev-python/lxml:0
+1798568862:  === (107 of 145) Post-Build Cleaning (dev-python/lxml-6.2.0::/var/cache/binhost/gentoo/dev-python/lxml/lxml-6.2.0-1.gpkg.tar)
+1798568862:  ::: completed emerge (107 of 145) dev-python/lxml-6.2.0 to /
+1798568862:  >>> emerge (108 of 145) acct-user/messagebus-0-r3 to /
+1798568862:  === (108 of 145) Merging Binary (acct-user/messagebus-0-r3::/var/cache/binhost/gentoo/acct-user/messagebus/messagebus-0-r3-2.gpkg.tar)
+1798568863:  >>> AUTOCLEAN: acct-user/messagebus:0
+1798568865:  === (108 of 145) Post-Build Cleaning (acct-user/messagebus-0-r3::/var/cache/binhost/gentoo/acct-user/messagebus/messagebus-0-r3-2.gpkg.tar)
+1798568865:  ::: completed emerge (108 of 145) acct-user/messagebus-0-r3 to /
+1798568865:  >>> emerge (109 of 145) sys-apps/dbus-1.16.6 to /
+1798568865:  === (109 of 145) Merging Binary (sys-apps/dbus-1.16.6::/var/cache/binhost/gentoo/sys-apps/dbus/dbus-1.16.6-9.gpkg.tar)
+1798568867:  >>> AUTOCLEAN: sys-apps/dbus:0
+1798568868:  === (109 of 145) Updating world file (sys-apps/dbus-1.16.6)
+1798568868:  === (109 of 145) Post-Build Cleaning (sys-apps/dbus-1.16.6::/var/cache/binhost/gentoo/sys-apps/dbus/dbus-1.16.6-9.gpkg.tar)
+1798568868:  ::: completed emerge (109 of 145) sys-apps/dbus-1.16.6 to /
+1798568868:  >>> emerge (110 of 145) sys-auth/elogind-255.24 to /
+1798568868:  === (110 of 145) Cleaning (sys-auth/elogind-255.24::/var/db/repos/gentoo/sys-auth/elogind/elogind-255.24.ebuild)
+1798568869:  === (110 of 145) Compiling/Merging (sys-auth/elogind-255.24::/var/db/repos/gentoo/sys-auth/elogind/elogind-255.24.ebuild)
+1798569003:  === (110 of 145) Merging (sys-auth/elogind-255.24::/var/db/repos/gentoo/sys-auth/elogind/elogind-255.24.ebuild)
+1798569004:  >>> AUTOCLEAN: sys-auth/elogind:0
+1798569006:  === (110 of 145) Post-Build Cleaning (sys-auth/elogind-255.24::/var/db/repos/gentoo/sys-auth/elogind/elogind-255.24.ebuild)
+1798569006:  ::: completed emerge (110 of 145) sys-auth/elogind-255.24 to /
+1798569006:  >>> emerge (111 of 145) sys-auth/pambase-20251104-r1 to /
+1798569006:  === (111 of 145) Merging Binary (sys-auth/pambase-20251104-r1::/var/cache/binhost/gentoo/sys-auth/pambase/pambase-20251104-r1-14.gpkg.tar)
+1798569008:  >>> AUTOCLEAN: sys-auth/pambase:0
+1798569008:  === Unmerging... (sys-auth/pambase-20251104-r1)
+1798569010:  >>> unmerge success: sys-auth/pambase-20251104-r1
+1798569012:  === (111 of 145) Post-Build Cleaning (sys-auth/pambase-20251104-r1::/var/cache/binhost/gentoo/sys-auth/pambase/pambase-20251104-r1-14.gpkg.tar)
+1798569012:  ::: completed emerge (111 of 145) sys-auth/pambase-20251104-r1 to /
+1798569012:  >>> emerge (112 of 145) media-libs/mesa-26.2.7 to /
+1798569012:  === (112 of 145) Merging Binary (media-libs/mesa-26.2.7::/var/cache/binhost/gentoo/media-libs/mesa/mesa-26.2.7-5.gpkg.tar)
+1798569015:  >>> AUTOCLEAN: media-libs/mesa:0
+1798569018:  === (112 of 145) Post-Build Cleaning (media-libs/mesa-26.2.7::/var/cache/binhost/gentoo/media-libs/mesa/mesa-26.2.7-5.gpkg.tar)
+1798569018:  ::: completed emerge (112 of 145) media-libs/mesa-26.2.7 to /
+1798569018:  >>> emerge (113 of 145) x11-base/xorg-server-21.1.26 to /
+1798569018:  === (113 of 145) Merging Binary (x11-base/xorg-server-21.1.26::/var/cache/binhost/gentoo/x11-base/xorg-server/xorg-server-21.1.26-11.gpkg.tar)
+1798569019:  >>> AUTOCLEAN: x11-base/xorg-server:0
+1798569021:  === (113 of 145) Updating world file (x11-base/xorg-server-21.1.26)
+1798569021:  === (113 of 145) Post-Build Cleaning (x11-base/xorg-server-21.1.26::/var/cache/binhost/gentoo/x11-base/xorg-server/xorg-server-21.1.26-11.gpkg.tar)
+1798569021:  ::: completed emerge (113 of 145) x11-base/xorg-server-21.1.26 to /
+1798569021:  >>> emerge (114 of 145) dev-libs/libinput-1.31.3 to /
+1798569021:  === (114 of 145) Merging Binary (dev-libs/libinput-1.31.3::/var/cache/binhost/gentoo/dev-libs/libinput/libinput-1.31.3-3.gpkg.tar)
+1798569023:  >>> AUTOCLEAN: dev-libs/libinput:0
+1798569025:  === (114 of 145) Post-Build Cleaning (dev-libs/libinput-1.31.3::/var/cache/binhost/gentoo/dev-libs/libinput/libinput-1.31.3-3.gpkg.tar)
+1798569025:  ::: completed emerge (114 of 145) dev-libs/libinput-1.31.3 to /
+1798569025:  >>> emerge (115 of 145) x11-drivers/xf86-input-libinput-1.5.0 to /
+1798569025:  === (115 of 145) Merging Binary (x11-drivers/xf86-input-libinput-1.5.0::/var/cache/binhost/gentoo/x11-drivers/xf86-input-libinput/xf86-input-libinput-1.5.0-16.gpkg.tar)
+1798569026:  >>> AUTOCLEAN: x11-drivers/xf86-input-libinput:0
+1798569028:  === (115 of 145) Updating world file (x11-drivers/xf86-input-libinput-1.5.0)
+1798569028:  === (115 of 145) Post-Build Cleaning (x11-drivers/xf86-input-libinput-1.5.0::/var/cache/binhost/gentoo/x11-drivers/xf86-input-libinput/xf86-input-libinput-1.5.0-16.gpkg.tar)
+1798569028:  ::: completed emerge (115 of 145) x11-drivers/xf86-input-libinput-1.5.0 to /
+1798569028:  >>> emerge (116 of 145) x11-libs/cairo-1.18.4-r1 to /
+1798569028:  === (116 of 145) Merging Binary (x11-libs/cairo-1.18.4-r1::/var/cache/binhost/gentoo/x11-libs/cairo/cairo-1.18.4-r1-36.gpkg.tar)
+1798569030:  >>> AUTOCLEAN: x11-libs/cairo:0
+1798569031:  === (116 of 145) Post-Build Cleaning (x11-libs/cairo-1.18.4-r1::/var/cache/binhost/gentoo/x11-libs/cairo/cairo-1.18.4-r1-36.gpkg.tar)
+1798569031:  ::: completed emerge (116 of 145) x11-libs/cairo-1.18.4-r1 to /
+1798569031:  >>> emerge (117 of 145) dev-util/desktop-file-utils-0.28-r1 to /
+1798569031:  === (117 of 145) Merging Binary (dev-util/desktop-file-utils-0.28-r1::/var/cache/binhost/gentoo/dev-util/desktop-file-utils/desktop-file-utils-0.28-r1-3.gpkg.tar)
+1798569033:  >>> AUTOCLEAN: dev-util/desktop-file-utils:0
+1798569035:  === (117 of 145) Post-Build Cleaning (dev-util/desktop-file-utils-0.28-r1::/var/cache/binhost/gentoo/dev-util/desktop-file-utils/desktop-file-utils-0.28-r1-3.gpkg.tar)
+1798569035:  ::: completed emerge (117 of 145) dev-util/desktop-file-utils-0.28-r1 to /
+1798569035:  >>> emerge (118 of 145) dev-util/gdbus-codegen-2.88.4 to /
+1798569035:  === (118 of 145) Merging Binary (dev-util/gdbus-codegen-2.88.4::/var/cache/binhost/gentoo/dev-util/gdbus-codegen/gdbus-codegen-2.88.4-1.gpkg.tar)
+1798569036:  >>> AUTOCLEAN: dev-util/gdbus-codegen:0
+1798569038:  === (118 of 145) Post-Build Cleaning (dev-util/gdbus-codegen-2.88.4::/var/cache/binhost/gentoo/dev-util/gdbus-codegen/gdbus-codegen-2.88.4-1.gpkg.tar)
+1798569038:  ::: completed emerge (118 of 145) dev-util/gdbus-codegen-2.88.4 to /
+1798569038:  >>> emerge (119 of 145) dev-lang/vala-0.56.19 to /
+1798569038:  === (119 of 145) Merging Binary (dev-lang/vala-0.56.19::/var/cache/binhost/gentoo/dev-lang/vala/vala-0.56.19-1.gpkg.tar)
+1798569040:  >>> AUTOCLEAN: dev-lang/vala:0.56
+1798569042:  === (119 of 145) Post-Build Cleaning (dev-lang/vala-0.56.19::/var/cache/binhost/gentoo/dev-lang/vala/vala-0.56.19-1.gpkg.tar)
+1798569042:  ::: completed emerge (119 of 145) dev-lang/vala-0.56.19 to /
+1798569042:  >>> emerge (120 of 145) dev-build/xfce4-dev-tools-4.20.0 to /
+1798569042:  === (120 of 145) Merging Binary (dev-build/xfce4-dev-tools-4.20.0::/var/cache/binhost/gentoo/dev-build/xfce4-dev-tools/xfce4-dev-tools-4.20.0-3.gpkg.tar)
+1798569043:  >>> AUTOCLEAN: dev-build/xfce4-dev-tools:0
+1798569045:  === (120 of 145) Post-Build Cleaning (dev-build/xfce4-dev-tools-4.20.0::/var/cache/binhost/gentoo/dev-build/xfce4-dev-tools/xfce4-dev-tools-4.20.0-3.gpkg.tar)
+1798569045:  ::: completed emerge (120 of 145) dev-build/xfce4-dev-tools-4.20.0 to /
+1798569045:  >>> emerge (121 of 145) dev-libs/gobject-introspection-1.86.0-r1 to /
+1798569045:  === (121 of 145) Merging Binary (dev-libs/gobject-introspection-1.86.0-r1::/var/cache/binhost/gentoo/dev-libs/gobject-introspection/gobject-introspection-1.86.0-r1-5.gpkg.tar)
+1798569047:  >>> AUTOCLEAN: dev-libs/gobject-introspection:0
+1798569049:  === (121 of 145) Post-Build Cleaning (dev-libs/gobject-introspection-1.86.0-r1::/var/cache/binhost/gentoo/dev-libs/gobject-introspection/gobject-introspection-1.86.0-r1-5.gpkg.tar)
+1798569049:  ::: completed emerge (121 of 145) dev-libs/gobject-introspection-1.86.0-r1 to /
+1798569049:  >>> emerge (122 of 145) media-libs/harfbuzz-12.3.2 to /
+1798569049:  === (122 of 145) Merging Binary (media-libs/harfbuzz-12.3.2::/var/cache/binhost/gentoo/media-libs/harfbuzz/harfbuzz-12.3.2-9.gpkg.tar)
+1798569050:  >>> AUTOCLEAN: media-libs/harfbuzz:0
+1798569052:  === (122 of 145) Post-Build Cleaning (media-libs/harfbuzz-12.3.2::/var/cache/binhost/gentoo/media-libs/harfbuzz/harfbuzz-12.3.2-9.gpkg.tar)
+1798569052:  ::: completed emerge (122 of 145) media-libs/harfbuzz-12.3.2 to /
+1798569052:  >>> emerge (123 of 145) xfce-base/libxfce4util-4.20.1 to /
+1798569052:  === (123 of 145) Merging Binary (xfce-base/libxfce4util-4.20.1::/var/cache/binhost/gentoo/xfce-base/libxfce4util/libxfce4util-4.20.1-4.gpkg.tar)
+1798569054:  >>> AUTOCLEAN: xfce-base/libxfce4util:0
+1798569055:  === (123 of 145) Post-Build Cleaning (xfce-base/libxfce4util-4.20.1::/var/cache/binhost/gentoo/xfce-base/libxfce4util/libxfce4util-4.20.1-4.gpkg.tar)
+1798569055:  ::: completed emerge (123 of 145) xfce-base/libxfce4util-4.20.1 to /
+1798569055:  >>> emerge (124 of 145) x11-libs/pango-1.58.2 to /
+1798569055:  === (124 of 145) Merging Binary (x11-libs/pango-1.58.2::/var/cache/binhost/gentoo/x11-libs/pango/pango-1.58.2-6.gpkg.tar)
+1798569057:  >>> AUTOCLEAN: x11-libs/pango:0
+1798569059:  === (124 of 145) Post-Build Cleaning (x11-libs/pango-1.58.2::/var/cache/binhost/gentoo/x11-libs/pango/pango-1.58.2-6.gpkg.tar)
+1798569059:  ::: completed emerge (124 of 145) x11-libs/pango-1.58.2 to /
+1798569059:  >>> emerge (125 of 145) x11-libs/gdk-pixbuf-2.44.8 to /
+1798569059:  === (125 of 145) Merging Binary (x11-libs/gdk-pixbuf-2.44.8::/var/cache/binhost/gentoo/x11-libs/gdk-pixbuf/gdk-pixbuf-2.44.8-7.gpkg.tar)
+1798569061:  >>> AUTOCLEAN: x11-libs/gdk-pixbuf:2
+1798569063:  === (125 of 145) Post-Build Cleaning (x11-libs/gdk-pixbuf-2.44.8::/var/cache/binhost/gentoo/x11-libs/gdk-pixbuf/gdk-pixbuf-2.44.8-7.gpkg.tar)
+1798569063:  ::: completed emerge (125 of 145) x11-libs/gdk-pixbuf-2.44.8 to /
+1798569063:  >>> emerge (126 of 145) app-accessibility/at-spi2-core-2.60.7 to /
+1798569063:  === (126 of 145) Merging Binary (app-accessibility/at-spi2-core-2.60.7::/var/cache/binhost/gentoo/app-accessibility/at-spi2-core/at-spi2-core-2.60.7-10.gpkg.tar)
+1798569065:  >>> AUTOCLEAN: app-accessibility/at-spi2-core:2
+1798569067:  === (126 of 145) Post-Build Cleaning (app-accessibility/at-spi2-core-2.60.7::/var/cache/binhost/gentoo/app-accessibility/at-spi2-core/at-spi2-core-2.60.7-10.gpkg.tar)
+1798569067:  ::: completed emerge (126 of 145) app-accessibility/at-spi2-core-2.60.7 to /
+1798569067:  >>> emerge (127 of 145) x11-libs/libxklavier-5.4-r1 to /
+1798569067:  === (127 of 145) Merging Binary (x11-libs/libxklavier-5.4-r1::/var/cache/binhost/gentoo/x11-libs/libxklavier/libxklavier-5.4-r1-9.gpkg.tar)
+1798569068:  >>> AUTOCLEAN: x11-libs/libxklavier:0
+1798569070:  === (127 of 145) Post-Build Cleaning (x11-libs/libxklavier-5.4-r1::/var/cache/binhost/gentoo/x11-libs/libxklavier/libxklavier-5.4-r1-9.gpkg.tar)
+1798569070:  ::: completed emerge (127 of 145) x11-libs/libxklavier-5.4-r1 to /
+1798569070:  >>> emerge (128 of 145) xfce-base/xfconf-4.20.0 to /
+1798569070:  === (128 of 145) Merging Binary (xfce-base/xfconf-4.20.0::/var/cache/binhost/gentoo/xfce-base/xfconf/xfconf-4.20.0-5.gpkg.tar)
+1798569071:  >>> AUTOCLEAN: xfce-base/xfconf:0
+1798569073:  === (128 of 145) Post-Build Cleaning (xfce-base/xfconf-4.20.0::/var/cache/binhost/gentoo/xfce-base/xfconf/xfconf-4.20.0-5.gpkg.tar)
+1798569073:  ::: completed emerge (128 of 145) xfce-base/xfconf-4.20.0 to /
+1798569073:  >>> emerge (129 of 145) gnome-base/librsvg-2.62.4 to /
+1798569073:  === (129 of 145) Merging Binary (gnome-base/librsvg-2.62.4::/var/cache/binhost/gentoo/gnome-base/librsvg/librsvg-2.62.4-9.gpkg.tar)
+1798569075:  >>> AUTOCLEAN: gnome-base/librsvg:2
+1798569077:  === (129 of 145) Post-Build Cleaning (gnome-base/librsvg-2.62.4::/var/cache/binhost/gentoo/gnome-base/librsvg/librsvg-2.62.4-9.gpkg.tar)
+1798569077:  ::: completed emerge (129 of 145) gnome-base/librsvg-2.62.4 to /
+1798569077:  >>> emerge (130 of 145) dev-util/gtk-update-icon-cache-3.24.42 to /
+1798569077:  === (130 of 145) Merging Binary (dev-util/gtk-update-icon-cache-3.24.42::/var/cache/binhost/gentoo/dev-util/gtk-update-icon-cache/gtk-update-icon-cache-3.24.42-7.gpkg.tar)
+1798569079:  >>> AUTOCLEAN: dev-util/gtk-update-icon-cache:0
+1798569081:  === (130 of 145) Post-Build Cleaning (dev-util/gtk-update-icon-cache-3.24.42::/var/cache/binhost/gentoo/dev-util/gtk-update-icon-cache/gtk-update-icon-cache-3.24.42-7.gpkg.tar)
+1798569081:  ::: completed emerge (130 of 145) dev-util/gtk-update-icon-cache-3.24.42 to /
+1798569081:  >>> emerge (131 of 145) x11-themes/adwaita-icon-theme-legacy-46.2-r1 to /
+1798569081:  === (131 of 145) Merging Binary (x11-themes/adwaita-icon-theme-legacy-46.2-r1::/var/cache/binhost/gentoo/x11-themes/adwaita-icon-theme-legacy/adwaita-icon-theme-legacy-46.2-r1-2.gpkg.tar)
+1798569085:  >>> AUTOCLEAN: x11-themes/adwaita-icon-theme-legacy:0
+1798569087:  === (131 of 145) Post-Build Cleaning (x11-themes/adwaita-icon-theme-legacy-46.2-r1::/var/cache/binhost/gentoo/x11-themes/adwaita-icon-theme-legacy/adwaita-icon-theme-legacy-46.2-r1-2.gpkg.tar)
+1798569087:  ::: completed emerge (131 of 145) x11-themes/adwaita-icon-theme-legacy-46.2-r1 to /
+1798569087:  >>> emerge (132 of 145) x11-themes/adwaita-icon-theme-50.0-r1 to /
+1798569087:  === (132 of 145) Merging Binary (x11-themes/adwaita-icon-theme-50.0-r1::/var/cache/binhost/gentoo/x11-themes/adwaita-icon-theme/adwaita-icon-theme-50.0-r1-4.gpkg.tar)
+1798569090:  >>> AUTOCLEAN: x11-themes/adwaita-icon-theme:0
+1798569092:  === (132 of 145) Post-Build Cleaning (x11-themes/adwaita-icon-theme-50.0-r1::/var/cache/binhost/gentoo/x11-themes/adwaita-icon-theme/adwaita-icon-theme-50.0-r1-4.gpkg.tar)
+1798569092:  ::: completed emerge (132 of 145) x11-themes/adwaita-icon-theme-50.0-r1 to /
+1798569092:  >>> emerge (133 of 145) x11-libs/gtk+-3.24.52 to /
+1798569092:  === (133 of 145) Merging Binary (x11-libs/gtk+-3.24.52::/var/cache/binhost/gentoo/x11-libs/gtk+/gtk+-3.24.52-9.gpkg.tar)
+1798569095:  >>> AUTOCLEAN: x11-libs/gtk+:3
+1798569098:  === (133 of 145) Post-Build Cleaning (x11-libs/gtk+-3.24.52::/var/cache/binhost/gentoo/x11-libs/gtk+/gtk+-3.24.52-9.gpkg.tar)
+1798569098:  ::: completed emerge (133 of 145) x11-libs/gtk+-3.24.52 to /
+1798569098:  >>> emerge (134 of 145) xfce-base/libxfce4ui-4.20.2 to /
+1798569098:  === (134 of 145) Cleaning (xfce-base/libxfce4ui-4.20.2::/var/db/repos/gentoo/xfce-base/libxfce4ui/libxfce4ui-4.20.2.ebuild)
+1798569098:  === (134 of 145) Compiling/Merging (xfce-base/libxfce4ui-4.20.2::/var/db/repos/gentoo/xfce-base/libxfce4ui/libxfce4ui-4.20.2.ebuild)
+1798569140:  === (134 of 145) Merging (xfce-base/libxfce4ui-4.20.2::/var/db/repos/gentoo/xfce-base/libxfce4ui/libxfce4ui-4.20.2.ebuild)
+1798569141:  >>> AUTOCLEAN: xfce-base/libxfce4ui:0
+1798569143:  === (134 of 145) Post-Build Cleaning (xfce-base/libxfce4ui-4.20.2::/var/db/repos/gentoo/xfce-base/libxfce4ui/libxfce4ui-4.20.2.ebuild)
+1798569143:  ::: completed emerge (134 of 145) xfce-base/libxfce4ui-4.20.2 to /
+1798569143:  >>> emerge (135 of 145) x11-libs/libwnck-43.3 to /
+1798569143:  === (135 of 145) Merging Binary (x11-libs/libwnck-43.3::/var/cache/binhost/gentoo/x11-libs/libwnck/libwnck-43.3-7.gpkg.tar)
+1798569145:  >>> AUTOCLEAN: x11-libs/libwnck:3
+1798569147:  === (135 of 145) Post-Build Cleaning (x11-libs/libwnck-43.3::/var/cache/binhost/gentoo/x11-libs/libwnck/libwnck-43.3-7.gpkg.tar)
+1798569147:  ::: completed emerge (135 of 145) x11-libs/libwnck-43.3 to /
+1798569147:  >>> emerge (136 of 145) x11-libs/vte-0.84.1 to /
+1798569147:  === (136 of 145) Cleaning (x11-libs/vte-0.84.1::/var/db/repos/gentoo/x11-libs/vte/vte-0.84.1.ebuild)
+1798569147:  === (136 of 145) Compiling/Merging (x11-libs/vte-0.84.1::/var/db/repos/gentoo/x11-libs/vte/vte-0.84.1.ebuild)
+1798569511:  === (136 of 145) Merging (x11-libs/vte-0.84.1::/var/db/repos/gentoo/x11-libs/vte/vte-0.84.1.ebuild)
+1798569512:  >>> AUTOCLEAN: x11-libs/vte:2.91
+1798569514:  === (136 of 145) Post-Build Cleaning (x11-libs/vte-0.84.1::/var/db/repos/gentoo/x11-libs/vte/vte-0.84.1.ebuild)
+1798569514:  ::: completed emerge (136 of 145) x11-libs/vte-0.84.1 to /
+1798569514:  >>> emerge (137 of 145) xfce-base/garcon-4.20.0 to /
+1798569514:  === (137 of 145) Merging Binary (xfce-base/garcon-4.20.0::/var/cache/binhost/gentoo/xfce-base/garcon/garcon-4.20.0-2.gpkg.tar)
+1798569516:  >>> AUTOCLEAN: xfce-base/garcon:0
+1798569517:  === (137 of 145) Post-Build Cleaning (xfce-base/garcon-4.20.0::/var/cache/binhost/gentoo/xfce-base/garcon/garcon-4.20.0-2.gpkg.tar)
+1798569517:  ::: completed emerge (137 of 145) xfce-base/garcon-4.20.0 to /
+1798569517:  >>> emerge (138 of 145) xfce-base/exo-4.20.0-r1 to /
+1798569517:  === (138 of 145) Merging Binary (xfce-base/exo-4.20.0-r1::/var/cache/binhost/gentoo/xfce-base/exo/exo-4.20.0-r1-2.gpkg.tar)
+1798569519:  >>> AUTOCLEAN: xfce-base/exo:0
+1798569521:  === (138 of 145) Post-Build Cleaning (xfce-base/exo-4.20.0-r1::/var/cache/binhost/gentoo/xfce-base/exo/exo-4.20.0-r1-2.gpkg.tar)
+1798569521:  ::: completed emerge (138 of 145) xfce-base/exo-4.20.0-r1 to /
+1798569521:  >>> emerge (139 of 145) xfce-base/libxfce4windowing-4.20.7 to /
+1798569521:  === (139 of 145) Merging Binary (xfce-base/libxfce4windowing-4.20.7::/var/cache/binhost/gentoo/xfce-base/libxfce4windowing/libxfce4windowing-4.20.7-6.gpkg.tar)
+1798569523:  >>> AUTOCLEAN: xfce-base/libxfce4windowing:0
+1798569525:  === (139 of 145) Post-Build Cleaning (xfce-base/libxfce4windowing-4.20.7::/var/cache/binhost/gentoo/xfce-base/libxfce4windowing/libxfce4windowing-4.20.7-6.gpkg.tar)
+1798569525:  ::: completed emerge (139 of 145) xfce-base/libxfce4windowing-4.20.7 to /
+1798569525:  >>> emerge (140 of 145) xfce-base/xfwm4-4.20.0 to /
+1798569525:  === (140 of 145) Cleaning (xfce-base/xfwm4-4.20.0::/var/db/repos/gentoo/xfce-base/xfwm4/xfwm4-4.20.0.ebuild)
+1798569525:  === (140 of 145) Compiling/Merging (xfce-base/xfwm4-4.20.0::/var/db/repos/gentoo/xfce-base/xfwm4/xfwm4-4.20.0.ebuild)
+1798569587:  === (140 of 145) Merging (xfce-base/xfwm4-4.20.0::/var/db/repos/gentoo/xfce-base/xfwm4/xfwm4-4.20.0.ebuild)
+1798569588:  >>> AUTOCLEAN: xfce-base/xfwm4:0
+1798569590:  === (140 of 145) Updating world file (xfce-base/xfwm4-4.20.0)
+1798569590:  === (140 of 145) Post-Build Cleaning (xfce-base/xfwm4-4.20.0::/var/db/repos/gentoo/xfce-base/xfwm4/xfwm4-4.20.0.ebuild)
+1798569590:  ::: completed emerge (140 of 145) xfce-base/xfwm4-4.20.0 to /
+1798569590:  >>> emerge (141 of 145) x11-terms/xfce4-terminal-1.2.0-r1 to /
+1798569590:  === (141 of 145) Merging Binary (x11-terms/xfce4-terminal-1.2.0-r1::/var/cache/binhost/gentoo/x11-terms/xfce4-terminal/xfce4-terminal-1.2.0-r1-6.gpkg.tar)
+1798569591:  >>> AUTOCLEAN: x11-terms/xfce4-terminal:0
+1798569593:  === (141 of 145) Updating world file (x11-terms/xfce4-terminal-1.2.0-r1)
+1798569593:  === (141 of 145) Post-Build Cleaning (x11-terms/xfce4-terminal-1.2.0-r1::/var/cache/binhost/gentoo/x11-terms/xfce4-terminal/xfce4-terminal-1.2.0-r1-6.gpkg.tar)
+1798569593:  ::: completed emerge (141 of 145) x11-terms/xfce4-terminal-1.2.0-r1 to /
+1798569593:  >>> emerge (142 of 145) xfce-base/xfce4-session-4.20.4-r1 to /
+1798569593:  === (142 of 145) Cleaning (xfce-base/xfce4-session-4.20.4-r1::/var/db/repos/gentoo/xfce-base/xfce4-session/xfce4-session-4.20.4-r1.ebuild)
+1798569594:  === (142 of 145) Compiling/Merging (xfce-base/xfce4-session-4.20.4-r1::/var/db/repos/gentoo/xfce-base/xfce4-session/xfce4-session-4.20.4-r1.ebuild)
+1798569645:  === (142 of 145) Merging (xfce-base/xfce4-session-4.20.4-r1::/var/db/repos/gentoo/xfce-base/xfce4-session/xfce4-session-4.20.4-r1.ebuild)
+1798569646:  >>> AUTOCLEAN: xfce-base/xfce4-session:0
+1798569648:  === (142 of 145) Updating world file (xfce-base/xfce4-session-4.20.4-r1)
+1798569648:  === (142 of 145) Post-Build Cleaning (xfce-base/xfce4-session-4.20.4-r1::/var/db/repos/gentoo/xfce-base/xfce4-session/xfce4-session-4.20.4-r1.ebuild)
+1798569648:  ::: completed emerge (142 of 145) xfce-base/xfce4-session-4.20.4-r1 to /
+1798569648:  >>> emerge (143 of 145) xfce-base/xfce4-panel-4.20.8 to /
+1798569648:  === (143 of 145) Cleaning (xfce-base/xfce4-panel-4.20.8::/var/db/repos/gentoo/xfce-base/xfce4-panel/xfce4-panel-4.20.8.ebuild)
+1798569648:  === (143 of 145) Compiling/Merging (xfce-base/xfce4-panel-4.20.8::/var/db/repos/gentoo/xfce-base/xfce4-panel/xfce4-panel-4.20.8.ebuild)
+1798569771:  === (143 of 145) Merging (xfce-base/xfce4-panel-4.20.8::/var/db/repos/gentoo/xfce-base/xfce4-panel/xfce4-panel-4.20.8.ebuild)
+1798569772:  >>> AUTOCLEAN: xfce-base/xfce4-panel:0
+1798569774:  === (143 of 145) Updating world file (xfce-base/xfce4-panel-4.20.8)
+1798569774:  === (143 of 145) Post-Build Cleaning (xfce-base/xfce4-panel-4.20.8::/var/db/repos/gentoo/xfce-base/xfce4-panel/xfce4-panel-4.20.8.ebuild)
+1798569774:  ::: completed emerge (143 of 145) xfce-base/xfce4-panel-4.20.8 to /
+1798569774:  >>> emerge (144 of 145) xfce-base/xfce4-settings-4.20.5 to /
+1798569774:  === (144 of 145) Cleaning (xfce-base/xfce4-settings-4.20.5::/var/db/repos/gentoo/xfce-base/xfce4-settings/xfce4-settings-4.20.5.ebuild)
+1798569775:  === (144 of 145) Compiling/Merging (xfce-base/xfce4-settings-4.20.5::/var/db/repos/gentoo/xfce-base/xfce4-settings/xfce4-settings-4.20.5.ebuild)
+1798569873:  === (144 of 145) Merging (xfce-base/xfce4-settings-4.20.5::/var/db/repos/gentoo/xfce-base/xfce4-settings/xfce4-settings-4.20.5.ebuild)
+1798569874:  >>> AUTOCLEAN: xfce-base/xfce4-settings:0
+1798569876:  === (144 of 145) Updating world file (xfce-base/xfce4-settings-4.20.5)
+1798569876:  === (144 of 145) Post-Build Cleaning (xfce-base/xfce4-settings-4.20.5::/var/db/repos/gentoo/xfce-base/xfce4-settings/xfce4-settings-4.20.5.ebuild)
+1798569876:  ::: completed emerge (144 of 145) xfce-base/xfce4-settings-4.20.5 to /
+1798569876:  >>> emerge (145 of 145) xfce-base/xfce4-appfinder-4.20.0 to /
+1798569876:  === (145 of 145) Merging Binary (xfce-base/xfce4-appfinder-4.20.0::/var/cache/binhost/gentoo/xfce-base/xfce4-appfinder/xfce4-appfinder-4.20.0-3.gpkg.tar)
+1798569877:  >>> AUTOCLEAN: xfce-base/xfce4-appfinder:0
+1798569879:  === (145 of 145) Updating world file (xfce-base/xfce4-appfinder-4.20.0)
+1798569879:  === (145 of 145) Post-Build Cleaning (xfce-base/xfce4-appfinder-4.20.0::/var/cache/binhost/gentoo/xfce-base/xfce4-appfinder/xfce4-appfinder-4.20.0-3.gpkg.tar)
+1798569879:  ::: completed emerge (145 of 145) xfce-base/xfce4-appfinder-4.20.0 to /
+1798569879:  *** Finished. Cleaning up...
+1798569879:  *** exiting successfully.
+1798569879:  *** terminating.
+1798570401: Started emerge on: Dec 29, 2026 19:53:21
+1798570401:  *** emerge --binpkg-respect-use=y --jobs=4 --load-average=4.0 --getbinpkg --regex-search-auto=y --usepkg --usepkg-exclude=x11-drivers/nvidia-drivers --usepkg-exclude=sys-apps/coreutils --usepkg-exclude=sys-apps/kbd --usepkg-exclude=sys-kernel/gentoo-kernel --usepkg-exclude=sys-apps/man-pages --usepkg-exclude=net-misc/rsync --usepkg-exclude=sys-devel/binutils --usepkg-exclude=app-alternatives/bzip2 --usepkg-exclude=sys-apps/grep --usepkg-exclude=virtual/libc --usepkg-exclude=virtual/editor --usepkg-exclude=virtual/man --usepkg-exclude=sys-apps/kmod --usepkg-exclude=sys-apps/iproute2 --usepkg-exclude=app-alternatives/tar --usepkg-exclude=sys-apps/net-tools --usepkg-exclude=virtual/package-manager --usepkg-exclude=net-misc/wget --usepkg-exclude=sys-kernel/gentoo-sources --usepkg-exclude=sys-kernel/gentoo-kernel-bin --usepkg-exclude=sys-devel/patch --usepkg-exclude=sec-keys/openpgp-keys-gentoo-release --usepkg-exclude=sys-process/procps --usepkg-exclude=sys-devel/gcc --usepkg-exclude=virtual/ssh --usepkg-exclude=sys-process/psmisc --usepkg-exclude=virtual/service-manager --usepkg-exclude=net-mail/mailbase --usepkg-exclude=app-arch/bzip2 --usepkg-exclude=app-alternatives/gzip --usepkg-exclude=sys-apps/util-linux --usepkg-exclude=virtual/os-headers --usepkg-exclude=virtual/pager --usepkg-exclude=app-arch/tar --usepkg-exclude=sys-apps/shadow --usepkg-exclude=dev-build/make --usepkg-exclude=sys-apps/sed --usepkg-exclude=sys-apps/gawk --usepkg-exclude=app-alternatives/awk --usepkg-exclude=sys-apps/which --usepkg-exclude=sys-devel/gnuconfig --usepkg-exclude=virtual/dev-manager --usepkg-exclude=sys-apps/findutils --usepkg-exclude=app-arch/xz-utils --usepkg-exclude=sys-apps/baselayout --usepkg-exclude=app-admin/eselect --usepkg-exclude=sys-apps/less --usepkg-exclude=app-alternatives/sh --usepkg-exclude=app-shells/bash --usepkg-exclude=sys-fs/e2fsprogs --usepkg-exclude=app-arch/gzip --usepkg-exclude=net-misc/iputils --usepkg-exclude=sys-apps/diffutils --usepkg-exclude=sys-apps/file xfce-base/thunar
+1798570411:  >>> emerge (1 of 1) xfce-base/thunar-4.20.10 to /
+1798570411:  === (1 of 1) Cleaning (xfce-base/thunar-4.20.10::/var/db/repos/gentoo/xfce-base/thunar/thunar-4.20.10.ebuild)
+1798570416:  === (1 of 1) Compiling/Merging (xfce-base/thunar-4.20.10::/var/db/repos/gentoo/xfce-base/thunar/thunar-4.20.10.ebuild)
+1798570780:  === (1 of 1) Merging (xfce-base/thunar-4.20.10::/var/db/repos/gentoo/xfce-base/thunar/thunar-4.20.10.ebuild)
+1798570783:  >>> AUTOCLEAN: xfce-base/thunar:0
+1798570786:  === (1 of 1) Updating world file (xfce-base/thunar-4.20.10)
+1798570786:  === (1 of 1) Post-Build Cleaning (xfce-base/thunar-4.20.10::/var/db/repos/gentoo/xfce-base/thunar/thunar-4.20.10.ebuild)
+1798570786:  ::: completed emerge (1 of 1) xfce-base/thunar-4.20.10 to /
+1798570786:  *** Finished. Cleaning up...
+1798570786:  *** exiting successfully.
+1798570786:  *** terminating.
+1798572844: Started emerge on: Dec 29, 2026 20:34:04
+1798572844:  *** emerge --noreplace --binpkg-respect-use=y --jobs=4 --load-average=4.0 --getbinpkg --regex-search-auto=y --usepkg --usepkg-exclude=sys-kernel/gentoo-kernel-bin --usepkg-exclude=sys-apps/findutils --usepkg-exclude=dev-build/make --usepkg-exclude=sys-kernel/gentoo-kernel --usepkg-exclude=sys-apps/iproute2 --usepkg-exclude=sys-devel/patch --usepkg-exclude=net-misc/wget --usepkg-exclude=virtual/dev-manager --usepkg-exclude=sys-apps/util-linux --usepkg-exclude=net-misc/iputils --usepkg-exclude=virtual/package-manager --usepkg-exclude=app-shells/bash --usepkg-exclude=net-misc/rsync --usepkg-exclude=sys-apps/grep --usepkg-exclude=app-alternatives/bzip2 --usepkg-exclude=sys-devel/binutils --usepkg-exclude=sys-apps/kmod --usepkg-exclude=sys-fs/e2fsprogs --usepkg-exclude=sys-process/procps --usepkg-exclude=virtual/os-headers --usepkg-exclude=sys-apps/coreutils --usepkg-exclude=virtual/man --usepkg-exclude=sys-apps/file --usepkg-exclude=app-arch/tar --usepkg-exclude=sys-apps/gawk --usepkg-exclude=app-alternatives/sh --usepkg-exclude=virtual/ssh --usepkg-exclude=sys-apps/diffutils --usepkg-exclude=virtual/pager --usepkg-exclude=app-arch/gzip --usepkg-exclude=sys-apps/less --usepkg-exclude=sys-apps/net-tools --usepkg-exclude=sys-apps/shadow --usepkg-exclude=sys-apps/baselayout --usepkg-exclude=sys-apps/which --usepkg-exclude=sys-apps/kbd --usepkg-exclude=net-mail/mailbase --usepkg-exclude=app-arch/bzip2 --usepkg-exclude=app-alternatives/gzip --usepkg-exclude=x11-drivers/nvidia-drivers --usepkg-exclude=sys-devel/gcc --usepkg-exclude=sys-apps/sed --usepkg-exclude=sys-kernel/gentoo-sources --usepkg-exclude=sec-keys/openpgp-keys-gentoo-release --usepkg-exclude=sys-devel/gnuconfig --usepkg-exclude=virtual/libc --usepkg-exclude=app-alternatives/awk --usepkg-exclude=sys-process/psmisc --usepkg-exclude=sys-apps/man-pages --usepkg-exclude=virtual/editor --usepkg-exclude=virtual/service-manager --usepkg-exclude=app-admin/eselect --usepkg-exclude=app-alternatives/tar --usepkg-exclude=app-arch/xz-utils sys-block/zram-init
+1798572848:  >>> emerge (1 of 2) app-shells/push-3.4 to /
+1798572848: --- /var/tmp/portage has insufficient free space, emerge job parallelism reduced. free: 709.66 MiB, required 19.00 GiB
+1798572849:  === (1 of 2) Merging Binary (app-shells/push-3.4::/var/cache/binhost/gentoo/app-shells/push/push-3.4-1.gpkg.tar)
+1798572850:  >>> AUTOCLEAN: app-shells/push:0
+1798572852:  === (1 of 2) Post-Build Cleaning (app-shells/push-3.4::/var/cache/binhost/gentoo/app-shells/push/push-3.4-1.gpkg.tar)
+1798572852:  ::: completed emerge (1 of 2) app-shells/push-3.4 to /
+1798572852:  >>> emerge (2 of 2) sys-block/zram-init-13.0.1 to /
+1798572852:  === (2 of 2) Cleaning (sys-block/zram-init-13.0.1::/var/db/repos/gentoo/sys-block/zram-init/zram-init-13.0.1.ebuild)
+1798572853:  === (2 of 2) Compiling/Merging (sys-block/zram-init-13.0.1::/var/db/repos/gentoo/sys-block/zram-init/zram-init-13.0.1.ebuild)
+1798572857:  === (2 of 2) Merging (sys-block/zram-init-13.0.1::/var/db/repos/gentoo/sys-block/zram-init/zram-init-13.0.1.ebuild)
+1798572858:  >>> AUTOCLEAN: sys-block/zram-init:0
+1798572860:  === (2 of 2) Updating world file (sys-block/zram-init-13.0.1)
+1798572860:  === (2 of 2) Post-Build Cleaning (sys-block/zram-init-13.0.1::/var/db/repos/gentoo/sys-block/zram-init/zram-init-13.0.1.ebuild)
+1798572860:  ::: completed emerge (2 of 2) sys-block/zram-init-13.0.1 to /
+1798572860:  *** Finished. Cleaning up...
+1798572860:  *** exiting successfully.
+1798572860:  *** terminating.

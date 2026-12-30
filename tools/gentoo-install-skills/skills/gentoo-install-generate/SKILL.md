@@ -1,60 +1,59 @@
 ---
 name: gentoo-install-generate
-description: По проверенному gentoo_profile.json и system_info.json создаёт полный пакет скриптов, конфигов и ассетов для минимальной оптимизированной установки Gentoo на другом компьютере. Использовать после навыков gentoo-prepare-data и gentoo-install-profile, когда нужен готовый установочный комплект, а не только JSON-план.
+description: From a validated gentoo_profile.json and system_info.json, creates a full bundle of scripts, configs and assets for a minimal optimized Gentoo install on another computer. Use after the gentoo-prepare-data and gentoo-install-profile skills when you need a ready install bundle, not just a JSON plan.
 ---
 
-# Навык: генерация установочного комплекта Gentoo
+# Skill: generate a Gentoo install bundle
 
-## Назначение
+## Purpose
 
-Навык превращает проверенный план (`gentoo_profile.json`) и факты о
-компьютере (`system_info.json`) в **готовый каталог установки**:
+The skill turns a validated plan (`gentoo_profile.json`) and computer facts
+(`system_info.json`) into a **ready install directory**:
 
-- скрипты разметки/форматирования, stage3, chroot-установки и загрузчика;
-- минимальный XFCE с готовой панелью, виджетами, шрифтами Ubuntu и обоями;
-- конфиги Portage, systemd/OpenRC (базово OpenRC), zram/swap, сети, Bluetooth;
-- README с командами и ожидаемыми строками успеха.
+- partitioning/formatting scripts, stage3, chroot install and boot loader;
+- minimal XFCE with a ready panel, widgets, Ubuntu fonts and wallpapers;
+- Portage configs, systemd/OpenRC (OpenRC by default), zram/swap, network, Bluetooth;
+- README with commands and expected success strings.
 
-Эталонный результат — процесс T430 из `docs/install-t430.md`, но без
-жёсткой привязки к ThinkPad T430. Скрипт генератора создаёт переносимый
-каркас; LLM-агент обязан проверить и адаптировать аппаратные детали под
-конкретный компьютер по `system_info.json`.
+The reference result is the T430 process from `docs/install-t430.md`, but without
+a hard tie to the ThinkPad T430. The generator script creates a portable
+skeleton; the LLM agent must check and adapt the hardware details to the
+specific computer using `system_info.json`.
 
-Навык **не форматирует диски и не запускает emerge** во время генерации.
+The skill **does not format disks and does not run emerge** during generation.
 
-## Жёсткие правила
+## Hard rules
 
-- Сначала должны быть готовы `system_info.json` и проверенный
-  `gentoo_profile.json` (навыки `gentoo-prepare-data` и
-  `gentoo-install-profile`). Не выдумывать факты о железе.
-- Не запускать сгенерированные скрипты на хосте, где идёт генерация.
-  Установка выполняется только с live-носителя Gentoo на целевом компьютере
-  (или в тестовой VM).
-- Не пропускать предупреждения и ошибки генератора. При ошибке остановиться и
-  показать пользователю причину.
-- Не хранить реальные пароли, ключи и токены в профиле, бандле и git.
-  Временный пароль `gentoo` из README надо сменить после первого входа.
-- Всегда предупреждать, что `CONFIRM_WIPE=YES` и stage 1 полностью стирают
-  выбранный диск.
-- Проверять итоговые скрипты (`bash -n`), XML и отсутствие оставшихся
-  плейсхолдеров `@@...@@` до передачи пользователю.
-- Не оставлять в сгенерированном комплекте пути, имена и пакеты T430, если
-  целевая машина — не T430. Исключение — если пользователь явно просит
-  повторить именно конфигурацию T430.
+- First, `system_info.json` and a validated `gentoo_profile.json` must be ready
+  (skills `gentoo-prepare-data` and `gentoo-install-profile`). Do not invent
+  hardware facts.
+- Do not run generated scripts on the host where generation runs.
+  The install runs only from a Gentoo live medium on the target computer
+  (or in a test VM).
+- Do not skip generator warnings and errors. On error, stop and show the user
+  the reason.
+- Do not store real passwords, keys or tokens in the profile, bundle or git.
+  Change the temporary password `gentoo` from the README after the first login.
+- Always warn that `CONFIRM_WIPE=YES` and stage 1 fully erase the selected disk.
+- Check the final scripts (`bash -n`), XML and the absence of remaining
+  `@@...@@` placeholders before giving them to the user.
+- Do not leave T430 paths, names and packages in the generated bundle if the
+  target machine is not a T430. Exception: the user explicitly asks to repeat
+  the T430 configuration.
 
-## Файлы
+## Files
 
-- `scripts/gentoo_generate_install.pl` — генератор комплекта.
-- `scripts/gentoo_profile.pl` — валидатор и сборщик профиля.
-- `scripts/collect_system_info.pl` — сбор фактов о железе.
-- `skills/gentoo-install-profile/SKILL.md` — как получить профиль.
-- `assets/T430/` в корне репозитория — эталонные панель с доком, шрифты,
-  обои `vim-cheatsheet.png` / `vim-cheatsheet-ru.png`, конфиг `fastfetch.jsonc`
-  и скрипт установки обоев (генератор копирует их).
+- `scripts/gentoo_generate_install.pl` — bundle generator.
+- `scripts/gentoo_profile.pl` — profile validator and builder.
+- `scripts/collect_system_info.pl` — hardware facts collector.
+- `skills/gentoo-install-profile/SKILL.md` — how to get the profile.
+- `assets/T430/` in the repository root — reference panel with dock, fonts,
+  wallpapers `vim-cheatsheet.png` / `vim-cheatsheet-ru.png`, `fastfetch.jsonc`
+  config and the wallpaper setter script (the generator copies them).
 
-## Шаг 1. Генерация каркаса
+## Step 1. Generate the skeleton
 
-Из корня проекта:
+From the project root:
 
 ```sh
 perl scripts/gentoo_generate_install.pl \
@@ -65,31 +64,31 @@ perl scripts/gentoo_generate_install.pl \
   --force
 ```
 
-Полезные возможности:
+Useful options:
 
-- `--kernel-config FILE` — если выбран ручной сбор ядра (`manual`), положить
-  готовый `.config` в `assets/kernel.config`;
-- `--wallpaper FILE` — свои обои вместо встроенной английской шпаргалки Vim;
-- `--password PASS` — временный пароль (по умолчанию `gentoo`);
-- `--username NAME` — начальный пользователь (по умолчанию `user`).
+- `--kernel-config FILE` — if manual kernel build (`manual`) is selected, put
+  a ready `.config` in `assets/kernel.config`;
+- `--wallpaper FILE` — your own wallpaper instead of the built-in English Vim cheat sheet;
+- `--password PASS` — temporary password (default `gentoo`);
+- `--username NAME` — initial user (default `user`).
 
-Генератор поддерживает и проверяет:
+The generator supports and checks:
 
-- `boot_mode`: `uefi` или `bios`; загрузчик — GRUB;
-- `filesystem.root`: `ext4`, `btrfs` (подразделы `@`, `@home`, `@snapshots`,
+- `boot_mode`: `uefi` or `bios`; boot loader — GRUB;
+- `filesystem.root`: `ext4`, `btrfs` (subvolumes `@`, `@home`, `@snapshots`,
   `@var_log`), `xfs`;
-- `filesystem.swap`: `zram` (по умолчанию), `swapfile`, `partition`, `none`;
+- `filesystem.swap`: `zram` (default), `swapfile`, `partition`, `none`;
 - `kernel.build`: `binary` (`gentoo-kernel-bin`), `source` (`gentoo-kernel`),
-  `manual` (`gentoo-sources` + ручная сборка);
-- `desktop.environment`: `xfce` (полный минимальный набор и панель),
-  `console` (без графики), остальные окружения — через `meta_packages`;
-- OpenRC. Для systemd, Wayland-композиторов, `systemd-boot`/`refind`,
-  LUKS и нестандартных раскладок генератор остановится с понятной ошибкой —
-  адаптируйте скрипты по эталону T430 или расширьте генератор.
+  `manual` (`gentoo-sources` + manual build);
+- `desktop.environment`: `xfce` (full minimal set and panel),
+  `console` (no graphics), other environments via `meta_packages`;
+- OpenRC. For systemd, Wayland compositors, `systemd-boot`/`refind`,
+  LUKS and non-standard layouts the generator stops with a clear error —
+  adapt the scripts from the T430 reference or extend the generator.
 
-## Шаг 2. Проверка сгенерированного комплекта
+## Step 2. Check the generated bundle
 
-Обязательно выполнить:
+You must run:
 
 ```sh
 find gentoo-install-bundle -maxdepth 2 -type f | sort
@@ -103,154 +102,151 @@ print('XML OK')
 PY
 ```
 
-Ожидается: ошибок нет, плейсхолдеров `@@...@@` нет, XML читается.
+Expected: no errors, no `@@...@@` placeholders, XML parses.
 
-Проверить, что в скриптах нет случайных значений из примера/чужой машины:
+Check that the scripts do not contain accidental example/foreign machine values:
 
 ```sh
 grep -RInE 'T430|ThinkPad|NVIDIA|nvidia|/dev/sda|chicagoist' gentoo-install-bundle/scripts || true
 ```
 
-Каждое совпадение должно быть объяснено: например, `/dev/sda` — если это
-действительно целевой диск из профиля.
+Every match must have an explanation: for example, `/dev/sda` — if that is
+really the target disk from the profile.
 
-## Шаг 3. Адаптация под конкретное железо
+## Step 3. Adapt to the specific hardware
 
-Генератор даёт рабочий каркас «минимальная оптимизированная Gentoo». Перед
-запуском на реальном компьютере LLM-агент обязан сверить его с
-`system_info.json` и `gentoo_profile.json` и внести следующие правки.
+The generator gives a working skeleton of "minimal optimized Gentoo". Before
+running on a real computer, the LLM agent must check it against
+`system_info.json` and `gentoo_profile.json` and make these changes.
 
-### Ядро и драйверы
+### Kernel and drivers
 
-- `binary`: оставить `sys-kernel/gentoo-kernel-bin`, не создавать
+- `binary`: keep `sys-kernel/gentoo-kernel-bin`, do not create
   `assets/kernel.config`.
-- `source`: `sys-kernel/gentoo-kernel` — ebuild сам собирает ядро и initramfs.
-- `manual`: положить `assets/kernel.config` через `--kernel-config`. Если
-  нужного конфига нет, взять `make defconfig` из сгенерированного скрипта и
-  добавить драйверы под железо (диск, ФС, сеть, видео, ввод, USB).
-- Старые NVIDIA (как NVS 5400M / Fermi / Kepler на T430): драйвер
-  `nvidia-drivers-390.157` требует ядро 6.1 и локальный `.run`; версию ядра
-  полезно закрепить маской и не обновлять. Для современных NVIDIA ставьте
-  актуальный `x11-drivers/nvidia-drivers` и `VIDEO_CARDS="... nvidia"`.
-- AMD/Intel: `VIDEO_CARDS` уже берётся из профиля (`amdgpu`, `intel`, `radeon`,
-  `nouveau`); при необходимости добавьте `media-libs/mesa` USE и firmware.
-- Wi-Fi/Bluetooth: проверьте `firmware_packages` в профиле и прошивки
-  `/lib/firmware`; при отсутствии добавьте `sys-kernel/linux-firmware` или
-  конкретные файлы.
-- ThinkPad: генератор сам видит `ThinkPad` в `system_info.json` и добавляет
-  единственный нужный для T430-класса ThinkPad-специфичный пакет
-  `app-laptop/thinkfan`, настраивает `thinkpad_acpi fan_control=1`, сервис
-  `thinkfan` и параметр GRUB `thinkpad_acpi.fan_control=1`. Устаревшие
-  `tp_smapi`, `tpacpi-bat`, `tpb` для Ivy Bridge и новее не нужны и не
-  ставятся. Для ноутбуков добавьте `mem_sleep_default=deep` в GRUB, если
-  нужен suspend-to-RAM; конфиг вентилятора (`/etc/thinkfan.conf`) поправьте
-  под датчики конкретной модели (`/sys/class/hwmon`).
-- Микрокод: `sys-firmware/intel-microcode` (лицензия `intel-ucode`, USE
-  `initramfs`) или `sys-firmware/amd-ucode`; добавьте пакет, лицензию и
-  проверьте генерацию initramfs.
-- Firmware-пакеты и дополнительные пакеты профиля уже подставляются в
-  stage 2; пакеты с лицензиями (например, `intel-ucode`,
-  `UbuntuFontLicense-1.0`) должны быть в `package.license/`.
+- `source`: `sys-kernel/gentoo-kernel` — the ebuild builds the kernel and initramfs.
+- `manual`: put `assets/kernel.config` via `--kernel-config`. If the needed
+  config is absent, take `make defconfig` from the generated script and add
+  drivers for the hardware (disk, FS, network, video, input, USB).
+- Old NVIDIA (like NVS 5400M / Fermi / Kepler on T430): driver
+  `nvidia-drivers-390.157` requires kernel 6.1 and a local `.run`; pin the
+  kernel version with a mask and do not update it. For modern NVIDIA install
+  current `x11-drivers/nvidia-drivers` and `VIDEO_CARDS="... nvidia"`.
+- AMD/Intel: `VIDEO_CARDS` comes from the profile (`amdgpu`, `intel`, `radeon`,
+  `nouveau`); add `media-libs/mesa` USE and firmware if needed.
+- Wi-Fi/Bluetooth: check `firmware_packages` in the profile and firmware in
+  `/lib/firmware`; if missing, add `sys-kernel/linux-firmware` or specific files.
+- ThinkPad: the generator sees `ThinkPad` in `system_info.json` itself and adds
+  the only ThinkPad-specific package needed for the T430 class,
+  `app-laptop/thinkfan`, configures `thinkpad_acpi fan_control=1`, the `thinkfan`
+  service and GRUB option `thinkpad_acpi.fan_control=1`. Old
+  `tp_smapi`, `tpacpi-bat`, `tpb` are not needed for Ivy Bridge and newer and
+  are not installed. For laptops add `mem_sleep_default=deep` to GRUB if
+  suspend-to-RAM is needed; adjust the fan config (`/etc/thinkfan.conf`) to
+  the sensors of the specific model (`/sys/class/hwmon`).
+- Microcode: `sys-firmware/intel-microcode` (license `intel-ucode`, USE
+  `initramfs`) or `sys-firmware/amd-ucode`; add the package, license and
+  check initramfs generation.
+- Firmware packages and extra profile packages are already added in
+  stage 2; packages with licenses (for example `intel-ucode`,
+  `UbuntuFontLicense-1.0`) must be in `package.license/`.
 
-### Загрузка, ФС и swap
+### Boot, FS and swap
 
-- UEFI: ESP 512 MiB в `/efi`, `GRUB_PLATFORMS="efi-64"`, `grub-install
+- UEFI: ESP 512 MiB in `/efi`, `GRUB_PLATFORMS="efi-64"`, `grub-install
   --target=x86_64-efi --efi-directory=/efi --removable`.
 - BIOS: MBR, `grub-install --target=i386-pc /dev/sdX`.
-- ext4/btrfs/xfs и swap `zram`/`swapfile`/`partition`/`none` уже выбираются из
-  профиля. Для btrfs проверьте опции `compress=zstd:3` и подразделы.
-- Для hibernation нужен дисковый swap (`swapfile`/`partition`) и
-  `resume=`; при `zram` hibernation отключается, suspend-to-RAM работает.
+- ext4/btrfs/xfs and swap `zram`/`swapfile`/`partition`/`none` are already chosen from
+  the profile. For btrfs check the `compress=zstd:3` option and subvolumes.
+- Hibernation needs disk swap (`swapfile`/`partition`) and
+  `resume=`; with `zram` hibernation is off, suspend-to-RAM works.
 
-### Рабочий стол и панель
+### Desktop and panel
 
-Если `desktop.environment=xfce`, сгенерированный `03-desktop-xfce.sh`
-устанавливает эталонный минимальный XFCE:
+If `desktop.environment=xfce`, the generated `03-desktop-xfce.sh`
+installs the reference minimal XFCE:
 
-- без LightDM: вход через `startx` из консоли;
-- панель `assets/xfce4-panel.xml`: меню, терминал, окна, `systray`
-  (`nm-applet`, `blueman-applet`), громкость (`pavucontrol`),
-  раскладка (`xfce4-xkb-plugin`), батарея, часы и док;
-- `xfce-base/xfdesktop` (`X -wayland -libnotify`), обои растянуты
-  (`image-style=3`), значки рабочего стола скрыты;
-- `media-fonts/ubuntu-font-family`, `/etc/fonts/local.conf` и `xsettings.xml`
+- no LightDM: login via `startx` from the console;
+- panel `assets/xfce4-panel.xml`: menu, terminal, windows, `systray`
+  (`nm-applet`, `blueman-applet`), volume (`pavucontrol`),
+  layout (`xfce4-xkb-plugin`), battery, clock and dock;
+- `xfce-base/xfdesktop` (`X -wayland -libnotify`), stretched wallpaper
+  (`image-style=3`), desktop icons hidden;
+- `media-fonts/ubuntu-font-family`, `/etc/fonts/local.conf` and `xsettings.xml`
   (`Ubuntu`, `Ubuntu Mono`);
-- обои `vim-cheatsheet.png` (английская шпаргалка Vim, по умолчанию) и
-  `vim-cheatsheet-ru.png` (русская, `gentoo-set-wallpaper ru`), автозапуск
+- wallpapers `vim-cheatsheet.png` (English Vim cheat sheet, default) and
+  `vim-cheatsheet-ru.png` (Russian, `gentoo-set-wallpaper ru`), autostart
   `gentoo-set-wallpaper`;
-- `app-misc/fastfetch` и `/etc/fastfetch/config.jsonc` (логотип Gentoo);
-- `net-misc/openssh` на порту 44 (`/etc/ssh/sshd_config.d/10-gentoo.conf`,
-  `PermitRootLogin no`) и `net-firewall/ufw`: входящие запрещены, исходящие
-  разрешены (браузер, почта, торренты, мессенджеры, Zoom и т.п.), открыт толькo
-  SSH `44/tcp`;
-- NetworkManager + `nm-applet` (Wi-Fi/Ethernet и редактор подключений),
-  BlueZ + Blueman, PulseAudio с Bluetooth, `pavucontrol`, `alsa-utils`.
+- `app-misc/fastfetch` and `/etc/fastfetch/config.jsonc` (Gentoo logo);
+- `net-misc/openssh` on port 44 (`/etc/ssh/sshd_config.d/10-gentoo.conf`,
+  `PermitRootLogin no`) and `net-firewall/ufw`: incoming denied, outgoing
+  allowed (browser, mail, torrents, messengers, Zoom, etc.), only SSH
+  `44/tcp` is open;
+- NetworkManager + `nm-applet` (Wi-Fi/Ethernet and connection editor),
+  BlueZ + Blueman, PulseAudio with Bluetooth, `pavucontrol`, `alsa-utils`.
 
-Если нужен другой DE (KDE/GNOME/Sway/Hyprland/Niri/i3), генератор только
-поставит `meta_packages` из профиля; настройте display manager, сессии,
-панель/виджеты и autostart вручную по соответствующим wiki-страницам.
-Wayland требует `USE=wayland`, `elogind`/seatd и проверки видеодрайвера.
+If another DE is needed (KDE/GNOME/Sway/Hyprland/Niri/i3), the generator only
+installs `meta_packages` from the profile; configure the display manager, sessions,
+panel/widgets and autostart manually per the relevant wiki pages.
+Wayland needs `USE=wayland`, `elogind`/seatd and video driver checks.
 
-### Сеть и DNS
+### Network and DNS
 
-- В live-среде нужен интернет и DNS. Если DNS в QEMU slirp отдаёт только
-  IPv6 или не резолвит distfiles, временно добавьте IPv4-адрес
-  `distfiles.gentoo.org` в `/etc/hosts` live- и целевой системы. Это
-  обходной путь для теста, не постоянная настройка.
-- `nm-applet` работает через NetworkManager; `dhcpcd` в default не нужен.
-- Wi-Fi: `wpa_supplicant` с USE `dbus`, `iw`, прошивка адаптера.
+- The live environment needs internet and DNS. If DNS in QEMU slirp returns only
+  IPv6 or does not resolve distfiles, temporarily add the IPv4 address of
+  `distfiles.gentoo.org` to `/etc/hosts` of the live and target systems. This
+  is a test workaround, not a permanent setting.
+- `nm-applet` works through NetworkManager; `dhcpcd` is not needed in default.
+- Wi-Fi: `wpa_supplicant` with USE `dbus`, `iw`, adapter firmware.
 
-### Проверка в VM перед реальным диском
+### Test in a VM before a real disk
 
-- В QEMU диск обычно `/dev/vda`/`/dev/vdb`; отредактируйте
-  `target.target_disk` или `--out`-профиль на время теста.
-- Для T430-подобных скриптов проверка DMI разрешает VM только с флагом
-  `--allow-vm`. В сгенерированном комплекте проверьте, что диск не смонтирован
-  и что выбран правильный раздел (`/dev/vdb2` при UEFI GPT, `/dev/vdb1` при
-  BIOS/MBR).
-- После установки проверьте: `findmnt`, `fstab`, `swapon --show`,
-  `rc-update show`, `startx`, панель и виджеты, `nmcli`, `bluetoothctl`,
-  `pactl info`, `fc-list | grep -i Ubuntu`, обои.
+- In QEMU the disk is usually `/dev/vda`/`/dev/vdb`; edit
+  `target.target_disk` or the `--out` profile for the test.
+- For T430-like scripts, the DMI check allows a VM only with the `--allow-vm` flag.
+  In the generated bundle check that the disk is not mounted and that the right
+  partition is selected (`/dev/vdb2` with UEFI GPT, `/dev/vdb1` with BIOS/MBR).
+- After install check: `findmnt`, `fstab`, `swapon --show`,
+  `rc-update show`, `startx`, panel and widgets, `nmcli`, `bluetoothctl`,
+  `pactl info`, `fc-list | grep -i Ubuntu`, wallpapers.
 
-## Шаг 4. Запуск на целевом компьютере
+## Step 4. Run on the target computer
 
-Скопировать `gentoo-install-bundle` и stage3 на live-систему Gentoo.
-Загрузиться в нужном режиме (UEFI для UEFI-профиля), проверить `lsblk` и
-выполнить:
+Copy `gentoo-install-bundle` and stage3 to the Gentoo live system.
+Boot in the right mode (UEFI for a UEFI profile), check `lsblk` and run:
 
 ```sh
 cd gentoo-install-bundle
 CONFIRM_WIPE=YES bash scripts/run-install.sh /root/stage3-amd64-openrc-*.tar.xz
 ```
 
-Ожидаемые строки:
+Expected strings:
 
-- `STAGE1_OK` — разметка, ФС, stage3 и конфиги записаны;
-- `XFCE_DESKTOP_OK` — если выбран XFCE;
-- `GENTOO_INSTALL_OK` — chroot-этап и GRUB завершены;
-- `INSTALL COMPLETE` — можно вынуть live-носитель и перезагрузиться.
+- `STAGE1_OK` — partitioning, FS, stage3 and configs are written;
+- `XFCE_DESKTOP_OK` — if XFCE is selected;
+- `GENTOO_INSTALL_OK` — the chroot stage and GRUB are complete;
+- `INSTALL COMPLETE` — you can remove the live medium and reboot.
 
-При ошибке остановиться, прочитать шаг `### ...` и строку `ERROR:`, исправить
-причину в сгенерированном скрипте (и, если ошибка общая, в генераторе или
-навыке) и повторить запуск. Stage 1 стирает диск заново.
+On error, stop, read the `### ...` step and the `ERROR:` line, fix the cause in
+the generated script (and, if the error is general, in the generator or skill)
+and run again. Stage 1 erases the disk again.
 
-После входа сменить пароли:
+After login, change the passwords:
 
 ```sh
 passwd root
 passwd user
 ```
 
-## Чек-лист качества генерации
+## Generation quality checklist
 
-- [ ] Профиль прошёл `gentoo_profile.pl --validate`.
-- [ ] Генератор завершился без ошибок, каталог содержит `README.md`,
+- [ ] The profile passed `gentoo_profile.pl --validate`.
+- [ ] The generator finished without errors; the directory contains `README.md`,
       `profile.json`, `scripts/`, `assets/`.
-- [ ] Все `scripts/*.sh` прошли `bash -n`; XML валиден; плейсхолдеров нет.
-- [ ] Указаны правильные `target_disk`, `boot_mode`, `root_fs`, `swap`.
-- [ ] Учтены видео, Wi-Fi/Bluetooth firmware, микрокод, питание и ноутбучные
-      особенности целевого компьютера.
-- [ ] Для XFCE на панели есть сеть, Bluetooth, громкость, раскладка, батарея,
-      часы; шрифты Ubuntu и обои Vim установлены.
-- [ ] Пользователь предупреждён о полном стирании диска и временном пароле.
-- [ ] Рекомендована проверка в VM, если есть сомнения в драйверах/загрузке.
+- [ ] All `scripts/*.sh` passed `bash -n`; XML is valid; no placeholders.
+- [ ] Correct `target_disk`, `boot_mode`, `root_fs`, `swap` are set.
+- [ ] Video, Wi-Fi/Bluetooth firmware, microcode, power and laptop details of
+      the target computer are covered.
+- [ ] For XFCE the panel has network, Bluetooth, volume, layout, battery,
+      clock; Ubuntu fonts and Vim wallpapers are installed.
+- [ ] The user is warned about full disk wipe and the temporary password.
+- [ ] A VM test is recommended if there are doubts about drivers/boot.

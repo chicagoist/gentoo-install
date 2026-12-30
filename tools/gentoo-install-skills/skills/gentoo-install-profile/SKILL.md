@@ -1,119 +1,119 @@
 ---
 name: gentoo-install-profile
-description: Собирает факты о компьютере через collect_system_info.pl или готовый system_info.json, проверяет локальный снимок wiki.gentoo.org (gentoo_wiki_pl_md/) от fetch_gentoo_wiki.pl, интерактивно спрашивает о будущей Gentoo-системе и сохраняет проверенный JSON-профиль установки. Запускать на базовой системе Gentoo с доступом к интернету.
+description: Collects computer facts with collect_system_info.pl or a ready system_info.json, checks the local wiki.gentoo.org snapshot (gentoo_wiki_pl_md/) from fetch_gentoo_wiki.pl, interactively asks about the future Gentoo system and saves a validated install JSON profile. Run on a base Gentoo system with internet access.
 ---
 
-# Навык: профиль установки Gentoo
+# Skill: Gentoo install profile
 
-## Назначение
+## Purpose
 
-Навык готовит **план будущей Gentoo-системы** в JSON:
+The skill prepares a **plan for the future Gentoo system** in JSON:
 
-1. Проверяет окружение (Perl, модули ядра, сеть, права, место вывода).
-2. Проверяет локальный снимок wiki.gentoo.org (`gentoo_wiki_pl_md/`), который заранее скачал или актуализировал `fetch_gentoo_wiki.pl`.
-3. Получает факты о компьютере:
-   - запускает `collect_system_info.pl`, **или**
-   - берёт уже готовый `system_info.json`, импортированный извне.
-4. Задаёт интерактивные вопросы о будущей системе.
-5. Собирает и проверяет `gentoo_profile.json`.
+1. Checks the environment (Perl, core modules, network, permissions, output location).
+2. Checks the local wiki.gentoo.org snapshot (`gentoo_wiki_pl_md/`) that `fetch_gentoo_wiki.pl` downloaded or updated earlier.
+3. Gets computer facts:
+   - runs `collect_system_info.pl`, **or**
+   - takes a ready `system_info.json` imported from outside.
+4. Asks interactive questions about the future system.
+5. Builds and validates `gentoo_profile.json`.
 
-Навык **ничего не устанавливает, не форматирует диски и не запускает emerge**. Он только делает проверенный JSON-план.
+The skill **installs nothing, does not format disks and does not run emerge**. It only makes a validated JSON plan.
 
-## Жёсткие правила
+## Hard rules
 
-- Perl: только стабильный Perl из Portage и модули ядра (`strict`, `warnings`, `JSON::PP`, `Getopt::Long`, `File::*`, `POSIX`, `Time::Piece`, `IO::Socket::INET`). Не ставить CPAN-модули. Поддерживается Perl 5.36+; в 2027 году использовать свежую стабильную ветку из Portage (5.40/5.42+).
-- Не пропускать ошибки самодиагностики. При любой ошибке остановиться и показать её пользователю.
-- Не угадывать ответы пользователя. Задавать вопросы и показывать разумные значения по умолчанию.
-- Не перезаписывать существующие `system_info.json` или `gentoo_profile.json` без явного разрешения и флага `--force`.
-- Не включать в JSON пароли, ключи, серийные номера устройств и другие секреты.
-- Сетевой доступ обязателен. `--allow-offline` разрешён только для офлайн-планирования.
-- Работать с локальной версией wiki.gentoo.org в `gentoo_wiki_pl_md/` (или каталоге из `--wiki-dir` / `GENTOO_WIKI_DIR`). Её должен был скачать или актуализировать `fetch_gentoo_wiki.pl` (навык `gentoo-prepare-data`). Сверять имена пакетов, профили Portage, параметры ядра и шаги установки с этими статьями, а не только с памятью.
-- Все пути к пакетам, профилям Portage и binhost проверять на целевой системе: имена пакетов и URL могут меняться.
+- Perl: only stable Perl from Portage and core modules (`strict`, `warnings`, `JSON::PP`, `Getopt::Long`, `File::*`, `POSIX`, `Time::Piece`, `IO::Socket::INET`). Do not install CPAN modules. Perl 5.36+ is supported; in 2027 use the fresh stable branch from Portage (5.40/5.42+).
+- Do not skip self-check errors. On any error, stop and show it to the user.
+- Do not guess the user's answers. Ask questions and show sensible defaults.
+- Do not overwrite existing `system_info.json` or `gentoo_profile.json` without explicit permission and the `--force` flag.
+- Do not put passwords, keys, device serial numbers or other secrets in JSON.
+- Network access is required. `--allow-offline` is allowed only for offline planning.
+- Work with the local wiki.gentoo.org copy in `gentoo_wiki_pl_md/` (or the directory from `--wiki-dir` / `GENTOO_WIKI_DIR`). `fetch_gentoo_wiki.pl` (skill `gentoo-prepare-data`) must have downloaded or updated it. Check package names, Portage profiles, kernel options and install steps against these articles, not only against memory.
+- Check all package paths, Portage profiles and binhost settings on the target system: package names and URLs can change.
 
-## Файлы навыка
+## Skill files
 
-- `scripts/gentoo_profile.pl` — самодиагностика, вопросы, сборка и проверка JSON.
-- `scripts/collect_system_info.pl` — сбор фактов о компьютере (ищется в текущем каталоге, рядом со скриптом и в родительских каталогах; можно указать `--collector FILE`).
-- `system_info.json` — готовые факты (импорт извне или результат сбора).
-- `gentoo_wiki_pl_md/` — локальный снимок wiki.gentoo.org от `fetch_gentoo_wiki.pl` (в корне проекта).
-- `scripts/fetch_gentoo_wiki.pl` — скрипт загрузки и актуализации локальной wiki.
+- `scripts/gentoo_profile.pl` — self-check, questions, building and validating JSON.
+- `scripts/collect_system_info.pl` — collects computer facts (searched in the current directory, next to the script and in parent directories; you can set `--collector FILE`).
+- `system_info.json` — ready facts (external import or collection result).
+- `gentoo_wiki_pl_md/` — local wiki.gentoo.org snapshot from `fetch_gentoo_wiki.pl` (in the project root).
+- `scripts/fetch_gentoo_wiki.pl` — script that downloads and updates the local wiki.
 
-Все команды в этом навыке выполнять из корня проекта (каталога с `skills/` и `scripts/`).
+Run all commands in this skill from the project root (the directory with `skills/` and `scripts/`).
 
-## Шаг 1. Самодиагностика перед началом
+## Step 1. Self-check before starting
 
-Выполнить:
+Run:
 
 ```sh
 perl scripts/gentoo_profile.pl --check
 ```
 
-Скрипт проверяет:
+The script checks:
 
-- версию Perl и наличие модулей ядра;
-- базовая ли это система Gentoo (`/etc/gentoo-release`, `emerge`);
-- права root (предупреждение, если не root);
-- доступность каталога для вывода и конфликт файла `gentoo_profile.json`;
-- доступ к интернету: TCP 443 до `www.gentoo.org`;
-- локальный снимок wiki: `gentoo_wiki_pl_md/` (или `--wiki-dir`) существует и не пуст; ключевые страницы на месте; предупреждение, если снимок старше 30 дней;
-- наличие и корректность `system_info.json` или `collect_system_info.pl`;
-- схему `system_info` (`meta.schema_version == 1`).
+- the Perl version and core modules;
+- whether this is a base Gentoo system (`/etc/gentoo-release`, `emerge`);
+- root permissions (warning if not root);
+- whether the output directory is available and whether `gentoo_profile.json` exists;
+- internet access: TCP 443 to `www.gentoo.org`;
+- local wiki snapshot: `gentoo_wiki_pl_md/` (or `--wiki-dir`) exists and is not empty; key pages are present; warning if the snapshot is older than 30 days;
+- whether `system_info.json` or `collect_system_info.pl` exists and is valid;
+- the `system_info` schema (`meta.schema_version == 1`).
 
-Коды результата:
+Result codes:
 
-- `[ERROR]` — остановиться, ничего не создавать. Показать ошибку и что исправить.
-- `[WARN]` — можно продолжать, но обязательно показать предупреждение пользователю.
-- `[OK]` — проверка пройдена.
+- `[ERROR]` — stop, create nothing. Show the error and what to fix.
+- `[WARN]` — you can continue, but you must show the warning to the user.
+- `[OK]` — the check passed.
 
-Полезные варианты:
+Useful options:
 
 ```sh
-# Проверить конкретный импортированный файл
+# Check a specific imported file
 perl scripts/gentoo_profile.pl --check --system-info /path/system_info.json
 
-# Проверить с явным путём к сборщику
+# Check with an explicit collector path
 perl scripts/gentoo_profile.pl --check --collector /path/collect_system_info.pl
 
-# Проверить с явным каталогом локальной wiki
+# Check with an explicit local wiki directory
 perl scripts/gentoo_profile.pl --check --wiki-dir /path/gentoo_wiki_pl_md
 ```
 
-### Локальная wiki.gentoo.org
+### Local wiki.gentoo.org
 
-Если `gentoo_wiki_pl_md/` нет, пуст или устарел, остановиться и предложить пользователю подготовить данные навыком `gentoo-prepare-data` или выполнить в корне проекта:
+If `gentoo_wiki_pl_md/` is missing, empty or outdated, stop and offer the user to prepare the data with the `gentoo-prepare-data` skill or run from the project root:
 
 ```sh
-perl scripts/fetch_gentoo_wiki.pl          # докачать недостающие статьи
-perl scripts/fetch_gentoo_wiki.pl --update # актуализировать изменившиеся статьи
+perl scripts/fetch_gentoo_wiki.pl          # download missing articles
+perl scripts/fetch_gentoo_wiki.pl --update # update changed articles
 ```
 
-При планировании открывать и сверять локальные страницы: `Handbook_AMD64.md`, `Installation.md`, `Binary package guide.md`, `Portage.md`, `Power management.md`, страницы ядра, локализации и выбранного окружения. Не выдумывать имена пакетов и пути, если статью можно проверить локально.
+When planning, open and check local pages: `Handbook_AMD64.md`, `Installation.md`, `Binary package guide.md`, `Portage.md`, `Power management.md`, kernel, localization and desktop pages. Do not invent package names or paths when the article can be checked locally.
 
-## Шаг 2. Выбор источника фактов о компьютере
+## Step 2. Choose the computer facts source
 
-Порядок поиска (реализован в скрипте):
+Search order (implemented in the script):
 
-1. `--system-info FILE` или переменная окружения `GENTOO_SYSTEM_INFO` — импортированный файл, сбор не выполняется.
-2. `./system_info.json` — используется как готовый импортированный файл.
-3. Иначе ищется `collect_system_info.pl` и запускается:
+1. `--system-info FILE` or the `GENTOO_SYSTEM_INFO` environment variable — imported file, no collection.
+2. `./system_info.json` — used as a ready imported file.
+3. Otherwise find `collect_system_info.pl` and run:
    ```sh
    perl scripts/collect_system_info.pl --out system_info.json
    ```
 
-Если нет ни `system_info.json`, ни `collect_system_info.pl`, навык останавливается с ошибкой. Нужно положить один из файлов в текущий каталог или указать путь.
+If neither `system_info.json` nor `collect_system_info.pl` exists, the skill stops with an error. Put one of the files in the current directory or set a path.
 
-Проверка `system_info.json`:
+Check of `system_info.json`:
 
-- это JSON-объект;
-- есть разделы `meta`, `platform`, `cpu`;
-- `meta.schema_version` поддерживается (сейчас `1`);
-- при отсутствии `gentoo_hints` выдаётся предупреждение, часть значений по умолчанию берётся из `cpu`/`platform`.
+- it is a JSON object;
+- it has `meta`, `platform`, `cpu` sections;
+- `meta.schema_version` is supported (currently `1`);
+- a missing `gentoo_hints` gives a warning; some defaults come from `cpu`/`platform`.
 
-## Шаг 3. Интерактивные вопросы
+## Step 3. Interactive questions
 
-Вопросы задавать **пакетами** (по 4–6 за один вызов `ask_user`, с вариантами и разумным значением по умолчанию). Показывать пользователю факты из `system_info` и предлагать их как значения по умолчанию. Пропускать вопросы, на которые пользователь уже ответил в исходном запросе.
+Ask questions in **batches** (4–6 per `ask_user` call, with options and a sensible default). Show the user facts from `system_info` and offer them as defaults. Skip questions the user has already answered in the original request.
 
-Полный список ключей ответов и вопросов — в разделе «Банк вопросов» ниже. Ответы можно передать скрипту как JSON:
+The full list of answer keys and questions is in the "Question bank" section below. You can pass answers to the script as JSON:
 
 ```sh
 python3 - <<'PY' > /tmp/gentoo_answers.json
@@ -129,182 +129,181 @@ perl scripts/gentoo_profile.pl \
   --out gentoo_profile.json
 ```
 
-Или напрямую в STDIN:
+Or directly on STDIN:
 
 ```sh
 perl scripts/gentoo_profile.pl --answers - --out gentoo_profile.json < answers.json
 ```
 
-Или вручную в терминале:
+Or manually in a terminal:
 
 ```sh
 perl scripts/gentoo_profile.pl --interactive --out gentoo_profile.json
 ```
 
-Для агента рекомендуется путь `ask_user` → временный JSON ответов → `--answers`. Временный файл удалить после сборки. Пустые или пропущенные ответы заменяются значениями по умолчанию из `system_info`.
+For an agent, the recommended path is `ask_user` → temporary answers JSON → `--answers`. Delete the temporary file after building. Empty or missing answers are replaced by defaults from `system_info`.
 
-## Банк вопросов
+## Question bank
 
-Значения по умолчанию выводятся из `system_info`; ниже указаны типовые.
+Defaults come from `system_info`; typical values are shown below.
 
-### 1. База и диск
+### 1. Base system and disk
 
-| Ключ | Вопрос | Значения |
+| Key | Question | Values |
 |---|---|---|
-| `hostname` | Имя компьютера | из `meta.hostname` |
-| `timezone` | Часовой пояс | из `locale.timezone`, иначе `UTC` |
-| `form_factor` | Тип компьютера | `laptop`, `desktop`, `server`, `vm` |
-| `init_system` | Система инициализации | `openrc` (по умолчанию), `systemd` |
-| `multilib` | Включить multilib (amd64)? | `true` для amd64, иначе `false` |
-| `target_disk` | Диск для чистой установки | первый найденный диск; подтвердить у пользователя |
-| `bootloader` | Загрузчик | `grub`, `systemd-boot`, `refind`; последние два требуют UEFI |
-| `kernel_build` | Ядро | `binary` (`gentoo-kernel-bin`), `source` (`gentoo-kernel`), `manual` (`gentoo-sources`) |
-| `root_filesystem` | Корневая ФС | `ext4` (по умолчанию), `btrfs`, `xfs` |
-| `luks` | Шифровать корень LUKS? | `false` по умолчанию |
-| `swap` | Swap | `swapfile` (по умолчанию), `partition`, `zram`, `none` |
-| `swap_size_gb` | Размер swap, GiB | `4` для swapfile/partition, иначе `0` |
+| `hostname` | Computer name | from `meta.hostname` |
+| `timezone` | Time zone | from `locale.timezone`, otherwise `UTC` |
+| `form_factor` | Computer type | `laptop`, `desktop`, `server`, `vm` |
+| `init_system` | Init system | `openrc` (default), `systemd` |
+| `multilib` | Enable multilib (amd64)? | `true` for amd64, otherwise `false` |
+| `target_disk` | Disk for a clean install | first disk found; confirm with the user |
+| `bootloader` | Boot loader | `grub`, `systemd-boot`, `refind`; the last two need UEFI |
+| `kernel_build` | Kernel | `binary` (`gentoo-kernel-bin`), `source` (`gentoo-kernel`), `manual` (`gentoo-sources`) |
+| `root_filesystem` | Root file system | `ext4` (default), `btrfs`, `xfs` |
+| `luks` | Encrypt root with LUKS? | `false` by default |
+| `swap` | Swap | `swapfile` (default), `partition`, `zram`, `none` |
+| `swap_size_gb` | Swap size, GiB | `4` for swapfile/partition, otherwise `0` |
 
-### 2. Компиляция, бинарные пакеты и производительность
+### 2. Compilation, binary packages and performance
 
-| Ключ | Вопрос | Значения |
+| Key | Question | Values |
 |---|---|---|
-| `tuning_goal` | Акцент: энергия или скорость? | `powersave`, `balanced` (по умолчанию), `performance` |
-| `power_tool` | Инструмент управления питанием | `auto` (по умолчанию), `power-profiles-daemon`, `tlp`, `tuned`, `none` |
-| `source_strategy` | Политика сборки | `compile_core_binary_heavy` (по умолчанию), `all_source`, `all_binary`, `custom` |
-| `compile_from_source` | Что компилировать из исходников | массив атомов, например `["@system", "sys-kernel/gentoo-kernel"]` |
-| `binary_install` | Что ставить сразу бинарным | массив атомов, например тяжёлые пакеты |
-| `binary_source` | Откуда брать бинарные пакеты | `official+local` (по умолчанию), `official`, `local`, `none` |
-| `makeopts` | `MAKEOPTS` | из `gentoo_hints.makeopts.suggested`, например `-j4` |
-| `emerge_jobs` | Параллельные задачи emerge | число потоков CPU |
-| `video_cards` | Видеокарты (необязательный вопрос) | из `gentoo_hints.video_cards_candidates` |
+| `tuning_goal` | Focus: power or speed? | `powersave`, `balanced` (default), `performance` |
+| `power_tool` | Power management tool | `auto` (default), `power-profiles-daemon`, `tlp`, `tuned`, `none` |
+| `source_strategy` | Build policy | `compile_core_binary_heavy` (default), `all_source`, `all_binary`, `custom` |
+| `compile_from_source` | What to compile from source | array of atoms, for example `["@system", "sys-kernel/gentoo-kernel"]` |
+| `binary_install` | What to install as binary | array of atoms, for example heavy packages |
+| `binary_source` | Where to get binary packages | `official+local` (default), `official`, `local`, `none` |
+| `makeopts` | `MAKEOPTS` | from `gentoo_hints.makeopts.suggested`, for example `-j4` |
+| `emerge_jobs` | Parallel emerge jobs | number of CPU threads |
+| `video_cards` | Video cards (optional question) | from `gentoo_hints.video_cards_candidates` |
 
-По умолчанию для `compile_core_binary_heavy`:
+Defaults for `compile_core_binary_heavy`:
 
-- **собирать**: `@system`, ядро (если `kernel_build` не `binary`);
-- **бинарно**: `app-office/libreoffice`, `dev-lang/rust`, `llvm-core/llvm`, `dev-qt/qtwebengine`, `www-client/firefox`, `www-client/chromium`, `net-libs/webkit-gtk`, ядро `gentoo-kernel-bin` (если `binary`).
+- **compile**: `@system`, the kernel (if `kernel_build` is not `binary`);
+- **binary**: `app-office/libreoffice`, `dev-lang/rust`, `llvm-core/llvm`, `dev-qt/qtwebengine`, `www-client/firefox`, `www-client/chromium`, `net-libs/webkit-gtk`, the kernel `gentoo-kernel-bin` (if `binary`).
 
-`all_source` — `@world` из исходников. `all_binary` — `@world` бинарно (ядро по выбору `kernel_build`). `custom` — списки задаёт пользователь.
+`all_source` — `@world` from source. `all_binary` — `@world` as binary (kernel per `kernel_build`). `custom` — the user sets the lists.
 
-### 3. Локализация и клавиатура
+### 3. Localization and keyboard
 
-| Ключ | Вопрос | Значения |
+| Key | Question | Values |
 |---|---|---|
-| `locale` | Основная локаль UTF-8 | из `locale.locale.LANG`, например `en_US.UTF-8` |
-| `locales` | Какие локали генерировать | массив, по умолчанию `[locale]` |
-| `linguas` | `LINGUAS` | код языка из локали, например `en`, `ru` |
-| `console_keymap` | Раскладка консоли | из `vconsole.KEYMAP` или первый язык X11 |
-| `console_font` | Шрифт консоли | `default` или `ter-v16n` (кириллица) |
-| `keyboard_layout` | Раскладка X11/Wayland | из `keyboard_config.XKBLAYOUT`, например `us,ru` |
-| `keyboard_variant` | Вариант раскладки | из `XKBVARIANT`, может быть пустым |
-| `x11_options` | Опции переключения раскладки | например `grp:alt_shift_toggle` |
+| `locale` | Main UTF-8 locale | from `locale.locale.LANG`, for example `en_US.UTF-8` |
+| `locales` | Locales to generate | array, default `[locale]` |
+| `linguas` | `LINGUAS` | language code from the locale, for example `en`, `ru` |
+| `console_keymap` | Console keymap | from `vconsole.KEYMAP` or the first X11 language |
+| `console_font` | Console font | `default` or `ter-v16n` (Cyrillic) |
+| `keyboard_layout` | X11/Wayland layout | from `keyboard_config.XKBLAYOUT`, for example `us,ru` |
+| `keyboard_variant` | Layout variant | from `XKBVARIANT`, can be empty |
+| `x11_options` | Layout switch options | for example `grp:alt_shift_toggle` |
 
-Для кириллической раскладки консоли нужен шрифт с кириллицей; по умолчанию подставляется `ter-v16n` (пакет `media-fonts/terminus-font`).
+A Cyrillic console layout needs a font with Cyrillic; `ter-v16n` is set by default (package `media-fonts/terminus-font`).
 
-### 4. Графическое окружение, WM, DM
+### 4. Desktop environment, WM, DM
 
-| Ключ | Вопрос | Значения |
+| Key | Question | Values |
 |---|---|---|
-| `desktop_environment` | Окружение/композитор | `kde`, `gnome`, `xfce`, `sway`, `hyprland`, `niri`, `i3`, `console`, `custom` |
-| `display_server` | Графический сервер | `wayland`, `x11`, `none` |
-| `window_manager` | WM/композитор | `kwin`, `mutter`, `xfwm4`, `sway`, `hyprland`, `niri`, `i3`, `none`, другой |
-| `display_manager` | Менеджер входа | `greetd`, `ly`, `sddm`, `gdm`, `lightdm`, `none` |
-| `shell` | Оболочка входа | `bash` (по умолчанию), `zsh`, `fish` |
-| `terminal` | Терминал | `foot`, `kitty`, `alacritty`, `konsole`, `gnome-terminal`, `xterm`, `none` |
-| `extra_packages` | Дополнительные пакеты | массив атомов |
-| `extra_use_flags` | Дополнительные глобальные USE-флаги | массив, например `["wayland"]` |
+| `desktop_environment` | Environment/compositor | `kde`, `gnome`, `xfce`, `sway`, `hyprland`, `niri`, `i3`, `console`, `custom` |
+| `display_server` | Display server | `wayland`, `x11`, `none` |
+| `window_manager` | WM/compositor | `kwin`, `mutter`, `xfwm4`, `sway`, `hyprland`, `niri`, `i3`, `none`, other |
+| `display_manager` | Display manager | `greetd`, `ly`, `sddm`, `gdm`, `lightdm`, `none` |
+| `shell` | Login shell | `bash` (default), `zsh`, `fish` |
+| `terminal` | Terminal | `foot`, `kitty`, `alacritty`, `konsole`, `gnome-terminal`, `xterm`, `none` |
+| `extra_packages` | Extra packages | array of atoms |
+| `extra_use_flags` | Extra global USE flags | array, for example `["wayland"]` |
 
-Разумные пары по умолчанию (2027, Wayland в приоритете):
+Sensible default pairs (2027, Wayland first):
 
 - KDE Plasma → Wayland, `kwin`, `sddm`, `konsole`, `kde-plasma/plasma-meta`;
-- GNOME → Wayland, `mutter`, `gdm`, `gnome-terminal`, `gnome-base/gnome` (лучше с systemd);
-- Xfce → X11, `xfwm4`, `display_manager=none` (вход через `startx`), терминал
-  `xfce4-terminal`; минимальный набор пакетов без `xfce4-meta`/LightDM: сессия,
-  панель, настройки, Thunar, NetworkManager + `nm-applet`, BlueZ + Blueman,
+- GNOME → Wayland, `mutter`, `gdm`, `gnome-terminal`, `gnome-base/gnome` (better with systemd);
+- Xfce → X11, `xfwm4`, `display_manager=none` (login via `startx`), terminal
+  `xfce4-terminal`; a minimal package set without `xfce4-meta`/LightDM: session,
+  panel, settings, Thunar, NetworkManager + `nm-applet`, BlueZ + Blueman,
   PulseAudio + `pavucontrol` + `xfce4-pulseaudio-plugin`, `xfce4-xkb-plugin`,
-  `media-fonts/ubuntu-font-family`. Стиль эталонной системы T430 — OpenRC,
-  swap `zram`, готовая панель, шрифты Ubuntu и английская шпаргалка Vim на обоях.
+  `media-fonts/ubuntu-font-family`. The reference T430 system style: OpenRC,
+  `zram` swap, a ready panel, Ubuntu fonts and an English Vim cheat-sheet wallpaper.
 - Sway/Hyprland/Niri → Wayland, `greetd`, `gui-wm/sway`/`gui-wm/hyprland`/`gui-wm/niri`;
 - i3 → X11, `i3`, `lightdm`, `x11-wm/i3`;
-- `console` → без графики, без DM, `shell` и консоль.
+- `console` → no graphics, no DM, `shell` and console.
 
-## Шаг 4. Сборка и проверка профиля
+## Step 4. Build and validate the profile
 
-Скрипт `--answers` / `--interactive`:
+The `--answers` / `--interactive` script:
 
-1. повторяет самодиагностику и при ошибке останавливается;
-2. подставляет значения по умолчанию из `system_info`;
-3. проверяет ответы и профиль;
-4. записывает `gentoo_profile.json` атомарно (временный файл + `rename`);
-5. печатает предупреждения проверки.
+1. repeats the self-check and stops on error;
+2. fills defaults from `system_info`;
+3. validates answers and the profile;
+4. writes `gentoo_profile.json` atomically (temporary file + `rename`);
+5. prints validation warnings.
 
-Проверить готовый профиль отдельно:
+Validate a ready profile separately:
 
 ```sh
 perl scripts/gentoo_profile.pl --validate gentoo_profile.json
 ```
 
-После успешной проверки передать профиль в навык `gentoo-install-generate`:
-он создаст полный установочный комплект (скрипты разметки, chroot-установки,
-минимальный XFCE, панель, шрифты, обои и README) под конкретный компьютер.
-Для большинства новых компьютеров подходит стиль T430: `init_system=openrc`,
-`swap=zram`, `kernel_build=binary` (или `source`), `bootloader=grub`,
-UEFI, минимальный рабочий стол. Для ноутбуков с кириллицей добавьте
-`console_font=ter-v16n`, для старых NVIDIA — ручное ядро и закреплённую
-версию драйвера (см. `gentoo-install-generate`).
+After a successful validation, pass the profile to the `gentoo-install-generate` skill:
+it will create a full install bundle (partitioning scripts, chroot install, minimal
+XFCE, panel, fonts, wallpapers and README) for the specific computer. For most new
+computers the T430 style fits: `init_system=openrc`, `swap=zram`,
+`kernel_build=binary` (or `source`), `bootloader=grub`, UEFI, minimal desktop.
+For laptops with Cyrillic add `console_font=ter-v16n`; for old NVIDIA use a manual
+kernel and a pinned driver version (see `gentoo-install-generate`).
 
-## Структура `gentoo_profile.json`
+## Structure of `gentoo_profile.json`
 
-Версия схемы: `meta.schema_version = 1`.
+Schema version: `meta.schema_version = 1`.
 
-- `meta` — генератор, время, источник `system_info`.
-- `target` — хост, часовой пояс, форма-фактор, init, архитектура, multilib, диск, загрузчик, ядро, ФС/LUKS/swap.
-- `keyboard` — консольная раскладка/шрифт, X11/Wayland раскладка и опции.
+- `meta` — generator, time, `system_info` source.
+- `target` — host, time zone, form factor, init, architecture, multilib, disk, boot loader, kernel, FS/LUKS/swap.
+- `keyboard` — console layout/font, X11/Wayland layout and options.
 - `locale` — `lang`, `locales`, `linguas`.
-- `desktop` — окружение, Wayland/X11, WM, DM, shell, terminal, мета-пакеты.
-- `performance` — цель питания, целевой governor, `MAKEOPTS`, `emerge` jobs, CPU-флаги, видеокарты, инструмент питания и конфликты.
-- `packages` — стратегия сборки, compile/binary списки, источник бинарных пакетов, firmware, ядро.
-- `portage` — архитектура, init, makeopts, USE-подсказки, подсказка по binpkg.
-- `system_facts` — снимок ключевых фактов из `system_info` (платформа, CPU, память, прошивка, `gentoo_hints`).
-- `meta_warnings` — предупреждения проверки.
+- `desktop` — environment, Wayland/X11, WM, DM, shell, terminal, meta packages.
+- `performance` — power goal, target governor, `MAKEOPTS`, `emerge` jobs, CPU flags, video cards, power tool and conflicts.
+- `packages` — build strategy, compile/binary lists, binary package source, firmware, kernel.
+- `portage` — architecture, init, makeopts, USE hints, binpkg hint.
+- `system_facts` — snapshot of key facts from `system_info` (platform, CPU, memory, firmware, `gentoo_hints`).
+- `meta_warnings` — validation warnings.
 
-## Проверки и ошибки
+## Checks and errors
 
-Скрипт сам проверяет:
+The script checks:
 
-- Perl 5.36+ и модули ядра;
-- сеть и каталог вывода;
-- корректность `system_info.json` и его схему;
-- обязательные поля и допустимые значения профиля;
-- `systemd-boot`/`refind` только при UEFI;
-- соответствие WM и графического сервера (sway/hyprland/niri — Wayland, i3/xfwm4 — X11);
-- консольная цель без GUI и DM;
-- отсутствие пересечений `compile_from_source` и `binary_install`;
-- совпадение `target.init_system` и `portage.init_system`;
-- наличие локали в `locales`;
-- наличие часового пояса в `/usr/share/zoneinfo`;
-- допустимый формат атомов пакетов и `MAKEOPTS`;
-- предупреждения: GNOME/GDM на OpenRC, кириллица в консоли без шрифта.
+- Perl 5.36+ and core modules;
+- network and output directory;
+- validity of `system_info.json` and its schema;
+- required fields and allowed profile values;
+- `systemd-boot`/`refind` only with UEFI;
+- WM and display server match (sway/hyprland/niri — Wayland, i3/xfwm4 — X11);
+- console target without GUI and DM;
+- `compile_from_source` and `binary_install` do not overlap;
+- `target.init_system` matches `portage.init_system`;
+- the locale is in `locales`;
+- the time zone exists in `/usr/share/zoneinfo`;
+- valid package atom and `MAKEOPTS` format;
+- warnings: GNOME/GDM on OpenRC, Cyrillic console without a font.
 
-Типовые ошибки и действия:
+Typical errors and actions:
 
-| Ошибка | Что делать |
+| Error | What to do |
 |---|---|
-| `Perl ... is older than 5.036` | обновить `dev-lang/perl` в Gentoo |
-| `Network check failed` | проверить DNS/прокси/фаервол; для планирования — `--allow-offline` |
-| `No system_info.json and collect_system_info.pl not found` | передать `--system-info FILE` или `--collector FILE` |
-| `invalid JSON in ...` | исправить файл или пересобрать `system_info.json` |
-| `Output file exists` | попросить пользователя подтвердить перезапись и передать `--force` |
-| `unknown answer key(s)` | исправить ключи в JSON ответов по банку вопросов |
-| ошибки валидации профиля | исправить ответы и пересобрать, не писать файл вручную |
+| `Perl ... is older than 5.036` | update `dev-lang/perl` in Gentoo |
+| `Network check failed` | check DNS/proxy/firewall; for planning use `--allow-offline` |
+| `No system_info.json and collect_system_info.pl not found` | pass `--system-info FILE` or `--collector FILE` |
+| `invalid JSON in ...` | fix the file or rebuild `system_info.json` |
+| `Output file exists` | ask the user to confirm overwrite and pass `--force` |
+| `unknown answer key(s)` | fix answer keys in JSON using the question bank |
+| profile validation errors | fix answers and rebuild; do not edit the file by hand |
 
-## Лучшие практики 2027
+## 2027 best practices
 
-- Wayland в приоритете для новых графических систем; X11 — только осознанный выбор. Исключение — эталонная минимальная XFCE-конфигурация T430: X11, `startx`, без LightDM, лёгкая панель и виджеты сети/Bluetooth/звука/раскладки.
-- Бинарные пакеты: официальный Gentoo binhost + локальный кэш (`FEATURES="buildpkg"`, `PKGDIR`), флаг `--binpkg-respect-use=y`; URL binrepos проверять по актуальной документации Gentoo.
-- Тяжёлые пакеты (LLVM, Rust, LibreOffice, браузеры, QtWebEngine) ставить бинарно, ядро и систему — по выбранной стратегии.
-- Питание: не ставить одновременно `power-profiles-daemon` и `tlp`; для ноутбука с экономией — TLP, для рабочего стола/KDE/GNOME — PPD, для сервера/консоли — tuned.
-- Локаль только UTF-8; для консоли с кириллицей — шрифт `ter-v16n` (`media-fonts/terminus-font`).
-- Профиль Portage выбирать по актуальному списку `eselect profile list`, а не по устаревшему пути из памяти.
-- Проверять имена пакетов перед `emerge`; профиль — это план, а не команда установки.
-- JSON детерминированный (`canonical`), с версией схемы; запись атомарная; секреты не сохранять.
-- Итоговый `gentoo_profile.json` показать пользователю перед любыми действиями с дисками или Portage.
+- Wayland first for new graphical systems; X11 only by deliberate choice. Exception: the reference minimal T430 XFCE setup — X11, `startx`, no LightDM, a light panel and network/Bluetooth/sound/layout widgets.
+- Binary packages: official Gentoo binhost + local cache (`FEATURES="buildpkg"`, `PKGDIR`), flag `--binpkg-respect-use=y`; check binrepo URLs in current Gentoo documentation.
+- Heavy packages (LLVM, Rust, LibreOffice, browsers, QtWebEngine) as binary; kernel and system per the chosen strategy.
+- Power: do not install `power-profiles-daemon` and `tlp` together; for a power-saving laptop use TLP, for desktop/KDE/GNOME — PPD, for server/console — tuned.
+- Locale: UTF-8 only; for a Cyrillic console use `ter-v16n` (`media-fonts/terminus-font`).
+- Choose the Portage profile from the current `eselect profile list`, not from an old path in memory.
+- Check package names before `emerge`; the profile is a plan, not an install command.
+- Deterministic JSON (`canonical`), with a schema version; atomic write; no secrets.
+- Show the final `gentoo_profile.json` to the user before any disk or Portage action.

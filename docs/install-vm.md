@@ -1,4 +1,8 @@
-# Установка Gentoo в VM QEMU
+# Установка Gentoo в VM QEMU / Gentoo install in a QEMU VM
+
+[Русский](#установка-gentoo-в-vm-qemu) | [English](#gentoo-install-in-a-qemu-vm)
+
+## Установка Gentoo в VM QEMU
 
 В этом документе два этапа:
 
@@ -340,3 +344,349 @@ qemu-img check vm-demo/vm/target-console-installed-2026-12-29.qcow2
 - `/dev/zram0` — swap в ОЗУ (zstd, приоритет 100, 50% RAM).
 - XFCE запускается через `startx`, без LightDM.
 - Пароли временные: смените `passwd root` и `passwd user`.
+
+---
+
+## Gentoo install in a QEMU VM
+
+This document has two stages:
+
+1. Install a base console Gentoo on a 7 GiB virtual disk with the `vm-demo`
+   demo stand.
+2. Add minimal XFCE, NetworkManager, sound, power, udisks/polkit,
+   sudo, microcode and zram with `install_xfce_vm_T430.sh`.
+
+The result is the same system as on T430, but with `VIDEO_CARDS="intel"`
+and the `modesetting` driver instead of NVIDIA.
+
+Run all host commands from the repository root:
+
+```sh
+cd /path/to/gentoo-install
+```
+
+### 1. Host requirements
+
+Check the tools:
+
+```sh
+command -v qemu-system-x86_64 qemu-img fakeroot mke2fs perl sha256sum tar xz
+ls -l /dev/kvm
+ls -l /boot/vmlinuz-6.1.0-16-amd64 /boot/initrd.img-6.1.0-16-amd64
+ls -d /lib/modules/6.1.0-16-amd64
+```
+
+If you have another host kernel, change the paths in
+`vm-demo/scripts/run-interactive.sh`, `run-interactive_T430.sh`,
+`run-demo.sh` and `prepare-rootfs.sh` (`KERNEL_MODULES` variable).
+
+You need about 10 GiB free space: `rootfs` (~2.4 GiB), temporary raw image
+4–6 GiB, `base.qcow2` (~2 GiB), `target.qcow2` 7 GiB.
+
+### 2. Stage3 and local wiki
+
+Stage3 should already be in `vm-demo/cache`:
+
+```sh
+ls -lh vm-demo/cache/stage3-amd64-openrc-20261227T170109Z.tar.xz
+sha256sum vm-demo/cache/stage3-amd64-openrc-20261227T170109Z.tar.xz
+```
+
+Expected sum:
+`d2839cc3e4063f5233d517fef6a4afc91cc39cdf6bcc1e51f70e904865fb1aec`.
+
+If the file is missing, download it:
+
+```sh
+mkdir -p vm-demo/cache
+wget -O vm-demo/cache/stage3-amd64-openrc-20261227T170109Z.tar.xz \
+  https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/stage3-amd64-openrc-20261227T170109Z.tar.xz
+```
+
+If you take a newer stage3, change the file name in `STAGE3` in
+`vm-demo/scripts/prepare-rootfs.sh`.
+
+The local wiki is needed by the profile generator. If `gentoo_wiki_pl_md`
+does not exist, run from the repository root (needs internet and `cpanm`; the
+script installs Perl modules into `scripts/local/` itself):
+
+```sh
+perl tools/gentoo-install-skills/scripts/fetch_gentoo_wiki.pl
+```
+
+Expected: a `gentoo_wiki_pl_md/` directory with `.md` files appears.
+
+### 3. Build the live image and target disk
+
+#### 3.1 Rootfs and images
+
+```sh
+sh vm-demo/scripts/prepare-rootfs.sh
+```
+
+The script:
+
+- unpacks stage3 into `vm-demo/rootfs/`;
+- copies profile scripts, wiki and stage3 into the image;
+- creates `vm-demo/vm/base.img` (6 GiB, ext4) and `vm-demo/vm/target.qcow2`
+  (8 GiB, empty).
+
+Expected end of output:
+
+```text
+==> Building ext4 live image (fakeroot, mke2fs -d)
+...
+==> Creating empty 8 GiB target disk
+Done.
+```
+
+Then build the bootable `base.qcow2` and a clean 7 GiB `target.qcow2`:
+
+```sh
+sh vm-demo/scripts/prepare-interactive.sh
+```
+
+Warning: the script **deletes** the old `vm-demo/vm/target.qcow2`. Save
+what you need first. Expected output:
+
+```text
+==> Rebuilding live image and fresh target disk
+...
+-rw-r--r-- ... vm-demo/vm/base.qcow2
+-rw-r--r-- ... vm-demo/vm/target.qcow2
+```
+
+#### 3.2 Add XFCE scripts to the live image
+
+```sh
+sh vm-demo/scripts/prepare-interactive_T430.sh
+```
+
+The script rebuilds `base.qcow2` with T430 scripts and **does not change**
+target disks. Expected end:
+
+```text
+Target disks were not modified or recreated.
+```
+
+### 4. Install the base console system
+
+Start the live VM with a window:
+
+```sh
+DISPLAY=:0 XAUTHORITY=$HOME/.Xauthority sh vm-demo/scripts/run-interactive.sh
+```
+
+A window `Gentoo install skills - interactive` appears. Inside, root logs in
+automatically, sets up the network and starts the questions. Wait 10–20 seconds.
+
+#### 4.1 Profile answers
+
+Press Enter to accept the value in `[brackets]`. For a list choice type one
+word. For `yes/no` type `yes` or `no`.
+
+| Question | Answer |
+|---|---|
+| Hostname | `chicagoist` |
+| Timezone | `Europe/Berlin` |
+| Computer form factor | `vm` |
+| Init system | `openrc` |
+| Enable multilib (amd64 only) | `yes` |
+| Target disk for Gentoo | `/dev/vdb` |
+| Bootloader | `grub` |
+| Kernel mode | `binary` |
+| Root filesystem | `ext4` |
+| Encrypt root with LUKS | `no` |
+| Swap type | `swapfile` |
+| Swap size in GiB | `1` |
+| Power goal | `balanced` |
+| Power tool | `none` |
+| Package build policy | `compile_core_binary_heavy` |
+| Packages compiled from source | Enter (default list) |
+| Packages installed as binary | Enter (default list) |
+| Binary package source | `official` or `official+local` |
+| MAKEOPTS | `-j4` |
+| Parallel emerge jobs | `4` |
+| System locale UTF-8 | `ru_RU.UTF-8` |
+| LINGUAS | `ru` |
+| Locales to generate | `ru_RU.UTF-8` |
+| X11/Wayland keyboard layouts | `us,de,ru` |
+| X11 keyboard options | `grp:rctrl_rshift_toggle` |
+| Console keymap | `us` |
+| Console font | `ter-v16n` |
+| Desktop environment / compositor | `console` |
+| Login shell | `bash` |
+| Extra packages to install | Enter (or `-`) |
+| Extra global USE flags | Enter (or `-`) |
+
+Important: choose `Desktop environment: console`. Otherwise desktop questions
+appear and Xorg enters the install too early.
+
+On the `Review of answers` screen press Enter. The script validates the profile
+(`Result: PASS`) and asks:
+`Install Gentoo on /dev/vdb using this profile?` — press Enter.
+
+#### 4.2 What happens next
+
+1. `install_from_profile.pl` partitions `/dev/vdb` (MBR, one ext4 partition),
+   unpacks stage3, writes hostname, timezone, locale, keymap, `make.conf`,
+   binhost and fstab with `/swapfile`.
+2. `continue-real-install.sh` starts automatically. You have 20 seconds:
+   press Enter to start right away.
+3. In chroot the script runs `emerge-webrsync`, selects the OpenRC profile,
+   updates `@world`, installs `gentoo-kernel-bin`, GRUB and `dhcpcd`.
+4. The script asks for LOGIN NAME and PASSWORD twice:
+   - login: for example `user`;
+   - password: for example `gentoo` (input is hidden);
+   - then confirm the login with `y`.
+5. `Password accepted for user '...'` appears, then `REAL_INSTALL_OK` and
+   `REAL INSTALL COMPLETE`.
+6. The live VM unmounts the disk and powers off (after 10 seconds or on Enter).
+
+Logs inside the live VM:
+
+- `/root/project/install.log` — first stage;
+- `/root/project/real-install.log` — chroot stage.
+
+After stage 4, `/dev/vdb1` has a bootable console Gentoo with GRUB BIOS
+and a 1 GiB `/swapfile`. The swapfile and `swap` service are replaced by zram
+in the next stage.
+
+### 5. Add minimal XFCE and zram
+
+`install_xfce_vm_T430.sh` runs in the live system when the target disk is
+connected as `/dev/vdb1`. It mounts the target in `/mnt/gentoo`, copies
+`install_desktop_T430.sh`, sets `VIDEO_CARDS="intel"` and `modesetting`
+and starts the XFCE install inside chroot.
+
+Start the live VM with `base.qcow2` and `target.qcow2`, but with a root shell
+on screen:
+
+```sh
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4096 \
+  -kernel /boot/vmlinuz-6.1.0-16-amd64 \
+  -initrd /boot/initrd.img-6.1.0-16-amd64 \
+  -append "root=/dev/vda rw rootfstype=ext4 console=tty0 init=/bin/bash" \
+  -drive "file=$PWD/vm-demo/vm/base.qcow2,if=virtio,format=qcow2" \
+  -drive "file=$PWD/vm-demo/vm/target.qcow2,if=virtio,format=qcow2" \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+  -vga std -display gtk -name "Gentoo T430 XFCE install" -no-reboot
+```
+
+A `bash` shell appears in the QEMU window. First prepare the network and the
+live image file systems:
+
+```sh
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+modprobe virtio_net 2>/dev/null || true
+ip link set eth0 up
+ip addr add 10.0.2.15/24 dev eth0
+ip route add default via 10.0.2.2
+printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+ping -c 1 distfiles.gentoo.org
+```
+
+Then start the XFCE install:
+
+```sh
+sh /root/install_xfce_vm_T430.sh
+```
+
+The script runs `### minimal desktop install start ...` and inside chroot:
+
+- writes `/etc/portage/package.use/T430_xfce` and microcode and Ubuntu licenses;
+- installs Xorg, XFCE, Thunar, NetworkManager, `nm-applet`, `wpa_supplicant`,
+  `iw`, polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler,
+  `elementary-xfce-icon-theme`, sudo, PulseAudio, `xfce4-pulseaudio-plugin`,
+  `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`,
+  `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
+  chrony, `intel-microcode`, `zram-init`, `xfce-base/xfdesktop`,
+  `app-misc/fastfetch`, `net-misc/openssh`, `net-firewall/ufw`, and
+  development tools: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
+  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`;
+- creates the XFCE panel with dock, volume, layout, network (`nm-applet`),
+  Bluetooth (`blueman-applet`), battery and clock; installs Ubuntu fonts,
+  `xfdesktop` with stretched wallpapers `vim-cheatsheet.png` (English by
+  default) and `vim-cheatsheet-ru.png`, config `/etc/fastfetch/config.jsonc`;
+- configures SSH on port 44 (`PermitRootLogin no`) and UFW: incoming denied,
+  outgoing allowed (browser, mail, torrents, messengers, Zoom, etc.),
+  only SSH `44/tcp` is open;
+- removes `/swapfile`, removes swap from fstab and runlevel;
+- writes `/etc/conf.d/zram-init` and enables `zram-init` in boot;
+- enables services `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
+  `thinkfan`, `local`, disables `dhcpcd`;
+- adds `user` to groups `wheel audio cdrom video usb input plugdev bluetooth`;
+- creates `/etc/sudoers.d/10-wheel` for `%wheel`;
+- rebuilds GRUB if `/boot/intel-uc.img` appeared;
+- cleans the binhost cache and `/var/tmp/portage`.
+
+Expected end:
+
+```text
+T430_DESKTOP_INSTALL_OK
+### minimal desktop install done rc=0
+```
+
+If building from source, this can take noticeable time. In the current
+VM with 3 GiB RAM and about 1.7 GiB free the full install did not fit;
+you need at least 4–5 GiB free on the root. If space is low, resize
+`target.qcow2` before the install (for example, 15–20 GiB).
+
+After it finishes, in the live shell run:
+
+```sh
+sync
+umount -R /mnt/gentoo 2>/dev/null || true
+poweroff -f
+```
+
+### 6. First boot of the installed VM
+
+Start only the target disk:
+
+```sh
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
+  -drive "file=$PWD/vm-demo/vm/target.qcow2,if=virtio,format=qcow2" \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+  -vga std -display gtk -name "Gentoo T430 VM" -no-reboot
+```
+
+Or use the ready script and set the disk with a variable:
+
+```sh
+T430_TARGET_DISK=$PWD/vm-demo/vm/target.qcow2 \
+  sh vm-demo/scripts/run-target-gui_T430.sh
+```
+
+Press Enter in the GRUB menu. After boot log in:
+
+- `user` / `gentoo`, then `startx`;
+- or `root` / `gentoo`.
+
+Expected: XFCE desktop, panel, "Applications" menu and Thunar. Full
+checklist — in [verification.md](verification.md).
+
+### 7. If an archive of an installed VM already exists
+
+Older local builds may still have the compressed image
+`vm-demo/vm/target-console-installed-2026-12-29.qcow2` (not in Git).
+With it you can skip stage 4 and run stages 3.2, 5 and 6 directly, attaching
+this file as `/dev/vdb` (instead of `target.qcow2`) or as the only disk
+in step 6. Check integrity:
+
+```sh
+qemu-img check vm-demo/vm/target-console-installed-2026-12-29.qcow2
+```
+
+Expected: `No errors were found on the image.`
+
+### 8. Result
+
+- `/dev/vda1` (in the live system `/dev/vdb1`) — ext4, label `gentoo_root`.
+- fstab contains only `/` and (if present) `/efi`; no swap entries.
+- `/dev/zram0` — swap in RAM (zstd, priority 100, 50% RAM).
+- XFCE starts with `startx`, no LightDM.
+- Passwords are temporary: change `passwd root` and `passwd user`.
+

@@ -1,4 +1,8 @@
-# Документация
+# Документация / Documentation
+
+[Русский](#документация) | [English](#documentation)
+
+## Документация
 
 Начните с [overview.md](overview.md), затем откройте инструкцию для своей
 задачи.
@@ -25,3 +29,30 @@
 - [vm-demo/GUIDE_XFCE_T430.md](../vm-demo/GUIDE_XFCE_T430.md) — заметки по
   XFCE, карте диска и btrfs.
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — как менять документацию и скрипты.
+
+## Documentation
+
+Start with [overview.md](overview.md), then open the guide for your task.
+
+| Document | About |
+|---|---|
+| [overview.md](overview.md) | Result, three scenarios, requirements, limits |
+| [install-vm.md](install-vm.md) | Step-by-step Gentoo install in a QEMU VM |
+| [install-with-ai-agent.md](install-with-ai-agent.md) | Gentoo install with an AI agent: VM, T430 and another computer — from image download to ready prompts |
+| [install-t430.md](install-t430.md) | Step-by-step install on a ThinkPad T430 |
+| [install-other-pc.md](install-other-pc.md) | Install on another computer and adapt the setup |
+| [disk-layout.md](disk-layout.md) | Disk maps, partitions, btrfs subvolumes |
+| [zram.md](zram.md) | Swap in RAM via zram-init |
+| [scripts-reference.md](scripts-reference.md) | Script reference and results |
+| [verification.md](verification.md) | Check after install |
+| [troubleshooting.md](troubleshooting.md) | Errors and solutions |
+
+More repository material:
+
+- [vm-demo/README.md](../vm-demo/README.md) — detailed VM stand description
+  and the demo scenario with questions.
+- [vm-demo/README_T430.md](../vm-demo/README_T430.md) — T430 image contents
+  and limits.
+- [vm-demo/GUIDE_XFCE_T430.md](../vm-demo/GUIDE_XFCE_T430.md) — notes on
+  XFCE, disk map and btrfs.
+- [CONTRIBUTING.md](../CONTRIBUTING.md) — how to change docs and scripts.

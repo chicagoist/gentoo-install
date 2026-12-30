@@ -1,0 +1,25 @@
+--2026-12-29 20:34:08--  https://distfiles.gentoo.org/releases/amd64/binpackages/23.0/x86-64/app-shells/push/push-3.4-1.gpkg.tar
+Resolving distfiles.gentoo.org... 89.222.125.2, 89.222.125.5, 79.127.216.204, ...
+Connecting to distfiles.gentoo.org|89.222.125.2|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 20480 (20K) [application/x-tar]
+Saving to: ‘/var/cache/binhost/gentoo/app-shells/push/push-3.4-1.gpkg.tar.partial’
+
+     0K .......... ..........                                 100% 53.4M=0s
+
+2026-12-29 20:34:09 (53.4 MB/s) - ‘/var/cache/binhost/gentoo/app-shells/push/push-3.4-1.gpkg.tar.partial’ saved [20480/20480]
+
+ * push-3.4-1.gpkg.tar MD5 SHA1 size ;-) ...                             [ ok ]
+>>> Downloading 'http://distfiles.gentoo.org/distfiles/c1/zram-init-13.0.1.tar.gz'
+--2026-12-29 20:34:09--  http://distfiles.gentoo.org/distfiles/c1/zram-init-13.0.1.tar.gz
+Resolving distfiles.gentoo.org... 195.181.175.40, 89.222.125.2, 89.222.125.5, ...
+Connecting to distfiles.gentoo.org|195.181.175.40|:80... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 21264 (21K) [application/gzip]
+Saving to: ‘/var/cache/distfiles/zram-init-13.0.1.tar.gz.__download__’
+
+     0K .......... ..........                                 100%  492K=0.04s
+
+2026-12-29 20:34:09 (492 KB/s) - ‘/var/cache/distfiles/zram-init-13.0.1.tar.gz.__download__’ saved [21264/21264]
+
+ * zram-init-13.0.1.tar.gz BLAKE2B SHA512 size ;-) ...                   [ ok ]

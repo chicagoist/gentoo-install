@@ -1,6 +1,10 @@
-# ThinkPad T430: минимальный образ Gentoo + XFCE и модернизация (29.12.2026)
+# ThinkPad T430: минимальный образ Gentoo + XFCE и модернизация (29.12.2026) / ThinkPad T430: minimal Gentoo + XFCE image and upgrade (29.12.2026)
 
-Инструкция для актуального процесса установки T430. Старые варианты с полным
+[Русский](#thinkpad-t430-минимальный-образ-gentoo--xfce-и-модернизация-29122026) | [English](#thinkpad-t430-minimal-gentoo--xfce-image-and-upgrade-29122026)
+
+## Инструкция для актуального процесса установки T430
+
+Старые варианты с полным Старые варианты с полным
 набором XFCE, LightDM, Firefox, LibreOffice, swapfile и отдельным swap-разделом
 удалены как не нужные и конфликтующие. Всё выполняется от root (`su -`, пароль
 `gentoo`).
@@ -232,3 +236,240 @@ Bluetooth (`blueman-applet`), громкость (`pavucontrol`), расклад
 - Нет `intel-uc.img`: проверьте USE `initramfs` у `sys-firmware/intel-microcode`
   и вывод `grub-mkconfig -o /boot/grub/grub.cfg`.
 - После обновления конфигов: `dispatch-conf`.
+
+---
+
+## ThinkPad T430: minimal Gentoo + XFCE image and upgrade (29.12.2026)
+
+Guide for the current T430 install process. Old variants with the full
+XFCE set, LightDM, Firefox, LibreOffice, swapfile and a separate swap partition
+were removed as unnecessary and conflicting. Everything runs as root (`su -`, password
+`gentoo`).
+
+### 1. What the install includes
+
+Base image: OpenRC, Russian locale `ru_RU.UTF-8`, TZ `Europe/Berlin`,
+hostname `chicagoist`, console font `ter-v16n`, kernel 6.1 (manual build),
+NVIDIA 390.157 (local `.run`), Intel Wi-Fi 6000 and Bluetooth
+BCM20702 firmware, thinkfan, X11 layout `us,de,ru` (`grp:rctrl_rshift_toggle`),
+user `user`.
+
+Minimal XFCE and useful packages (`install_desktop_T430.sh` installs them):
+- Xorg: `xorg-server`, `xinit`, `xauth`, `xf86-input-libinput`, `dbus`, `elogind`;
+- XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
+  `xfce4-appfinder`, `xfce4-terminal`, `thunar` (with `udisks`, no trash/exif/
+  libnotify/pcre), `thunar-volman`, `tumbler`, `elementary-xfce-icon-theme`;
+- network: `networkmanager`, `nm-applet` (Wi-Fi/Ethernet icon and connection editor), `wpa_supplicant` (`dbus`), `iw`;
+- Bluetooth: `bluez`, `blueman` (`blueman-applet` in the tray), `bluetooth` service;
+- permissions/USB: `polkit`, `xfce4-polkit`, `udisks`, `gvfs` (`udisks`,`udev`,
+  no gcr/keyring/GNOME online accounts), `sudo` (`%wheel`);
+- sound: PulseAudio only (`pulseaudio-daemon` with `bluetooth`, `alsa-utils`,
+  `xfce4-pulseaudio-plugin`, `pavucontrol`); PipeWire is not installed to avoid two stacks;
+- fonts: `media-fonts/ubuntu-font-family` (Ubuntu and Ubuntu Mono for the interface and terminal);
+- XFCE panel: ready (`assets/T430/xfce4-panel.xml`) — menu, terminal, windows,
+  tray (network and Bluetooth), volume, layout `xfce4-xkb-plugin`, battery, clock;
+- wallpapers: `assets/T430/vim-cheatsheet.png` — English Vim command list
+  (default), `assets/T430/vim-cheatsheet-ru.png` — Russian version;
+  set on all monitors via `T430-set-wallpaper` (`en` or `ru`);
+- `app-misc/fastfetch` with config `/etc/fastfetch/config.jsonc`
+  (`assets/T430/fastfetch.jsonc`) — a nice system summary in the terminal;
+- SSH: `net-misc/openssh`, port 44 (`sshd_config.d/10-T430.conf`),
+  `PermitRootLogin no`, `PasswordAuthentication yes`;
+- firewall: `net-firewall/ufw` — incoming denied, outgoing allowed
+  (browser, mail, torrents, messengers, Zoom, etc.), only SSH `44/tcp` open;
+  check: `sudo ufw status verbose`, `ssh -p 44 user@localhost`;
+
+Screenshot of the ready desktop: [`../docs/images/t430-xfce-fastfetch.png`](../docs/images/t430-xfce-fastfetch.png).
+- power/locking: `xfce4-power-manager`, `upower`,
+  `xfce4-battery-plugin`, `xfce4-screensaver`;
+- services: `chrony`, `intel-microcode` (license `intel-ucode`, `initramfs`),
+  `bluetooth`, `zram-init` (swap in RAM instead of swapfile/swap partition).
+
+Removed/disabled: `/swapfile`, `swap` in fstab and runlevel, separate swap partition,
+hibernate/resume, `dhcpcd` service in default (network is NetworkManager now),
+`sys-kernel/gentoo-kernel-bin` from world, old `make.conf.T430_xfce`,
+LightDM, full `xfce4-meta`, Firefox/LibreOffice, duplicate PipeWire,
+`ModemManager`/PPP/Bluetooth in NetworkManager.
+
+USE flags file: `/etc/portage/package.use/T430_xfce` (copy —
+`assets/T430/T430_xfce.use`). License: `package.license/T430_intel_microcode`.
+
+### 2. Disk layout now (VM, ext4)
+
+Current virtual disk `vm-demo/vm/target-console-installed-2026-12-29.qcow2`
+(7 GiB): MBR table (dos), BIOS GRUB boot, one ext4 partition.
+
+```
+Disk /dev/vda (in the live VM /dev/vdb): 7 GiB, 14680064 sectors of 512 bytes
+Table type: dos (MBR)
+Partition 1: /dev/vda1, start 2048, end 14680063, 7G, type 83 Linux
+ext4, label gentoo_root, UUID 05095ea3-bde2-4ffe-b7b6-dba7abe4244f
+Mount point: /
+```
+
+No separate ESP, `/boot` or swap partition. After switching to zram, fstab
+contains only the root; swapfile removed, about 1.7 GiB free of 6.8 GiB.
+Check:
+
+```sh
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS
+fdisk -l /dev/vda
+cat /etc/fstab
+swapon --show
+zramctl
+```
+
+#### Variant for a real T430 with UEFI GPT and ext4 (default)
+
+```
+GPT:
+  /dev/sda1  512 MiB  FAT32 ESP  (/efi), flag ef00
+  /dev/sda2  rest     ext4       (/), label T430-root
+swap: zram in RAM (no separate partition)
+```
+
+`/etc/fstab`: `UUID=... / ext4 defaults,noatime 0 1` and
+`UUID=... /efi vfat defaults,noatime 0 2`. Boot loader — GRUB UEFI
+(`GRUB_PLATFORMS="efi-64"`), `mem_sleep_default=deep` (suspend-to-RAM).
+Hibernate is not used because swap is RAM only.
+
+#### Special variant for btrfs
+
+GPT, no separate `/boot` and no swap partition (swap is zram):
+
+```
+  /dev/sda1  512 MiB  FAT32 ESP  (/efi)
+  /dev/sda2  rest     btrfs      (T430-root)
+```
+
+btrfs subvolumes on `/dev/sda2`:
+
+| Subvolume   | Mount point        | Purpose |
+|-------------|--------------------|-------------|
+| `@`         | `/`                | root (default) |
+| `@home`     | `/home`            | home directories |
+| `@snapshots`| `/.snapshots`      | snapshots (Snapper/Timeshift can connect) |
+| `@var_log`  | `/var/log`         | logs outside root snapshots |
+
+Mount options: `noatime,compress=zstd:3,ssd,discard=async,space_cache=v2`
+plus `subvol=@` for the root. Subvolume `@` is set as default:
+`btrfs subvolume set-default <id> /mnt/gentoo/@`.
+
+The installer supports this variant: in profile
+`vmdemo-profile_T430.json` set `"filesystem": {"root": "btrfs", "swap": "zram"}`
+or run `perl install_from_profile_T430.pl profile.json stage3.tar.xz --allow-vm --fs=btrfs`.
+For ext4 use `root=ext4` (default). The live system needs
+`sys-fs/btrfs-progs`; `real-install-chroot_T430.sh` adds it to the installed system.
+
+Manual setup (for reference):
+
+```sh
+mkfs.btrfs -f -L T430-root /dev/sda2
+mount /dev/sda2 /mnt/gentoo
+for sv in @ @home @snapshots @var_log; do btrfs subvolume create /mnt/gentoo/$sv; done
+btrfs subvolume set-default /mnt/gentoo/@ 2>/dev/null || \
+  btrfs subvolume set-default "$(btrfs subvolume list /mnt/gentoo | awk '$NF=="@"{print $2}')" /mnt/gentoo
+umount /mnt/gentoo
+mkdir -p /mnt/gentoo/{home,.snapshots,var/log,efi}
+O="noatime,compress=zstd:3,ssd,discard=async,space_cache=v2"
+mount -o subvol=@,$O /dev/sda2 /mnt/gentoo
+mount -o subvol=@home,$O /dev/sda2 /mnt/gentoo/home
+mount -o subvol=@snapshots,$O /dev/sda2 /mnt/gentoo/.snapshots
+mount -o subvol=@var_log,$O /dev/sda2 /mnt/gentoo/var/log
+```
+
+### 3. zram: swap in RAM on the fly
+
+Instead of a swapfile/swap partition, `sys-block/zram-init` is installed. File
+`/etc/conf.d/zram-init`:
+
+```
+load_on_start=yes
+unload_on_stop=no
+num_devices=1
+type0=swap
+flag0=100
+size0=$(awk '/^MemTotal:/ { m=int($2/1024/2); if (m>8192) m=8192; if (m<1024) m=1024; print m }' /proc/meminfo)
+algo0=zstd
+labl0=zram_swap
+```
+
+`zram-init` service in runlevel `boot`, `swap` removed from the runlevel. On the VM with 3 GiB
+RAM checked: `/dev/zram0` 1.5 GiB, priority 100, zstd algorithm, swap
+connects at boot. On a real T430 with 16 GiB RAM it will be 8 GiB.
+Check: `swapon --show`, `zramctl`, `cat /proc/swaps`.
+
+Hibernate is off (it needs disk swap), suspend-to-RAM (`deep`)
+kept. Resume config/`10-resume.conf` removed.
+
+### 4. Install
+
+#### Virtual disk (live VM)
+
+```sh
+# in the live VM /dev/vdb1 is mounted -> /mnt/gentoo
+sh /path/to/install_xfce_vm_T430.sh
+```
+
+The script sets `VIDEO_CARDS="intel"` and `modesetting` (via `bochs` in QEMU),
+runs `install_desktop_T430.sh` in chroot, sets zram, services,
+sudo, microcode and GRUB.
+
+#### Real T430 (UEFI GPT)
+
+1. `perl vm-demo/scripts/install_from_profile_T430.pl vmdemo-profile_T430.json stage3-amd64-openrc-*.tar.xz` on the T430 live system (you can add `--fs=btrfs`).
+2. Enter chroot `/mnt/gentoo`, put scripts and payload in `/root` (the installer copies them) and run `bash /root/real-install-chroot_T430.sh`.
+
+The script builds kernel 6.1, installs NVIDIA 390.157, then calls
+`install_desktop_T430.sh` and sets up GRUB UEFI (including `/boot/intel-uc.img`).
+
+### 5. First login and check
+
+Login: `user` / `gentoo`, then `startx` (no LightDM; `.xinitrc` ->
+`exec startxfce4`). Root password `gentoo`; change both passwords:
+`passwd root`, `passwd user`.
+
+The panel has: menu, terminal, window list, network icons (`nm-applet`) and
+Bluetooth (`blueman-applet`), volume (`pavucontrol`), layout
+(`xfce4-xkb-plugin`), battery, clock. Wallpaper — English Vim cheat sheet;
+fonts — Ubuntu and Ubuntu Mono.
+
+Check after login:
+1. XFCE desktop, "Applications" menu, panel, Thunar from the panel menu.
+2. Network: `nmcli device status`; Wi-Fi chosen in `nm-applet` (tray/panel icon);
+   Ethernet also via NetworkManager. `dhcpcd` is off in default.
+   If needed: `nmcli device wifi list`, `nmcli device wifi connect SSID password ...`.
+3. sudo: `sudo -v` as `user` (group `wheel`).
+4. USB: a flash drive appears in Thunar and mounts via udisks/polkit.
+5. Sound: `alsamixer`, `xfce4-pulseaudio-plugin` icon in the panel; check
+   `pactl info` (if the command exists) or volume.
+6. Power/locking: `xfce4-power-manager-settings`, lid close
+   (suspend-to-RAM), lock screen `xfce4-screensaver`.
+7. Time: `rc-service chronyd status`, `chronyc tracking`.
+8. Microcode: `dmesg | grep -i microcode`, presence of `/boot/intel-uc.img`.
+9. Swap: `swapon --show` — only `/dev/zram0`; no `/swapfile`.
+10. NVIDIA on a real T430 (no GPU in VM): `lsmod | grep nvidia`, `glxinfo -B`;
+    if needed enable `x11-drivers/nvidia-drivers X` in package.use and
+    rebuild the driver for kernel 6.1.
+
+### 6. If something is wrong
+
+- No space: clean `/var/cache/binhost/gentoo` and `/var/tmp/portage`; for a
+  full install with sources (gtk4, NetworkManager, gvfs, etc.) it is better
+  to have at least 4–5 GiB free or a bigger separate partition.
+- USE conflicts: check `emerge -puDN @world`; the `package.use` file already
+  has agreed flags for `libpulse`/`pulseaudio-daemon`, `gcr`,
+  `wpa_supplicant` and XFCE.
+- No X: `Xorg -logfile /var/log/Xorg.0.log`, check groups
+  `video,input`, `/etc/X11/xorg.conf.d/20-keyboard-T430.conf` and
+  `20-video-T430.conf`.
+- No Wi-Fi: check `iw dev`, `rfkill list`, firmware in `/lib/firmware`,
+  `rc-service NetworkManager status`.
+- No USB mounting: `rc-service dbus status`, `rc-service elogind status`,
+  `rc-service polkitd status`, `groups user`.
+- No zram: `modprobe zram`, `rc-service zram-init status`,
+  `dmesg | grep -i zram`.
+- No `intel-uc.img`: check USE `initramfs` on `sys-firmware/intel-microcode`
+  and `grub-mkconfig -o /boot/grub/grub.cfg` output.
+- After config updates: `dispatch-conf`.
+

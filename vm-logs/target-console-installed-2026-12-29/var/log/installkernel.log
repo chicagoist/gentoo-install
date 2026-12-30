@@ -1,0 +1,2 @@
+DATE	KI_VENDOR	VERSION	CONF_ROOT	LAYOUT	INITRD_GEN	UKI_GEN	BOOT_ROOT	KERNEL_REL_PATH	INITRD_REL_PATH	PLUGIN_OVERRIDE	
+Tue Dec 29 02:28:27 CET 2026	gentoo	6.18.71-p1-gentoo-dist-bin	/usr/lib/kernel	compat	dracut	none	/boot	vmlinuz-6.18.71-p1-gentoo-dist-bin	initramfs-6.18.71-p1-gentoo-dist-bin.img	notset

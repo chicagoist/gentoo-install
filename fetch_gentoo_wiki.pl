@@ -3,15 +3,15 @@ use v5.36;
 use utf8;
 use open ':std', ':encoding(UTF-8)';
 
-# --- Автоустановка зависимостей при первом запуске ---------------------------
-# Всё, что нужно скрипту, ставится в ./local рядом с ним (cpanm --local-lib local),
-# поэтому первый запуск сам скачивает недостающие модули, а последующие
-# запускаются без сети. Уже установленные и достаточно новые модули не трогаются.
+# --- Auto-install dependencies on first run ----------------------------------
+# Everything the script needs is installed into ./local next to it
+# (cpanm --local-lib local), so the first run downloads missing modules and
+# later runs work without network. Installed and new enough modules are kept.
 BEGIN {
-    $| = 1;    # прогресс установки виден сразу
+    $| = 1;    # show install progress immediately
 
     my $dir = __FILE__;
-    $dir =~ s{[^/\\]+$}{};    # каталог скрипта без имени файла
+    $dir =~ s{[^/\\]+$}{};    # script directory without the file name
     $dir = '.' if $dir eq '';
     my $local = "$dir/local";
 
@@ -29,9 +29,9 @@ BEGIN {
         [ 'Text::MediaWiki::Parser' => '0.002' ],
     );
 
-    # 0 = модуля нет, 1 = есть и версия подходит, 2 = есть, но старее нужной.
-    # Версия читается из файла (Module::Metadata), а не через require: иначе
-    # старая версия попала бы в %INC и осталась в памяти после установки новой.
+    # 0 = module missing, 1 = present and version is OK, 2 = present but older.
+    # Read the version from the file (Module::Metadata), not via require:
+    # otherwise the old version stays in %INC after installing the new one.
     my $state = sub {
         my ( $module, $min ) = @_;
         require Module::Metadata;
@@ -46,7 +46,7 @@ BEGIN {
     my @install = grep { $state->(@$_) != 1 } @requires;
     return unless @install;
 
-    say 'Первый запуск: устанавливаю в '
+    say 'First run: installing into '
       . "$local: "
       . join( ', ', map { $_->[0] } @install ) . ' ...';
 
@@ -57,22 +57,22 @@ BEGIN {
     }
 
     my $manual = 'cpanm --local-lib ' . $local . ' ' . join( ' ', map { $_->[0] } @install );
-    die "Не найден cpanm. Установите App::cpanminus (cpan App::cpanminus) "
-      . "или поставьте зависимости вручную:\n  $manual\n"
+    die "cpanm not found. Install App::cpanminus (cpan App::cpanminus) "
+      . "or install the dependencies manually:\n  $manual\n"
       unless $cpanm;
 
     my $rc = system( $cpanm, '--local-lib', $local, '--notest', map { $_->[0] } @install );
-    die "Не удалось установить зависимости (cpanm вернул код " . ( $rc >> 8 ) . ").\n"
-      . "Попробуйте вручную:\n  $manual\n"
+    die "Failed to install dependencies (cpanm returned code " . ( $rc >> 8 ) . ").\n"
+      . "Try manually:\n  $manual\n"
       if $rc != 0;
 
     my @broken = grep { $state->(@$_) != 1 } @requires;
-    die 'После установки не найдены: '
+    die 'Still missing after install: '
       . join( ', ', map { $_->[0] } @broken )
-      . "\nПроверьте $local/lib/perl5\n"
+      . "\nCheck $local/lib/perl5\n"
       if @broken;
 
-    say 'Зависимости установлены.';
+    say 'Dependencies installed.';
 }
 
 use HTTP::Tiny;
@@ -84,7 +84,7 @@ use Getopt::Long qw(GetOptions);
 use Time::HiRes qw(sleep);
 use Encode qw(encode_utf8);
 
-# Зависимости ставит BEGIN-блок выше (cpanm --local-lib local).
+# The BEGIN block above installs dependencies (cpanm --local-lib local).
 use Text::MediaWiki::Parser qw(parse);
 
 die "Text::MediaWiki::Parser 0.002 or newer is required (found "
@@ -114,14 +114,14 @@ USAGE
     exit 0;
 }
 
-# Отсекаем переводы (/ru, /de, /zh-cn, /pt-br)
+# Skip translations (/ru, /de, /zh-cn, /pt-br)
 my $LANG_SUFFIX_RE = qr{/[a-z]{2}(?:-[a-z]{2,4})?$}i;
 
-# Настоящие подстраницы переводов пишутся строчными (/ru, /pt-br). Совпадение
-# только за счёт регистра — вероятное ложное срабатывание (Wi-Fi, IO-AIO).
+# Real translation subpages use lowercase (/ru, /pt-br). A case-only match
+# is a likely false positive (Wi-Fi, IO-AIO).
 my $LANG_LOWERCASE_RE = qr{/[a-z]{2}(?:-[a-z]{2,4})?$};
 
-# Инициализация HTTP-клиента с поддержкой кук
+# Initialize the HTTP client with cookie support
 my $jar = HTTP::CookieJar->new;
 my %default_headers = (
     'User-Agent'      => 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0',
@@ -129,7 +129,7 @@ my %default_headers = (
     'Accept-Language' => 'en-US,en;q=0.5',
 );
 
-# Если передана кука из браузера через переменную окружения GENTOO_COOKIE
+# Browser cookie passed via the GENTOO_COOKIE environment variable
 if ( defined $ENV{GENTOO_COOKIE} && length $ENV{GENTOO_COOKIE} ) {
     $default_headers{'Cookie'} = $ENV{GENTOO_COOKIE};
 }
@@ -186,7 +186,7 @@ sub api_get_json ($params) {
 
         if ( $res->{status} == 429 ) {
             my $wait = 15 * $attempt;
-            say "Лимит запросов (429). Пауза $wait сек...";
+            say "Rate limit (429). Waiting $wait s...";
             sleep($wait);
             next;
         }
@@ -194,20 +194,20 @@ sub api_get_json ($params) {
         if ( $res->{status} == 403 ) {
             my $snippet = substr( $res->{content} // '', 0, 140 );
             $snippet =~ s/\s+/ /g;
-            die "Доступ запрещён (403 Access denied). Ответ сервера: $snippet\n"
-              . "Подсказка: скопируйте Cookie из браузера (F12 -> Network) и запустите так:\n"
-              . "GENTOO_COOKIE='имя=значение' perl fetch_gentoo_wiki.pl\n";
+            die "Access denied (403). Server response: $snippet\n"
+              . "Hint: copy the Cookie from the browser (F12 -> Network) and run:\n"
+              . "GENTOO_COOKIE='name=value' perl fetch_gentoo_wiki.pl\n";
         }
 
         if ( !$res->{success} ) {
-            say "Ошибка HTTP $res->{status} ($res->{reason}), попытка $attempt/4...";
+            say "HTTP error $res->{status} ($res->{reason}), attempt $attempt/4...";
             sleep( 5 * $attempt );
             next;
         }
 
         my $data = eval { decode_json( $res->{content} ) };
         if ($@) {
-            say "Ошибка парсинга JSON (попытка $attempt/4): $@";
+            say "JSON parse error (attempt $attempt/4): $@";
             sleep(5);
             next;
         }
@@ -241,15 +241,15 @@ sub detect_target_namespaces () {
     return sort { $a <=> $b } keys %ids;
 }
 
-# --- очистка викитекста через Text::MediaWiki::Parser -----------------------
+# --- clean wikitext via Text::MediaWiki::Parser ------------------------------
 
-# Превращает викитекст в Markdown по тем же правилам, что в Python-версии.
-# Шаблоны и вики-ссылки раскрываются по дереву разбора, поэтому вложенность,
-# nowiki, <gallery> и остальные исключения обрабатывает сам парсер.
+# Converts wikitext to Markdown with the same rules as the Python version.
+# Templates and wiki links expand through the parse tree, so the parser handles
+# nesting, nowiki, <gallery> and other exceptions itself.
 sub clean_gentoo_wikitext ($raw_text) {
     my $wikicode = parse($raw_text);
 
-    # Идём от внутренних шаблонов к внешним, как reversed(filter_templates()).
+    # Go from inner templates to outer ones, like reversed(filter_templates()).
     for my $template ( reverse $wikicode->filter_templates ) {
         my $name = lc( _trim( $template->name->to_str ) );
 
@@ -297,24 +297,24 @@ sub clean_gentoo_wikitext ($raw_text) {
 
     my $text = $wikicode->to_str;
 
-    # Заголовки MediaWiki -> Markdown
+    # MediaWiki headings -> Markdown
     $text =~ s/^======\s*(.+?)\s*======$/###### $1/gm;
     $text =~ s/^=====\s*(.+?)\s*=====$/##### $1/gm;
     $text =~ s/^====\s*(.+?)\s*====$/#### $1/gm;
     $text =~ s/^===\s*(.+?)\s*===$/### $1/gm;
     $text =~ s/^==\s*(.+?)\s*==$/## $1/gm;
 
-    # Жирный текст и курсив
+    # Bold text and italics
     $text =~ s/'''(.+?)'''/**$1**/g;
     $text =~ s/''(.+?)''/*$1*/g;
 
-    # Блоки кода и списки
+    # Code blocks and lists
     $text =~ s{<syntaxhighlight[^>]*>(.*?)</syntaxhighlight>}{\n```bash\n$1\n```\n}gs;
     $text =~ s{<pre>(.*?)</pre>}{\n```\n$1\n```\n}gs;
     $text =~ s/^\*\s*/- /gm;
     $text =~ s/^#\s*/1. /gm;
 
-    # Очистка лишних пустых строк
+    # Remove extra blank lines
     $text =~ s/\n{3,}/\n\n/g;
     $text =~ s/^\s+|\s+$//g;
 
@@ -329,15 +329,15 @@ sub _trim ($s) {
 sub main () {
     make_path($OUTPUT_DIR) unless -d $OUTPUT_DIR;
 
-    say "Подключение к $API_URL ...";
+    say "Connecting to $API_URL ...";
     my @namespaces = detect_target_namespaces();
-    say "Доступ к API получен! Целевые namespaces: " . join( ', ', @namespaces ) . "\n";
+    say "API access OK! Target namespaces: " . join( ', ', @namespaces ) . "\n";
 
-    # 1. Сбор заголовков английских статей
+    # 1. Collect English article titles
     my @all_titles;
     my @lang_suspects;
     for my $ns (@namespaces) {
-        say "Сбор списка английских статей из namespace $ns...";
+        say "Collecting English article titles from namespace $ns...";
         my %params = (
             action        => 'query',
             list          => 'allpages',
@@ -371,21 +371,21 @@ sub main () {
                 last;
             }
         }
-        say "Найдено $ns_count статей в namespace $ns.";
+        say "Found $ns_count articles in namespace $ns.";
     }
 
     if (@lang_suspects) {
-        say "\nВнимание: фильтр переводов отсёк "
+        say "\nWarning: the translation filter skipped "
           . scalar(@lang_suspects)
-          . " статей, похожих на ложное срабатывание (суффикс не в нижнем регистре):";
+          . " articles that may be false positives (suffix not lowercase):";
         say "  - $_" for sort @lang_suspects;
     }
 
-    # Фильтруем уже скачанные статьи. С --update дополнительно сверяем
-    # удалённую метку времени с полем updated в локальном Markdown-файле.
+    # Filter out already downloaded articles. With --update also compare the
+    # remote timestamp with the updated field in the local Markdown file.
     my @pending_titles;
     if ($opt{update}) {
-        say 'Сверка дат обновления статей с wiki.gentoo.org...';
+        say 'Checking article update dates against wiki.gentoo.org...';
         my %remote_ts;
         my $upd_batch = 20;
         for ( my $i = 0 ; $i < @all_titles ; $i += $upd_batch ) {
@@ -420,7 +420,7 @@ sub main () {
                 !length($local) || ( length($remote) && $remote gt $local );
             }
         } @all_titles;
-        say 'Обновить статей: ' . scalar(@pending_titles) . '.';
+        say 'Articles to update: ' . scalar(@pending_titles) . '.';
     }
     else {
         @pending_titles = grep {
@@ -429,9 +429,9 @@ sub main () {
         } @all_titles;
     }
 
-    say "\nВсего найдено: " . scalar(@all_titles) . " | Осталось скачать: " . scalar(@pending_titles) . ".";
+    say "\nTotal found: " . scalar(@all_titles) . " | Remaining to download: " . scalar(@pending_titles) . ".";
 
-    # 2. Пакетная загрузка по 20 статей
+    # 2. Batch download, 20 articles per batch
     my $batch_size = 20;
     my $total      = scalar(@pending_titles);
 
@@ -485,24 +485,24 @@ sub main () {
               . "---\n\n";
 
             my $filepath = File::Spec->catfile( $OUTPUT_DIR, sanitize_filename($title) );
-            open my $fh, '>:encoding(UTF-8)', $filepath or die "Не удалось открыть $filepath: $!";
+            open my $fh, '>:encoding(UTF-8)', $filepath or die "Cannot open $filepath: $!";
             print {$fh} $frontmatter . "# $title\n\n" . $clean_md;
             close $fh;
         }
 
         my $processed = $end + 1;
-        say "Обработано: $processed / $total";
+        say "Processed: $processed / $total";
         sleep(2.0);
     }
 
-    say "\nГотово! Все файлы сохранены в '$OUTPUT_DIR/'.";
+    say "\nDone! All files saved in '$OUTPUT_DIR/'.";
 }
 
-# Повторяет repr() из Python: список категорий печатается так же, как в Python-версии.
+# Mirrors Python repr(): the category list prints the same way as in the Python version.
 sub py_repr_str {
     my ($s) = @_;
 
-    # Python берёт двойные кавычки, только если в строке есть ' и нет "
+    # Python uses double quotes only if the string has ' and no "
     my $quote = ( index( $s, "'" ) >= 0 && index( $s, '"' ) < 0 ) ? '"' : "'";
     my %named = (
         "\\" => '\\\\',

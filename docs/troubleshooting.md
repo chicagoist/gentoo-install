@@ -1,6 +1,10 @@
-# Ошибки и решения
+# Ошибки и решения / Errors and solutions
 
-## VM и QEMU
+[Русский](#ошибки-и-решения) | [English](#errors-and-solutions)
+
+## Ошибки и решения
+
+### VM и QEMU
 
 | Симптом | Причина и решение |
 |---|---|
@@ -81,3 +85,90 @@
 - `/root/project/real-install.log` — chroot-установка демо-системы.
 - `/root/project/install.log` — первый этап демо-установки.
 - `dmesg`, `/var/log/messages`, `/var/log/rc.log` — системные ошибки.
+
+---
+
+## Errors and solutions
+
+### VM and QEMU
+
+| Symptom | Cause and solution |
+|---|---|
+| `Could not access KVM kernel module` | No permission for `/dev/kvm`. Add the user to group `kvm` or check that KVM is enabled in BIOS. |
+| QEMU does not start, kernel file missing | `run-interactive.sh`, `run-interactive_T430.sh`, `run-demo.sh` use `/boot/vmlinuz-6.1.0-16-amd64` and `/boot/initrd.img-6.1.0-16-amd64`. Change the paths for your kernel. |
+| No questions in the window, blank screen | Wait 10–20 seconds: network setup and fact collection are running. Check `vm-demo/vm/interactive-qemu.log`. |
+| No network in the live VM | Check the QEMU command has `-netdev user,id=n0 -device virtio-net-pci,netdev=n0`; DNS `10.0.2.3`; host internet must work. Run `printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf` and `ping -c1 distfiles.gentoo.org`. |
+| `emerge-webrsync` or `emerge` cannot download | Check host internet, time and DNS. Repeat `printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf`. |
+| Password is not shown while typing | This is normal: password input is hidden. Type it twice the same. |
+| `PORTAGE_BINHOST ... Unset` in `emerge --info` | Normal with `binrepos.conf`. Look at the `Binary Repositories:` section and the `[binary]` mark in `emerge -pv`. |
+| `emerge --info` shows nothing after `sed` | After `Binary Repositories:` Portage prints a blank line. Use `emerge --info \| grep -A9 'Binary Repositories:'`. |
+| Not enough space on the host | Delete old archives and temporary files. `prepare-interactive.sh` creates a temporary `base.raw` and deletes it itself. |
+| Question about Desktop environment | For a console base choose `console`. XFCE is added later by `install_xfce_vm_T430.sh`. |
+| `root` is refused on tty1 of the live image | Root login in the live image is set via autologin or serial (`s0`). To install XFCE use the command with `init=/bin/bash` from [install-vm.md](install-vm.md). |
+| `VM error: Could not open '/dev/vdb'` | Check that QEMU has two disks: `base.qcow2` (`vda`) and `target.qcow2` (`vdb`). |
+
+### Disk space and packages
+
+| Symptom | Cause and solution |
+|---|---|
+| `T430_DESKTOP_INSTALL_OK` does not appear, `emerge failed` | Not enough space or USE conflict. Clean `/var/cache/binhost/gentoo/*` and `/var/tmp/portage/*`. You need 4–5 GiB free on the root. Resize `target.qcow2` (`qemu-img resize`) to 15–20 GiB before install. |
+| Current VM has ~1.7 GiB free | The full XFCE install and 26 source packages do not fit. You need more space or a reinstall with a larger disk. |
+| USE conflicts | Check `emerge -puDN @world`. `package.use/T430_xfce` already resolves `libpulse`/`pulseaudio-daemon`, `gcr`, `wpa_supplicant` and XFCE. Do not enable PipeWire together with PulseAudio. |
+| `nvidia-drivers-390.157` does not build | Check that `assets/T430/NVIDIA-Linux-x86_64-390.157.run` is in `/var/cache/distfiles/` and in `/root/T430-payload/assets/`. The file is not stored in Git. |
+| `btrfs: command not found` | Install `sys-fs/btrfs-progs` in the live system before `install_from_profile_T430.pl --fs=btrfs`. |
+| `mkfs.vfat: command not found` | Install `sys-fs/dosfstools` in the live system. |
+| `thinkfan` fails in QEMU | QEMU has no `thinkpad` hwmon. This is normal; a real T430 has the sensor. |
+| `emerge: there are no ebuilds to satisfy "=sys-kernel/gentoo-sources-6.1.196"` | The Portage tree ebuild may have revision `gentoo-sources-6.1.196-r1`. Use the atom `~sys-kernel/gentoo-sources-6.1.196` (it allows `-rN` of the same upstream version 6.1.196). Check `ls /var/db/repos/gentoo/sys-kernel/gentoo-sources/`. |
+
+### Boot and GRUB
+
+| Symptom | Cause and solution |
+|---|---|
+| `this is not a ThinkPad T430` | Do not run `install_from_profile_T430.pl` on another machine. For QEMU use `--allow-vm`; for another PC — [install-other-pc.md](install-other-pc.md). |
+| `grub-install UEFI failed` | Check that the system booted in UEFI (`[ -d /sys/firmware/efi ]`) and that the ESP is mounted in `/efi`. Make sure `GRUB_PLATFORMS="efi-64"` is installed. |
+| No `intel-uc.img` | Check USE `initramfs` on `sys-firmware/intel-microcode`, license `intel-ucode`, then run `grub-mkconfig -o /boot/grub/grub.cfg` and look at `/tmp/t430-grub.log`. |
+| No new kernel entry in GRUB | Check `ls -lh /boot/vmlinuz-*` and run `grub-mkconfig -o /boot/grub/grub.cfg`. Make sure `/boot` is not a separate unmounted partition (in the T430 layout `/boot` is inside the root). |
+| System does not boot after install | Boot from a live USB, mount root and `/efi`, check `chroot /mnt/gentoo grub-mkconfig -o /boot/grub/grub.cfg` and the UEFI entry in firmware. |
+
+### Network, USB, sound, power
+
+| Symptom | Cause and solution |
+|---|---|
+| No network | `rc-service NetworkManager status`, `nmcli device status`. `dhcpcd` is not needed in default. For Wi-Fi: `iw dev`, `rfkill list`, firmware in `/lib/firmware`, `nmcli device wifi list`. |
+| No USB mounting | Check `rc-service dbus status`, `rc-service elogind status`, `pgrep -a polkitd` (new Gentoo has no OpenRC script for `polkitd`; it starts via D-Bus), `groups user` (must have `plugdev`, `usb`). Make sure Thunar is built with USE `udisks` and `gvfs` with `udisks`,`udev`. |
+| No sound | `pavucontrol`, `alsamixer`, `xfce4-pulseaudio-plugin` icon, `pactl info`. Check that PipeWire and PulseAudio are not installed together. |
+| No layout widget | Check that `xfce-extra/xfce4-xkb-plugin` is installed and `xfce4-panel.xml` has the `xkb` plugin; restart `xfce4-panel` or log in again. |
+| No network or Bluetooth icons | The `nm-applet` and `blueman-applet` icons are in the `systray` plugin. Check `rc-service NetworkManager status`, `rc-service bluetooth status`, `pgrep -a nm-applet`, `pgrep -a blueman-applet`. |
+| Bluetooth does not turn on | Check `rfkill list`, `rc-service bluetooth status`, `bluetoothctl show`; BCM20702 firmware is built into the T430 kernel. The user must be in group `bluetooth` (or have polkit permission). |
+| No panel with widgets | The script writes `/home/user/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`. Make sure the assets are copied to `/root/assets/T430` or `/root/T430-payload/assets`, and restart `install_desktop_T430.sh` or log in again. |
+| Wallpaper did not apply | Check `/usr/share/backgrounds/T430/vim-cheatsheet.png`, `/usr/local/bin/T430-set-wallpaper` and `/etc/xdg/autostart/T430-wallpaper.desktop`. Run manually: `/usr/local/bin/T430-set-wallpaper` (or `T430-set-wallpaper ru` for the Russian wallpaper). |
+| Laptop does not sleep on lid close | Check `xfce4-power-manager-settings`, `cat /etc/elogind/sleep.conf` (`SuspendMode=deep`), `grep mem_sleep_default /etc/default/grub`. |
+| Hibernate does not work | By design: swap in RAM only (zram). Hibernate/resume was removed. |
+
+### Desktop and permissions
+
+| Symptom | Cause and solution |
+|---|---|
+| No X | `Xorg -logfile /var/log/Xorg.0.log`, check groups `video`,`input`, files `/etc/X11/xorg.conf.d/20-keyboard-T430.conf` and `20-video-T430.conf`, `modesetting`. |
+| `sudo` does not work | Check `groups user` (must have `wheel`) and `/etc/sudoers.d/10-wheel` (`%wheel ALL=(ALL:ALL) ALL`, mode 0440). |
+| CapsLock LED | In XFCE/kernel settings check layout `us,de,ru` and `grp:rctrl_rshift_toggle`. In the tested VM the LED worked correctly (off — 0, on — 1). |
+| SSH is not on port 44 | Check `sshd -T | grep -i '^port'`, `/etc/ssh/sshd_config.d/10-T430.conf`, `rc-service sshd status`, `ss -ltn | grep ':44 '`. The file is included by `Include /etc/ssh/sshd_config.d/*.conf` in `/etc/ssh/sshd_config`. |
+| Firewall blocks an app | UFW allows all outgoing connections by default (browser, mail, torrents, messengers, Zoom) and blocks incoming except SSH `44/tcp`. Check `sudo ufw status verbose`. |
+| User `user` is not needed | It is a temporary name. Change the password and create your own user if you want, adding it to groups `wheel audio video cdrom usb input plugdev bluetooth`. |
+
+### zram and swap
+
+| Symptom | Cause and solution |
+|---|---|
+| No `/dev/zram0` | `modprobe zram`, `rc-service zram-init status`, `dmesg \| grep -i zram`, `cat /etc/conf.d/zram-init`. Make sure `zram-init` is in boot. |
+| `/swapfile` or a swap partition remains | `swapon --show`; delete the old fstab entry and run `swapoff /swapfile && rm /swapfile`, then reboot. |
+| `.cfg` files appear after config updates | Run `dispatch-conf`. |
+
+### Logs
+
+- `/tmp/t430-grub.log` — `grub-mkconfig` output.
+- `/root/project/apply_T430.log` — T430 apply in the live VM.
+- `/root/project/real-install.log` — chroot install of the demo system.
+- `/root/project/install.log` — first stage of the demo install.
+- `dmesg`, `/var/log/messages`, `/var/log/rc.log` — system errors.
+

@@ -1,43 +1,43 @@
 ---
 name: gentoo-prepare-data
-description: Готовит входные данные для навыка gentoo-install-profile на базовой системе Gentoo с интернетом. Запускает collect_system_info.pl для system_info.json и fetch_gentoo_wiki.pl для локального снимка wiki.gentoo.org в gentoo_wiki_pl_md/, затем проверяет результат.
+description: Prepares input data for the gentoo-install-profile skill on a base Gentoo system with internet access. Runs collect_system_info.pl for system_info.json and fetch_gentoo_wiki.pl for a local wiki.gentoo.org snapshot in gentoo_wiki_pl_md/, then checks the result.
 ---
 
-# Навык: подготовка данных для установки Gentoo
+# Skill: prepare data for Gentoo installation
 
-## Назначение
+## Purpose
 
-Навык готовит два входа для навыка `gentoo-install-profile`:
+The skill prepares two inputs for the `gentoo-install-profile` skill:
 
-1. `system_info.json` — факты о компьютере через `collect_system_info.pl`.
-2. `gentoo_wiki_pl_md/` — локальную копию wiki.gentoo.org через `fetch_gentoo_wiki.pl`.
+1. `system_info.json` — computer facts via `collect_system_info.pl`.
+2. `gentoo_wiki_pl_md/` — a local copy of wiki.gentoo.org via `fetch_gentoo_wiki.pl`.
 
-Навык **ничего не устанавливает, не форматирует диски и не запускает emerge**. Он только собирает и проверяет данные в каталоге проекта.
+The skill **installs nothing, does not format disks and does not run emerge**. It only collects and checks data in the project directory.
 
-Основной каталог работы — корень проекта (там лежат `scripts/`, `skills/`, `system_info.json`, `gentoo_wiki_pl_md/`).
+The main working directory is the project root (it contains `scripts/`, `skills/`, `system_info.json`, `gentoo_wiki_pl_md/`).
 
-## Жёсткие правила
+## Hard rules
 
-- Perl: стабильный Perl из Portage, версия 5.36+. Для собственных проверок использовать только модули ядра (`JSON::PP`, `Getopt::Long`, `File::Spec`, `IO::Socket::INET`).
-- Не пропускать ошибки самодиагностики. При ошибке остановиться и показать её пользователю.
-- Не перезаписывать существующий `system_info.json` без явного подтверждения пользователя. Импортированный извне файл не пересобирать.
-- `scripts/fetch_gentoo_wiki.pl` при первом запуске сам ставит нужные CPAN-модули в `scripts/local` через `cpanm`. Это единственное допустимое изменение окружения. Если `cpanm` не найден — остановиться и показать команду установки.
-- Сетевой доступ к `wiki.gentoo.org:443` и `www.gentoo.org:443` обязателен.
-- Не удалять и не перемещать `gentoo_wiki_pl_md/` без согласия пользователя. Скачивание и обновление статей выполняется только через `scripts/fetch_gentoo_wiki.pl`.
-- Не включать в файлы и отчёт пароли, cookie и ключи. `GENTOO_COOKIE` передавать только через переменную окружения.
+- Perl: stable Perl from Portage, version 5.36+. For own checks use only core modules (`JSON::PP`, `Getopt::Long`, `File::Spec`, `IO::Socket::INET`).
+- Do not skip self-check errors. On error, stop and show it to the user.
+- Do not overwrite an existing `system_info.json` without explicit user confirmation. Do not rebuild an externally imported file.
+- On first launch `scripts/fetch_gentoo_wiki.pl` installs the needed CPAN modules into `scripts/local` via `cpanm`. This is the only allowed environment change. If `cpanm` is not found, stop and show the install command.
+- Network access to `wiki.gentoo.org:443` and `www.gentoo.org:443` is required.
+- Do not delete or move `gentoo_wiki_pl_md/` without user consent. Download and update articles only through `scripts/fetch_gentoo_wiki.pl`.
+- Do not put passwords, cookies or keys in files or the report. Pass `GENTOO_COOKIE` only through an environment variable.
 
-## Файлы
+## Files
 
-- `scripts/collect_system_info.pl` — сбор фактов о компьютере, пишет `system_info.json`.
-- `scripts/fetch_gentoo_wiki.pl` — загрузка и актуализация локальной wiki.gentoo.org в `gentoo_wiki_pl_md/`.
-- `system_info.json` — результат сбора фактов (или импортированный файл).
-- `gentoo_wiki_pl_md/` — Markdown-статьи wiki.gentoo.org (около 3600+ файлов).
-- `scripts/local/` — локальные CPAN-зависимости, которые ставит `scripts/fetch_gentoo_wiki.pl`.
-- `skills/gentoo-install-profile/` — навык, который использует эти данные.
+- `scripts/collect_system_info.pl` — collects computer facts and writes `system_info.json`.
+- `scripts/fetch_gentoo_wiki.pl` — downloads and updates the local wiki.gentoo.org in `gentoo_wiki_pl_md/`.
+- `system_info.json` — collection result (or an imported file).
+- `gentoo_wiki_pl_md/` — Markdown articles from wiki.gentoo.org (about 3600+ files).
+- `scripts/local/` — local CPAN dependencies installed by `scripts/fetch_gentoo_wiki.pl`.
+- `skills/gentoo-install-profile/` — the skill that uses this data.
 
-## Шаг 1. Самодиагностика перед началом
+## Step 1. Self-check before starting
 
-Проверить окружение и наличие файлов:
+Check the environment and files:
 
 ```sh
 perl -v | head -2
@@ -51,61 +51,61 @@ perl -MIO::Socket::INET -e 'exit(IO::Socket::INET->new(PeerHost=>"www.gentoo.org
   && echo "www.gentoo.org:443 OK" || echo "www.gentoo.org:443 FAIL"
 ```
 
-Правила:
+Rules:
 
-- `[ERROR]`: нет Perl 5.36+, нет скрипта, нет сети, каталог не доступен для записи — остановиться.
-- `[WARN]`: уже есть `system_info.json` или `gentoo_wiki_pl_md/` — не перезаписывать, спросить пользователя.
-- Перед запуском длинной загрузки wiki проверить, что `wiki.gentoo.org:443` доступен.
+- `[ERROR]`: no Perl 5.36+, no script, no network, directory not writable — stop.
+- `[WARN]`: `system_info.json` or `gentoo_wiki_pl_md/` already exists — do not overwrite, ask the user.
+- Before a long wiki download, check that `wiki.gentoo.org:443` is reachable.
 
-## Шаг 2. Факты о компьютере (`collect_system_info.pl`)
+## Step 2. Computer facts (`collect_system_info.pl`)
 
-Если `system_info.json` уже есть (импортирован извне или собран ранее):
+If `system_info.json` already exists (imported from outside or collected earlier):
 
 ```sh
 perl -MJSON::PP -e 'local $/; my $d = decode_json(<>); die "bad JSON/schema\n" unless ref $d eq "HASH" && ($d->{meta}{schema_version} // 0) == 1; print "system_info OK\n"' system_info.json
 ```
 
-Такой файл не пересобирать. Если пользователь просит пересобрать — предупредить о перезаписи и получить подтверждение.
+Do not rebuild this file. If the user asks to rebuild, warn about overwrite and get confirmation.
 
-Если `system_info.json` нет:
+If `system_info.json` is missing:
 
 ```sh
 perl scripts/collect_system_info.pl --out system_info.json
 ```
 
-Затем проверить файл:
+Then check the file:
 
 ```sh
 perl -MJSON::PP -e 'local $/; my $d = decode_json(<>); die "bad JSON/schema\n" unless ref $d eq "HASH" && ($d->{meta}{schema_version} // 0) == 1; print "system_info OK: " . ($d->{meta}{hostname} // "?") . "\n"' system_info.json
 ```
 
-Для пересборки в другой файл без перезаписи использовать `--out system_info.new.json`, затем передать его навыку `gentoo-install-profile` через `--system-info`.
+To rebuild into another file without overwriting, use `--out system_info.new.json`, then pass it to the `gentoo-install-profile` skill via `--system-info`.
 
-## Шаг 3. Локальная wiki.gentoo.org (`fetch_gentoo_wiki.pl`)
+## Step 3. Local wiki.gentoo.org (`fetch_gentoo_wiki.pl`)
 
-Скрипт читает wiki.gentoo.org и пишет Markdown в `gentoo_wiki_pl_md/` относительно текущего каталога. Запускать из корня проекта:
+The script reads wiki.gentoo.org and writes Markdown to `gentoo_wiki_pl_md/` relative to the current directory. Run it from the project root:
 
 ```sh
 perl scripts/fetch_gentoo_wiki.pl
 ```
 
-Поведение:
+Behavior:
 
-- по умолчанию скачивает только недостающие статьи, уже скачанные пропускает;
-- если нужны свежие версии статей, запустить обновление по датам:
+- by default it downloads only missing articles and skips already downloaded ones;
+- for fresh article versions, run the date-based update:
 
 ```sh
 perl scripts/fetch_gentoo_wiki.pl --update
 ```
 
-`--update` запрашивает у wiki метки времени статей, сравнивает их с полем `updated` в локальных файлах и перезаписывает изменившиеся страницы.
+`--update` asks the wiki for article timestamps, compares them with the `updated` field in local files and rewrites changed pages.
 
-- при первом запуске скрипт ставит модули в `scripts/local`; это может занять время;
-- при ответе `403 Access denied` остановиться и попросить пользователя передать cookie браузера через `GENTOO_COOKIE='имя=значение'`;
-- загрузка тысяч статей идёт долго: при необходимости запускать в фоне и следить за логом;
-- не прерывать запись без нужды; повторный запуск докачает оставшееся.
+- on first launch the script installs modules in `scripts/local`; this can take time;
+- on `403 Access denied`, stop and ask the user to pass a browser cookie via `GENTOO_COOKIE='name=value'`;
+- downloading thousands of articles takes long: if needed, run in the background and watch the log;
+- do not stop the write without a reason; a second run downloads the rest.
 
-Проверка локального снимка:
+Check the local snapshot:
 
 ```sh
 test -d gentoo_wiki_pl_md && echo "wiki dir OK" || echo "wiki dir MISSING"
@@ -116,38 +116,38 @@ for f in "Handbook_AMD64.md" "Installation.md" "Binary package guide.md" "Portag
 done
 ```
 
-Ожидаемый результат:
+Expected result:
 
-- каталог есть, файлов несколько тысяч;
-- ключевые страницы на месте;
-- самый свежий файл не старше 30 дней. Если старше — это предупреждение; предложить `--update`, но выполнять только с согласия пользователя.
+- the directory exists with several thousand files;
+- key pages are present;
+- the newest file is not older than 30 days. If older — this is a warning; offer `--update`, but run it only with user consent.
 
-Если каталога нет или он пуст — запустить `perl scripts/fetch_gentoo_wiki.pl`. Если сеть недоступна — остановиться с ошибкой.
+If the directory is missing or empty — run `perl scripts/fetch_gentoo_wiki.pl`. If the network is unavailable — stop with an error.
 
-## Шаг 4. Проверка связки и передача навыку `gentoo-install-profile`
+## Step 4. Check the link and pass to `gentoo-install-profile`
 
-После сбора обоих входов выполнить проверку навыка профиля:
+After collecting both inputs, run the profile skill check:
 
 ```sh
 perl scripts/gentoo_profile.pl --check
 ```
 
-Он проверяет Perl, сеть, `system_info.json` и локальную wiki (`gentoo_wiki_pl_md/`, можно задать `--wiki-dir DIR` или `GENTOO_WIKI_DIR`). При `ERROR` локальной wiki нет или она пуста — вернуться к Шагу 3. При `PASS` (с предупреждениями или без) передать управление навыку `gentoo-install-profile` и указать пути:
+It checks Perl, network, `system_info.json` and the local wiki (`gentoo_wiki_pl_md/`; you can set `--wiki-dir DIR` or `GENTOO_WIKI_DIR`). On `ERROR` (local wiki missing or empty) — return to Step 3. On `PASS` (with or without warnings), hand over to the `gentoo-install-profile` skill and give the paths:
 
-- `system_info.json` — факты о компьютере;
-- `gentoo_wiki_pl_md/` — локальная wiki для сверки пакетов, профилей, ядра и шагов установки.
+- `system_info.json` — computer facts;
+- `gentoo_wiki_pl_md/` — local wiki for checking packages, profiles, kernel and install steps.
 
-Итоговый отчёт пользователю: версия Perl, наличие сети, источник `system_info.json` (импорт или сбор), число статей wiki, возраст самого свежего файла, отсутствующие ключевые страницы, результат `--check`.
+Final report to the user: Perl version, network availability, `system_info.json` source (import or collection), wiki article count, age of the newest file, missing key pages, `--check` result.
 
-## Типовые ошибки
+## Typical errors
 
-| Ошибка | Что делать |
+| Error | What to do |
 |---|---|
-| `Perl ... is older than 5.036` | обновить `dev-lang/perl` |
-| `wiki.gentoo.org:443 FAIL` | проверить DNS, прокси, firewall; без сети остановиться |
-| `collect_system_info.pl not found` | вернуться в корень проекта или указать `--collector` |
-| `invalid JSON in system_info.json` | не использовать файл; пересобрать сборщиком или взять другой импорт |
-| `Не найден cpanm` | установить `App::cpanminus` или поставить модули по показанной команде |
-| `403 Access denied` | передать `GENTOO_COOKIE='имя=значение'` из браузера |
-| `Local wiki mirror is missing or empty` | запустить `perl scripts/fetch_gentoo_wiki.pl` из корня проекта |
-| предупреждение об устаревшей wiki | предложить `perl scripts/fetch_gentoo_wiki.pl --update`; выполнять с согласия пользователя |
+| `Perl ... is older than 5.036` | update `dev-lang/perl` |
+| `wiki.gentoo.org:443 FAIL` | check DNS, proxy, firewall; without network, stop |
+| `collect_system_info.pl not found` | return to the project root or set `--collector` |
+| `invalid JSON in system_info.json` | do not use the file; rebuild with the collector or get another import |
+| `cpanm not found` | install `App::cpanminus` or install modules with the shown command |
+| `403 Access denied` | pass `GENTOO_COOKIE='name=value'` from a browser |
+| `Local wiki mirror is missing or empty` | run `perl scripts/fetch_gentoo_wiki.pl` from the project root |
+| outdated wiki warning | offer `perl scripts/fetch_gentoo_wiki.pl --update`; run only with user consent |
