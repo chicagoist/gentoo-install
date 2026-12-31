@@ -9,6 +9,36 @@ step() { echo; echo "### $*"; }
 warn() { echo "WARN: $*"; }
 die()  { echo "ERROR: $*"; exit 1; }
 
+# Fail fast if a hardcoded package atom is missing or moved to another
+# category in the current Portage tree (for example when upstream moves a package to a new category).
+check_atoms() {
+    REPO=/var/db/repos/gentoo
+    [ -d "$REPO" ] || { warn "Portage tree not found; atom check skipped"; return 0; }
+    local bad="" a c p alt
+    for a in "$@"; do
+        case "$a" in *'*'*|'$'*) continue ;; esac
+        a="${a##*[<>=~]}"
+        c="${a%%/*}"; p="${a#*/}"
+        p="${p%%:*}"
+        while printf '%s' "$p" | grep -qE -- '-[0-9][^-]*$'; do
+            p=$(printf '%s' "$p" | sed -E 's/-[0-9][^-]*$//')
+        done
+        [ -d "$REPO/$c/$p" ] && continue
+        bad="$bad $a"
+        alt=$(find "$REPO" -maxdepth 2 -type d -name "$p" 2>/dev/null | sed "s|^$REPO/||" | tr '\n' ' ')
+        if [ -n "$alt" ]; then
+            echo "ERROR: package atom '$a' is not found. Correct atom: $alt" >&2
+        else
+            echo "ERROR: package atom '$a' is not found in the Portage tree" >&2
+        fi
+    done
+    if [ -n "$bad" ]; then
+        echo "ERROR: invalid package atoms:$bad" >&2
+        return 1
+    fi
+    echo "Package atoms OK ($# checked)"
+}
+
 [ -f /etc/portage/make.conf ] || die "not running in target Gentoo chroot"
 [ -d /root/T430-payload/assets ] || die "T430 payload assets are missing"
 [ -f /root/configure_T430_chroot.sh ] || die "configure_T430_chroot.sh is missing"
@@ -47,10 +77,18 @@ step "T430: updating @system and @world (system compiled, rest binary)"
 emerge -vuDN @world || die "@world update failed"
 # The old bin-kernel is not used (kernel 6.1 is built manually).
 emerge --deselect sys-kernel/gentoo-kernel-bin >/dev/null 2>&1 || true
-HELPERS="app-laptop/thinkfan media-fonts/terminus-font sys-block/zram-init sys-boot/grub net-misc/dhcpcd sys-fs/dosfstools sys-kernel/dracut dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake dev-util/pkgconf dev-util/strace dev-util/lsof"
+HELPERS="app-laptop/thinkfan media-fonts/terminus-font sys-block/zram-init sys-kernel/linux-firmware sys-boot/grub net-misc/dhcpcd sys-fs/dosfstools sys-kernel/dracut dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake dev-util/pkgconf dev-debug/strace sys-process/lsof"
 if grep -qE '[[:space:]]btrfs[[:space:]]' /etc/fstab 2>/dev/null; then
     HELPERS="$HELPERS sys-fs/btrfs-progs"
 fi
+# Accept the firmware license here too: do not rely on an earlier configure pass.
+mkdir -p /etc/portage/package.license
+if ! grep -qs '^sys-kernel/linux-firmware[[:space:]]' /etc/portage/package.license/*; then
+    printf 'sys-kernel/linux-firmware linux-fw-redistributable\n' > /etc/portage/package.license/T430_linux_firmware
+fi
+# shellcheck disable=SC2086
+check_atoms $HELPERS || die "invalid package atoms in HELPERS"
+# shellcheck disable=SC2086
 emerge --noreplace --getbinpkg --binpkg-respect-use=y $HELPERS || warn "some helper packages failed"
 
 step "T430: kernel 6.1.196 sources (frozen version) and manual build"
@@ -122,7 +160,7 @@ grep -q "vmlinuz-$KVER" /boot/grub/grub.cfg || die "new kernel missing in grub.c
 
 step "T430: final configuration pass"
 bash /root/configure_T430_chroot.sh || warn "final configure pass had warnings"
-echo "--- enabled services"; rc-update show | grep -E 'keymaps|hostname|zram-init|consolefont|thinkfan|local|dbus|elogind|polkitd|NetworkManager|chronyd' || true
+echo "--- enabled services"; rc-update show | grep -E 'keymaps|hostname|zram-init|consolefont|thinkfan|local|dbus|elogind|polkitd|display-manager|NetworkManager|chronyd' || true
 echo "--- swap"; swapon --show 2>/dev/null || true; grep -n swap /etc/fstab || true
 echo "--- kernel"; ls -lh /boot/vmlinuz-* /boot/initramfs-*.img
 echo "--- disk"; df -h /

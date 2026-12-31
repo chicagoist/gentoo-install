@@ -14,13 +14,15 @@
 - Политика пакетов: `@system` собирается из исходников, остальное ставится из binhost
 - Прошивки: Intel Wi-Fi 6000 и Bluetooth BCM20702
 - Веер: `app-laptop/thinkfan`, `thinkpad_acpi fan_control=1`
-- Swap: zram в ОЗУ через `sys-block/zram-init`; swapfile и swap-раздел удалены
+- Swap: zram в ОЗУ через `sys-block/zram-init` (runlevel `default`); swapfile и swap-раздел удалены
 - XFCE установлен минимально: Xorg, dbus, elogind, xfce4-session, xfwm4,
   xfce4-panel, xfce4-settings, xfce4-appfinder, xfce4-terminal и Thunar;
-  запуск через `startx` под `user` (без LightDM)
+  вход через LightDM (`lightdm-gtk-greeter`), запасной запуск — `startx` под `user`
+  (`.xinitrc` запускает D-Bus, ошибка `Failed to register: Timeout was reached` исправлена)
 - В текущей VM применён zram (swapfile удалён, свободно ~1,7 GiB), CapsLock
   проверен: выключен — LED 0, включён — LED 1
 - Процесс установки обновлён: `install_desktop_T430.sh` добавляет
+  LightDM + lightdm-gtk-greeter + linux-firmware,
   NetworkManager + nm-applet + wpa_supplicant + iw, BlueZ + Blueman
   (bluetooth-applet, сервис bluetooth), PulseAudio + alsa-utils +
   xfce4-pulseaudio-plugin + pavucontrol (без PipeWire), xfce4-xkb-plugin,
@@ -37,6 +39,12 @@
   @, @home, @snapshots, @var_log), swap только zram; установщик поддерживает
   ext4 и btrfs (`--fs=btrfs`)
 - Временный пользователь: `user` (пароль `gentoo`), root-пароль `gentoo`
+- Live-требования: 8 GiB свободного места на корне live-системы;
+  `emerge-webrsync`, затем `sys-fs/btrfs-progs`, `sys-fs/dosfstools`,
+  `sys-apps/util-linux`. Если DNS не работает, остановите `dhcpcd` и задайте
+  `nameserver 10.0.2.3` и `nameserver 1.1.1.1` в `/etc/resolv.conf`.
+- Лицензия `sys-kernel/linux-firmware`: `linux-fw-redistributable`
+  (`package.license/T430_linux_firmware`)
 - `/etc/hostname` и профиль: `chicagoist`; `user` — только имя пользователя
 
 ## Новые файлы
@@ -58,43 +66,60 @@
 
 ## Проверенный виртуальный диск
 
-Использован только существующий диск:
+Полная установка T430 выполнена на новый btrfs-диск:
 
-`vm-demo/vm/target-console-installed-2026-12-29.qcow2`
+`vm-demo/vm/t430-btrfs-2026-12-30.qcow2` (20 GiB)
 
-Файл `vm-demo/vm/target.qcow2` не изменялся. Внутри образа создан снимок
-состояния `working-xfce-2026-12-29` (qemu-img snapshot). Контрольная сумма
-SHA256 файла — в `vm-demo/vm/target-console-installed-2026-12-29.qcow2.sha256`
-(сумма обновляется после изменений образа).
-
-Карта диска текущей VM (MBR, один раздел ext4): `/dev/vda1`, 7 GiB,
-тип 83 Linux, метка `gentoo_root`, UUID `05095ea3-bde2-4ffe-b7b6-dba7abe4244f`.
-ESP, `/boot` и swap-раздела нет. Fstab: только `/` (ext4, noatime).
-Swap создаётся при загрузке в `/dev/zram0` (zram-init, zstd, 50% RAM).
+Карта диска (GPT UEFI): 512 MiB ESP + корень btrfs с подразделами `@`,
+`@home`, `@snapshots`, `@var_log`; swap только zram (`zram-init`, zstd,
+50% RAM). Установка прошла скриптами `install_from_profile_T430.pl`
+(`--fs=btrfs`), `real-install-chroot_T430.sh` и `install_desktop_T430.sh`.
+Прежний диск `vm-demo/vm/target-console-installed-2026-12-29.qcow2`
+(минимальный XFCE, MBR/ext4) не изменялся; его SHA256 — в `.sha256`.
 
 ## Проверка в QEMU
 
-- Загрузка через GRUB, hostname `chicagoist`
-- Вход `root/gentoo` и `user/gentoo`, запуск `startx`: рабочий стол XFCE
-- Thunar запускается из меню панели, показывает `/home/user`
-- CapsLock: выключен — индикатор 0, включён — 1, повторно выключен — 0
-- zram: `/dev/zram0` 1,5 GiB, приоритет 100, алгоритм zstd, `swapon --show`
-  показывает только `/dev/zram0`; `/swapfile` удалён
-- `qemu-img check` — ошибок нет; свободно около 1,7 GiB
+- Загрузка через UEFI (OVMF): GRUB, ядро `6.1.196-gentoo-r1`,
+  `/boot/initramfs-6.1.196-gentoo-r1.img` (19 MiB) и `intel-uc.img` (29 MiB)
+- LightDM-greeter: пользователь `user`, русская локаль, кнопка «Войти»;
+  пароль `gentoo` совпадает с `/etc/shadow`
+- Вход `user/gentoo`: рабочий стол XFCE — панель (меню «Приложения»,
+  терминал, сеть, Bluetooth, громкость, раскладка, батарея, часы), док,
+  обои Vim; диалога ошибки `xfce4-settings` и строки
+  `xfce4-session: Failed to register: Timeout was reached` нет
+  (скриншот `vm-demo/vm/t430-xfce3.png`)
+- Логи установки: `T430_DESKTOP_INSTALL_OK`, `T430_CONFIGURE_OK`,
+  `T430_REAL_INSTALL_OK`, `RESUME_ALL_OK`; 285 пакетов desktop
+  (22 из исходников, 255 из binhost), 56 пакетов helpers
+- `qemu-img check` — ошибок нет; занято около 6,8 GiB
+
+## Исправленные ошибки установки
+
+- Переехавшие атомы Portage: `dev-util/gdb` → `dev-debug/gdb`,
+  `dev-util/strace` → `dev-debug/strace`, `dev-util/cmake` →
+  `dev-build/cmake`, `dev-util/lsof` → `sys-process/lsof`; добавлена
+  проверка атомов `check_atoms` и валидатор
+  `tools/gentoo-install-skills/scripts/check-package-atoms.pl`.
+- `sys-apps/dbus` без USE `X`: не было `/etc/X11/xinit/xinitrc.d/80-dbus`,
+  ломалась сессионная шина D-Bus и настройки XFCE. Добавлено `dbus X`.
+- LightDM: в Gentoo нет `lightdm-session`, добавлена строка
+  `session-wrapper=/etc/lightdm/Xsession` в `/etc/lightdm/lightdm.conf`.
+- `/etc/T430-release`: пустое `kernel=` заменяется версией из
+  `/boot/vmlinuz-*`.
+- `real-install-chroot_T430.sh` сам пишет лицензию
+  `package.license/T430_linux_firmware`.
 
 ## Ограничения
 
-- На реальном T430 скрипты `install_from_profile_T430.pl` и
-  `real-install-chroot_T430.sh` ещё не запускались.
-- Пакеты модернизации (NetworkManager, PulseAudio, питание, udisks/polkit,
-  микро­код и др.) включены в обновлённый процесс установки, но в текущую VM
-  ещё не установлены: для полной установки с исходниками нужно больше места.
-  Текущая VM: минимальный XFCE, Thunar, zram; установка пакетов — через
-  `install_xfce_vm_T430.sh` или переустановку с новым профилем.
+- На реальном T430 полные скрипты ещё не запускались (проверено в QEMU
+  с btrfs и UEFI).
 - В QEMU нет hwmon `thinkpad`, поэтому служба thinkfan пишет ошибку при старте
   виртуальной машины. На реальном T430 этот hwmon есть.
 - Hibernate отключён (swap только в RAM); suspend-to-RAM сохранён.
 - Драйвер NVIDIA 390.157 установлен, но в VM не используется (`VIDEO_CARDS=intel`).
+- Звук — PulseAudio, без PipeWire. Если Bluetooth-наушники работают только
+  с PipeWire (как на реальном T430), замените стек вручную:
+  `pipewire`, `wireplumber`, `pipewire-pulse` вместо `pulseaudio-daemon`.
 
 ---
 
@@ -112,13 +137,15 @@ Swap создаётся при загрузке в `/dev/zram0` (zram-init, zstd
 - Package policy: `@system` builds from source, the rest comes from binhost
 - Firmware: Intel Wi-Fi 6000 and Bluetooth BCM20702
 - Fan: `app-laptop/thinkfan`, `thinkpad_acpi fan_control=1`
-- Swap: zram in RAM via `sys-block/zram-init`; swapfile and swap partition removed
+- Swap: zram in RAM via `sys-block/zram-init` (runlevel `default`); swapfile and swap partition removed
 - Minimal XFCE: Xorg, dbus, elogind, xfce4-session, xfwm4,
   xfce4-panel, xfce4-settings, xfce4-appfinder, xfce4-terminal and Thunar;
-  started via `startx` as `user` (no LightDM)
+  login via LightDM (`lightdm-gtk-greeter`), fallback `startx` as `user`
+  (`.xinitrc` starts D-Bus, fixes `Failed to register: Timeout was reached`)
 - In the current VM zram is applied (swapfile removed, ~1.7 GiB free), CapsLock
   checked: off — LED 0, on — LED 1
 - Install process updated: `install_desktop_T430.sh` adds
+  LightDM + lightdm-gtk-greeter + linux-firmware,
   NetworkManager + nm-applet + wpa_supplicant + iw, BlueZ + Blueman
   (bluetooth-applet, bluetooth service), PulseAudio + alsa-utils +
   xfce4-pulseaudio-plugin + pavucontrol (no PipeWire), xfce4-xkb-plugin,
@@ -135,6 +162,12 @@ Swap создаётся при загрузке в `/dev/zram0` (zram-init, zstd
   @, @home, @snapshots, @var_log), swap zram only; installer supports
   ext4 and btrfs (`--fs=btrfs`)
 - Temporary user: `user` (password `gentoo`), root password `gentoo`
+- Live requirements: 8 GiB free on the live root; run `emerge-webrsync`, then
+  install `sys-fs/btrfs-progs`, `sys-fs/dosfstools`, `sys-apps/util-linux`.
+  If DNS does not work, stop `dhcpcd` and set `nameserver 10.0.2.3` and
+  `nameserver 1.1.1.1` in `/etc/resolv.conf`.
+- License for `sys-kernel/linux-firmware`: `linux-fw-redistributable`
+  (`package.license/T430_linux_firmware`)
 - `/etc/hostname` and profile: `chicagoist`; `user` is only the user name
 
 ### New files
@@ -156,41 +189,57 @@ Swap создаётся при загрузке в `/dev/zram0` (zram-init, zstd
 
 ### Tested virtual disk
 
-Only the existing disk was used:
+The full T430 install was done on the new btrfs disk:
 
-`vm-demo/vm/target-console-installed-2026-12-29.qcow2`
+`vm-demo/vm/t430-btrfs-2026-12-30.qcow2` (20 GiB)
 
-File `vm-demo/vm/target.qcow2` was not changed. Inside the image a state snapshot
-`working-xfce-2026-12-29` was created (qemu-img snapshot). The file SHA256 is in
-`vm-demo/vm/target-console-installed-2026-12-29.qcow2.sha256`
-(the sum is updated after image changes).
-
-Disk map of the current VM (MBR, one ext4 partition): `/dev/vda1`, 7 GiB,
-type 83 Linux, label `gentoo_root`, UUID `05095ea3-bde2-4ffe-b7b6-dba7abe4244f`.
-No ESP, no `/boot` and no swap partition. Fstab: only `/` (ext4, noatime).
-Swap is created at boot in `/dev/zram0` (zram-init, zstd, 50% RAM).
+Disk map (GPT UEFI): 512 MiB ESP + btrfs root with `@`, `@home`,
+`@snapshots`, `@var_log` subvolumes; swap is zram only (`zram-init`, zstd,
+50% RAM). The install ran `install_from_profile_T430.pl` (`--fs=btrfs`),
+`real-install-chroot_T430.sh` and `install_desktop_T430.sh`.
+The old disk `vm-demo/vm/target-console-installed-2026-12-29.qcow2`
+(minimal XFCE, MBR/ext4) was not changed; its SHA256 is in `.sha256`.
 
 ### Check in QEMU
 
-- Boot via GRUB, hostname `chicagoist`
-- Login `root/gentoo` and `user/gentoo`, run `startx`: XFCE desktop
-- Thunar starts from the panel menu, shows `/home/user`
-- CapsLock: off — LED 0, on — 1, off again — 0
-- zram: `/dev/zram0` 1.5 GiB, priority 100, zstd algorithm, `swapon --show`
-  shows only `/dev/zram0`; `/swapfile` removed
-- `qemu-img check` — no errors; about 1.7 GiB free
+- Boot via UEFI (OVMF): GRUB, kernel `6.1.196-gentoo-r1`,
+  `/boot/initramfs-6.1.196-gentoo-r1.img` (19 MiB) and `intel-uc.img` (29 MiB)
+- LightDM greeter: `user`, Russian locale, "Log In" button; password `gentoo`
+  matches `/etc/shadow`
+- Login `user/gentoo`: XFCE desktop — panel (Applications menu, terminal,
+  network, Bluetooth, volume, layout, battery, clock), dock, Vim wallpaper;
+  no `xfce4-settings` error dialog and no
+  `xfce4-session: Failed to register: Timeout was reached` line
+  (screenshot `vm-demo/vm/t430-xfce3.png`)
+- Install logs: `T430_DESKTOP_INSTALL_OK`, `T430_CONFIGURE_OK`,
+  `T430_REAL_INSTALL_OK`, `RESUME_ALL_OK`; 285 desktop packages
+  (22 from source, 255 from binhost), 56 helper packages
+- `qemu-img check` — no errors; about 6.8 GiB used
+
+### Fixed install errors
+
+- Moved Portage atoms: `dev-util/gdb` → `dev-debug/gdb`, `dev-util/strace`
+  → `dev-debug/strace`, `dev-util/cmake` → `dev-build/cmake`,
+  `dev-util/lsof` → `sys-process/lsof`; added atom checks `check_atoms` and
+  the validator `tools/gentoo-install-skills/scripts/check-package-atoms.pl`.
+- `sys-apps/dbus` without USE `X`: `/etc/X11/xinit/xinitrc.d/80-dbus` was
+  missing, the D-Bus session bus and XFCE settings failed. Added `dbus X`.
+- LightDM: Gentoo has no `lightdm-session`; added
+  `session-wrapper=/etc/lightdm/Xsession` to `/etc/lightdm/lightdm.conf`.
+- `/etc/T430-release`: empty `kernel=` now falls back to the version from
+  `/boot/vmlinuz-*`.
+- `real-install-chroot_T430.sh` writes `package.license/T430_linux_firmware`
+  itself.
 
 ### Limits
 
-- On a real T430 the scripts `install_from_profile_T430.pl` and
-  `real-install-chroot_T430.sh` have not been run yet.
-- Upgrade packages (NetworkManager, PulseAudio, power, udisks/polkit,
-  microcode, etc.) are included in the updated install process, but are not
-  installed in the current VM yet: a full install with source builds needs more space.
-  Current VM: minimal XFCE, Thunar, zram; install packages via
-  `install_xfce_vm_T430.sh` or reinstall with the new profile.
+- The full scripts have not been run on a real T430 yet (tested in QEMU
+  with btrfs and UEFI).
 - QEMU has no `thinkpad` hwmon, so the thinkfan service logs an error at
   VM start. A real T430 has this hwmon.
 - Hibernate is off (swap in RAM only); suspend-to-RAM is kept.
 - NVIDIA 390.157 driver is installed but not used in the VM (`VIDEO_CARDS=intel`).
+- Sound is PulseAudio, no PipeWire. If Bluetooth headphones work only with
+  PipeWire (as on the real T430), replace the stack manually:
+  `pipewire`, `wireplumber`, `pipewire-pulse` instead of `pulseaudio-daemon`.
 

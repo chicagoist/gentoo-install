@@ -4,10 +4,9 @@
 
 ## Инструкция для актуального процесса установки T430
 
-Старые варианты с полным Старые варианты с полным
-набором XFCE, LightDM, Firefox, LibreOffice, swapfile и отдельным swap-разделом
-удалены как не нужные и конфликтующие. Всё выполняется от root (`su -`, пароль
-`gentoo`).
+Старые варианты с полным набором XFCE, Firefox, LibreOffice, swapfile и
+отдельным swap-разделом удалены как не нужные и конфликтующие. Вход в XFCE
+теперь идёт через LightDM. Всё выполняется от root (`su -`, пароль `gentoo`).
 
 ## 1. Что входит в установку
 
@@ -18,7 +17,13 @@ BCM20702, thinkfan, X11-раскладка `us,de,ru` (`grp:rctrl_rshift_toggle`
 пользователь `user`.
 
 Минимальный XFCE и полезные пакеты (ставит `install_desktop_T430.sh`):
-- Xorg: `xorg-server`, `xinit`, `xauth`, `xf86-input-libinput`, `dbus`, `elogind`;
+- Xorg: `xorg-server`, `xinit`, `xauth`, `xf86-input-libinput`, `dbus` (с USE `X`,
+  `/etc/X11/xinit/xinitrc.d/80-dbus`), `elogind`;
+- вход: `x11-misc/lightdm` + `x11-misc/lightdm-gtk-greeter`, сервис
+  `display-manager` в `default`, сеанс XFCE; в `/etc/lightdm/lightdm.conf`
+  заданы `user-session=xfce` и `session-wrapper=/etc/lightdm/Xsession`
+  (в Gentoo нет `lightdm-session`); `startx` остаётся запасным
+  входом (`.xinitrc` запускает `dbus-launch --exit-with-session startxfce4`);
 - XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
   `xfce4-appfinder`, `xfce4-terminal`, `thunar` (с `udisks`, без корзины/exif/
   libnotify/pcre), `thunar-volman`, `tumbler`, `elementary-xfce-icon-theme`;
@@ -45,13 +50,15 @@ BCM20702, thinkfan, X11-раскладка `us,de,ru` (`grp:rctrl_rshift_toggle`
 Скриншот готового рабочего стола: [`../docs/images/t430-xfce-fastfetch.png`](../docs/images/t430-xfce-fastfetch.png).
 - питание/блокировка: `xfce4-power-manager`, `upower`,
   `xfce4-battery-plugin`, `xfce4-screensaver`;
+- прошивки: `sys-kernel/linux-firmware` (общий набор Wi-Fi, Bluetooth и GPU);
 - сервисы: `chrony`, `intel-microcode` (лицензия `intel-ucode`, `initramfs`),
-  `bluetooth`, `zram-init` (swap в ОЗУ вместо swapfile/swap-раздела).
+  `bluetooth`, `zram-init` в runlevel `default` (swap в ОЗУ вместо
+  swapfile/swap-раздела), `display-manager` в `default`.
 
 Удалено/отключено: `/swapfile`, `swap` в fstab и runlevel, отдельный swap-раздел,
 hibernate/resume, сервис `dhcpcd` в default (сеть теперь у NetworkManager),
 `sys-kernel/gentoo-kernel-bin` из world, старый `make.conf.T430_xfce`,
-LightDM, полный `xfce4-meta`, Firefox/LibreOffice, дублирующий PipeWire,
+полный `xfce4-meta`, Firefox/LibreOffice, дублирующий PipeWire,
 `ModemManager`/PPP/Bluetooth в NetworkManager.
 
 Файл USE-флагов: `/etc/portage/package.use/T430_xfce` (копия —
@@ -121,9 +128,11 @@ GPT, без separate `/boot` и без swap-раздела (swap — zram):
 Установщик поддерживает этот вариант: в профиле
 `vmdemo-profile_T430.json` укажите `"filesystem": {"root": "btrfs", "swap": "zram"}`
 или запустите `perl install_from_profile_T430.pl profile.json stage3.tar.xz --allow-vm --fs=btrfs`.
-Для ext4 используйте `root=ext4` (по умолчанию). В live-системе нужен
-`sys-fs/btrfs-progs`; в установленную систему его добавляет
-`real-install-chroot_T430.sh`.
+Для ext4 используйте `root=ext4` (по умолчанию). В live-системе нужны
+`sys-fs/btrfs-progs`, `sys-fs/dosfstools` и `sys-apps/util-linux`; если дерева
+Portage нет, сначала выполните `emerge-webrsync` (для него нужно не меньше
+8 GiB свободного места на корне live-системы). В установленную систему
+`btrfs-progs` добавляет `real-install-chroot_T430.sh`.
 
 Создать вручную (для справки):
 
@@ -158,7 +167,8 @@ algo0=zstd
 labl0=zram_swap
 ```
 
-Служба `zram-init` в runlevel `boot`, `swap` из runlevel удалена. На VM с 3 GiB
+Служба `zram-init` в runlevel `default` (как советует postinst пакета),
+`swap` из runlevel удалена. На VM с 3 GiB
 RAM проверено: `/dev/zram0` 1,5 GiB, приоритет 100, алгоритм zstd, swap
 подключается при загрузке. На реальном T430 с 16 GiB RAM будет 8 GiB.
 Проверка: `swapon --show`, `zramctl`, `cat /proc/swaps`.
@@ -186,11 +196,18 @@ sudo, microcode и GRUB.
 
 Скрипт собирает ядро 6.1, ставит NVIDIA 390.157, затем вызывает
 `install_desktop_T430.sh` и настраивает GRUB UEFI (включая `/boot/intel-uc.img`).
+Лицензия `linux-fw-redistributable` для `sys-kernel/linux-firmware` пишется в
+`/etc/portage/package.license/T430_linux_firmware` скриптом
+`configure_T430_chroot.sh`; вручную примите её так:
+`echo 'sys-kernel/linux-firmware linux-fw-redistributable' >> /etc/portage/package.license/T430_linux_firmware`.
 
 ## 5. Первый вход и проверка
 
-Вход: `user` / `gentoo`, затем `startx` (без LightDM; `.xinitrc` ->
-`exec startxfce4`). Root-пароль `gentoo`; смените оба пароля:
+Вход: в окне LightDM выберите `user` / `gentoo` — запустится XFCE.
+Запасной вход из консоли: `user` / `gentoo`, затем `startx` (`.xinitrc`
+запускает `dbus-launch --exit-with-session startxfce4`, поэтому ошибка
+`xfce4-session: Failed to register: Timeout was reached` не появляется).
+Root-пароль `gentoo`; смените оба пароля:
 `passwd root`, `passwd user`.
 
 На панели: меню, терминал, список окон, значки сети (`nm-applet`) и
@@ -242,9 +259,9 @@ Bluetooth (`blueman-applet`), громкость (`pavucontrol`), расклад
 ## ThinkPad T430: minimal Gentoo + XFCE image and upgrade (29.12.2026)
 
 Guide for the current T430 install process. Old variants with the full
-XFCE set, LightDM, Firefox, LibreOffice, swapfile and a separate swap partition
-were removed as unnecessary and conflicting. Everything runs as root (`su -`, password
-`gentoo`).
+XFCE set, Firefox, LibreOffice, swapfile and a separate swap partition
+were removed as unnecessary and conflicting. XFCE now starts through LightDM.
+Everything runs as root (`su -`, password `gentoo`).
 
 ### 1. What the install includes
 
@@ -256,6 +273,9 @@ user `user`.
 
 Minimal XFCE and useful packages (`install_desktop_T430.sh` installs them):
 - Xorg: `xorg-server`, `xinit`, `xauth`, `xf86-input-libinput`, `dbus`, `elogind`;
+- login: `x11-misc/lightdm` + `x11-misc/lightdm-gtk-greeter`, service
+  `display-manager` in `default`, XFCE session; `startx` stays as a fallback
+  (`.xinitrc` runs `dbus-launch --exit-with-session startxfce4`);
 - XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
   `xfce4-appfinder`, `xfce4-terminal`, `thunar` (with `udisks`, no trash/exif/
   libnotify/pcre), `thunar-volman`, `tumbler`, `elementary-xfce-icon-theme`;
@@ -282,13 +302,15 @@ Minimal XFCE and useful packages (`install_desktop_T430.sh` installs them):
 Screenshot of the ready desktop: [`../docs/images/t430-xfce-fastfetch.png`](../docs/images/t430-xfce-fastfetch.png).
 - power/locking: `xfce4-power-manager`, `upower`,
   `xfce4-battery-plugin`, `xfce4-screensaver`;
+- firmware: `sys-kernel/linux-firmware` (common Wi-Fi, Bluetooth and GPU set);
 - services: `chrony`, `intel-microcode` (license `intel-ucode`, `initramfs`),
-  `bluetooth`, `zram-init` (swap in RAM instead of swapfile/swap partition).
+  `bluetooth`, `zram-init` in runlevel `default` (swap in RAM instead of
+  swapfile/swap partition), `display-manager` in `default`.
 
 Removed/disabled: `/swapfile`, `swap` in fstab and runlevel, separate swap partition,
 hibernate/resume, `dhcpcd` service in default (network is NetworkManager now),
 `sys-kernel/gentoo-kernel-bin` from world, old `make.conf.T430_xfce`,
-LightDM, full `xfce4-meta`, Firefox/LibreOffice, duplicate PipeWire,
+full `xfce4-meta`, Firefox/LibreOffice, duplicate PipeWire,
 `ModemManager`/PPP/Bluetooth in NetworkManager.
 
 USE flags file: `/etc/portage/package.use/T430_xfce` (copy —
@@ -358,8 +380,10 @@ plus `subvol=@` for the root. Subvolume `@` is set as default:
 The installer supports this variant: in profile
 `vmdemo-profile_T430.json` set `"filesystem": {"root": "btrfs", "swap": "zram"}`
 or run `perl install_from_profile_T430.pl profile.json stage3.tar.xz --allow-vm --fs=btrfs`.
-For ext4 use `root=ext4` (default). The live system needs
-`sys-fs/btrfs-progs`; `real-install-chroot_T430.sh` adds it to the installed system.
+For ext4 use `root=ext4` (default). The live system needs `sys-fs/btrfs-progs`,
+`sys-fs/dosfstools` and `sys-apps/util-linux`; if there is no Portage tree, run
+`emerge-webrsync` first (it needs at least 8 GiB free on the live root).
+`real-install-chroot_T430.sh` adds `btrfs-progs` to the installed system.
 
 Manual setup (for reference):
 
@@ -394,7 +418,8 @@ algo0=zstd
 labl0=zram_swap
 ```
 
-`zram-init` service in runlevel `boot`, `swap` removed from the runlevel. On the VM with 3 GiB
+`zram-init` service in runlevel `default` (as the package post-install
+message advises), `swap` removed from the runlevel. On the VM with 3 GiB
 RAM checked: `/dev/zram0` 1.5 GiB, priority 100, zstd algorithm, swap
 connects at boot. On a real T430 with 16 GiB RAM it will be 8 GiB.
 Check: `swapon --show`, `zramctl`, `cat /proc/swaps`.
@@ -422,11 +447,18 @@ sudo, microcode and GRUB.
 
 The script builds kernel 6.1, installs NVIDIA 390.157, then calls
 `install_desktop_T430.sh` and sets up GRUB UEFI (including `/boot/intel-uc.img`).
+The license `linux-fw-redistributable` for `sys-kernel/linux-firmware` is written
+to `/etc/portage/package.license/T430_linux_firmware` by
+`configure_T430_chroot.sh`; to accept it manually run:
+`echo 'sys-kernel/linux-firmware linux-fw-redistributable' >> /etc/portage/package.license/T430_linux_firmware`.
 
 ### 5. First login and check
 
-Login: `user` / `gentoo`, then `startx` (no LightDM; `.xinitrc` ->
-`exec startxfce4`). Root password `gentoo`; change both passwords:
+Login: in the LightDM window choose `user` / `gentoo` — XFCE starts.
+Fallback console login: `user` / `gentoo`, then `startx` (`.xinitrc` runs
+`dbus-launch --exit-with-session startxfce4`, so the old
+`xfce4-session: Failed to register: Timeout was reached` error is fixed).
+Root password `gentoo`; change both passwords:
 `passwd root`, `passwd user`.
 
 The panel has: menu, terminal, window list, network icons (`nm-applet`) and

@@ -33,7 +33,10 @@
 - Шрифты: Ubuntu и Ubuntu Mono (`media-fonts/ubuntu-font-family`), предпочтение
   задано через `/etc/fonts/local.conf` и `xsettings.xml`.
 - XFCE минимальный: сессия, оконный менеджер, панель, настройки, appfinder,
-  терминал, Thunar; вход через `startx`, без LightDM. Готовая панель содержит
+  терминал, Thunar; вход через LightDM (`lightdm-gtk-greeter`, в конфиге
+  `session-wrapper=/etc/lightdm/Xsession`), запасной
+  вход — `startx`. `sys-apps/dbus` собирается с USE `X` (сессионная шина,
+  `/etc/X11/xinit/xinitrc.d/80-dbus`). Готовая панель содержит
   меню, терминал, окна, трей (`nm-applet`, `blueman-applet`), громкость,
   раскладку `us,de,ru`, батарею и часы.
 - Обои: `assets/T430/vim-cheatsheet.png` — список команд Vim на английском
@@ -42,8 +45,8 @@
 - `app-misc/fastfetch` с конфигом `/etc/fastfetch/config.jsonc`
   (`assets/T430/fastfetch.jsonc`, логотип Gentoo).
 - Базовые утилиты разработки: `dev-vcs/git`, `app-editors/vim`,
-  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
-  `dev-util/lsof`.
+  `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
+  `sys-process/lsof`.
 - SSH: `net-misc/openssh`, порт 44, `PermitRootLogin no`, пароль для `user`.
 - Firewall: `net-firewall/ufw`: входящие запрещены, исходящие разрешены
   (браузер, почта, торренты, мессенджеры, Zoom, etc.), открыт только SSH 44/tcp.
@@ -112,12 +115,16 @@ ls -l /dev/kvm
 - `sys-fs/dosfstools` для FAT32 ESP.
 - `sys-fs/btrfs-progs` — только для варианта btrfs.
 - `sys-apps/util-linux` (`lsblk`, `blkid`, `partx`, `blockdev`).
+- Если дерева Portage нет: `emerge-webrsync`, затем установить эти пакеты.
+  Для `emerge-webrsync` нужно не меньше 8 GiB свободного места на корне live-системы.
+- Если DNS не работает, остановите `dhcpcd` и задайте в `/etc/resolv.conf`
+  `nameserver 10.0.2.3` и `nameserver 1.1.1.1`.
 - Свободное место на целевом корне: 4–5 GiB (часть пакетов собирается из
   исходников). Для комфортной сборки лучше 10 GiB и больше.
 
 ### Свободное место на хосте
 
-Около 10 GiB на время сборки VM: `rootfs` (~2,4 GiB), временный raw 4–6 GiB,
+Около 12 GiB на время сборки VM: `rootfs` (~2,4 GiB), временный raw 6–8 GiB,
 `base.qcow2` (~2 GiB), `target.qcow2` (7 GiB, растёт по мере заполнения),
 архивы и кеш.
 
@@ -175,7 +182,10 @@ before you start.
 - Fonts: Ubuntu and Ubuntu Mono (`media-fonts/ubuntu-font-family`), preference
   set via `/etc/fonts/local.conf` and `xsettings.xml`.
 - Minimal XFCE: session, window manager, panel, settings, appfinder,
-  terminal, Thunar; login via `startx`, no LightDM. The ready panel has
+  terminal, Thunar; login via LightDM (`lightdm-gtk-greeter`, config has
+  `session-wrapper=/etc/lightdm/Xsession`), fallback
+  `startx`. `sys-apps/dbus` is built with USE `X` (session bus,
+  `/etc/X11/xinit/xinitrc.d/80-dbus`). The ready panel has
   menu, terminal, windows, tray (`nm-applet`, `blueman-applet`), volume,
   layout `us,de,ru`, battery and clock.
 - Wallpaper: `assets/T430/vim-cheatsheet.png` — English Vim commands
@@ -184,8 +194,8 @@ before you start.
 - `app-misc/fastfetch` with config `/etc/fastfetch/config.jsonc`
   (`assets/T430/fastfetch.jsonc`, Gentoo logo).
 - Base development tools: `dev-vcs/git`, `app-editors/vim`,
-  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
-  `dev-util/lsof`.
+  `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
+  `sys-process/lsof`.
 - SSH: `net-misc/openssh`, port 44, `PermitRootLogin no`, password for `user`.
 - Firewall: `net-firewall/ufw`: incoming denied, outgoing allowed
   (browser, mail, torrents, messengers, Zoom, etc.), only SSH 44/tcp is open.
@@ -254,12 +264,16 @@ You also need host kernel and modules for the live image. The scripts use
 - `sys-fs/dosfstools` for the FAT32 ESP.
 - `sys-fs/btrfs-progs` — only for the btrfs variant.
 - `sys-apps/util-linux` (`lsblk`, `blkid`, `partx`, `blockdev`).
+- If there is no Portage tree: run `emerge-webrsync`, then install these
+  packages. `emerge-webrsync` needs at least 8 GiB free on the live root.
+- If DNS does not work, stop `dhcpcd` and set `nameserver 10.0.2.3` and
+  `nameserver 1.1.1.1` in `/etc/resolv.conf`.
 - Free space on the target root: 4–5 GiB (some packages build from source).
   For comfortable builds use 10 GiB or more.
 
 #### Free space on the host
 
-About 10 GiB while building the VM: `rootfs` (~2.4 GiB), temporary raw 4–6 GiB,
+About 12 GiB while building the VM: `rootfs` (~2.4 GiB), temporary raw 6–8 GiB,
 `base.qcow2` (~2 GiB), `target.qcow2` (7 GiB, grows with use),
 archives and cache.
 

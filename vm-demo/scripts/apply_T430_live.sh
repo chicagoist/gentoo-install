@@ -10,7 +10,9 @@ step() { echo; echo "===========================================================
 die()  { echo "ERROR: $*"; echo "Log: $LOG"; exit 1; }
 
 step "T430: preparing network in live VM"
-printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+# Stop dhcpcd: it can rewrite resolv.conf and break DNS in the live VM.
+rc-service dhcpcd stop >/dev/null 2>&1 || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
 rc=0
 read -r -t 10 _x || rc=$?
 for i in $(seq 1 30); do

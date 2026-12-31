@@ -35,7 +35,7 @@ perl tools/gentoo-install-skills/scripts/fetch_gentoo_wiki.pl
 файл, не переписывая примеры.
 
 Затем можно автоматически сгенерировать полный установочный комплект
-(разметка, stage3, chroot, GRUB, минимальный XFCE без LightDM, панель с
+(разметка, stage3, chroot, GRUB, минимальный XFCE с LightDM, панель с
 виджетами сети/Bluetooth/звука/раскладки, шрифты Ubuntu, обои Vim, zram):
 
 ```sh
@@ -292,19 +292,19 @@ emerge --ask --getbinpkg --binpkg-respect-use=y \
   media-fonts/ubuntu-font-family \
   sys-auth/polkit sys-fs/udisks gnome-base/gvfs \
   app-admin/sudo sys-block/zram-init \
-  dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
-  dev-util/pkgconf dev-util/strace dev-util/lsof
+  dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+  dev-util/pkgconf dev-debug/strace sys-process/lsof
 ```
 
-Пакеты `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`,
-`dev-util/pkgconf`, `dev-util/strace` и `dev-util/lsof` входят в базовый
+Пакеты `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`, `dev-build/cmake`,
+`dev-util/pkgconf`, `dev-debug/strace` и `sys-process/lsof` входят в базовый
 набор утилит разработки. Для консольной системы без XFCE установите их
 отдельно:
 
 ```sh
 emerge --ask --getbinpkg --binpkg-respect-use=y \
-  dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
-  dev-util/pkgconf dev-util/strace dev-util/lsof
+  dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+  dev-util/pkgconf dev-debug/strace sys-process/lsof
 ```
 
 Если нужны Bluetooth и Bluetooth-аудио, включите USE `bluetooth` у
@@ -347,7 +347,7 @@ size0=$(awk '/^MemTotal:/ { m=int($2/1024/2); if (m>8192) m=8192; if (m<1024) m=
 algo0=zstd
 labl0=zram_swap
 EOF
-rc-update add zram-init boot
+rc-update add zram-init default
 ```
 
 Сервисы и пользователь:
@@ -421,8 +421,13 @@ findmnt /
 - `swapon --show` показывает `/dev/zram0` и не показывает файл или раздел;
 - корень смонтирован с нужными опциями.
 
-Если ставите XFCE, запускайте `.xinitrc` с `exec startxfce4` и входите
-через `startx` — без LightDM, как на T430.
+Если ставите XFCE, установите `x11-misc/lightdm` и
+`x11-misc/lightdm-gtk-greeter`, включите `display-manager` в `default` и
+`dbus` в `default`. Добавьте `sys-apps/dbus X` в `package.use` (даёт
+`/etc/X11/xinit/xinitrc.d/80-dbus` и автозапуск сессионной шины) и строку
+`session-wrapper=/etc/lightdm/Xsession` в `/etc/lightdm/lightdm.conf`
+(в Gentoo нет `lightdm-session`). Для входа через `startx` используйте
+`.xinitrc` с `exec dbus-launch --exit-with-session startxfce4` — как на T430.
 
 ## 7. Чем отличается от T430
 
@@ -474,7 +479,7 @@ Example ready profiles: `vmdemo-profile.json` (VM) and
 file and do not overwrite the examples.
 
 Then you can generate a full install bundle automatically
-(partitioning, stage3, chroot, GRUB, minimal XFCE without LightDM, panel with
+(partitioning, stage3, chroot, GRUB, minimal XFCE with LightDM, panel with
 network/Bluetooth/sound/layout widgets, Ubuntu fonts, Vim wallpapers, zram):
 
 ```sh
@@ -731,19 +736,19 @@ emerge --ask --getbinpkg --binpkg-respect-use=y \
   media-fonts/ubuntu-font-family \
   sys-auth/polkit sys-fs/udisks gnome-base/gvfs \
   app-admin/sudo sys-block/zram-init \
-  dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
-  dev-util/pkgconf dev-util/strace dev-util/lsof
+  dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+  dev-util/pkgconf dev-debug/strace sys-process/lsof
 ```
 
-The packages `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`,
-`dev-util/pkgconf`, `dev-util/strace` and `dev-util/lsof` are part of the base
+The packages `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`, `dev-build/cmake`,
+`dev-util/pkgconf`, `dev-debug/strace` and `sys-process/lsof` are part of the base
 development tools set. For a console system without XFCE install them
 separately:
 
 ```sh
 emerge --ask --getbinpkg --binpkg-respect-use=y \
-  dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
-  dev-util/pkgconf dev-util/strace dev-util/lsof
+  dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+  dev-util/pkgconf dev-debug/strace sys-process/lsof
 ```
 
 If you need Bluetooth and Bluetooth audio, enable USE `bluetooth` on
@@ -786,7 +791,7 @@ size0=$(awk '/^MemTotal:/ { m=int($2/1024/2); if (m>8192) m=8192; if (m<1024) m=
 algo0=zstd
 labl0=zram_swap
 EOF
-rc-update add zram-init boot
+rc-update add zram-init default
 ```
 
 Services and user:
@@ -860,8 +865,13 @@ Expected:
 - `swapon --show` shows `/dev/zram0` and no swapfile or swap partition;
 - root is mounted with the needed options.
 
-If you install XFCE, run `.xinitrc` with `exec startxfce4` and log in
-via `startx` — no LightDM, as on T430.
+If you install XFCE, install `x11-misc/lightdm` and
+`x11-misc/lightdm-gtk-greeter`, enable `display-manager` in `default` and
+`dbus` in `default`. Add `sys-apps/dbus X` to `package.use` (adds
+`/etc/X11/xinit/xinitrc.d/80-dbus` and session bus autolaunch) and the line
+`session-wrapper=/etc/lightdm/Xsession` to `/etc/lightdm/lightdm.conf`
+(Gentoo has no `lightdm-session`). For `startx` login use `.xinitrc` with
+`exec dbus-launch --exit-with-session startxfce4` — as on T430.
 
 ### 7. Differences from T430
 

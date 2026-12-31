@@ -52,12 +52,14 @@ echo
 [ -b /dev/vdb1 ] || die "target partition /dev/vdb1 not found"
 
 step "Waiting for network access"
+# Stop dhcpcd: it can rewrite resolv.conf and break DNS in the live VM.
+rc-service dhcpcd stop >/dev/null 2>&1 || true
 ok=0
 for _i in $(seq 1 30); do
     if perl -MIO::Socket::INET -e '$s=IO::Socket::INET->new(PeerHost=>"www.gentoo.org",PeerPort=>443,Proto=>"tcp",Timeout=>5); exit($s?0:1)'; then
         ok=1; break
     fi
-    printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+    printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
     sleep 1
 done
 [ "$ok" = 1 ] || die "no network access to www.gentoo.org"

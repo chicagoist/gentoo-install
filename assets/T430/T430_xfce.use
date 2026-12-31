@@ -2,6 +2,8 @@
 # Kept in sync with /etc/portage/package.use/T430_xfce written by
 # vm-demo/scripts/install_desktop_T430.sh.
 x11-base/xorg-server elogind udev xorg
+# X: installs xinitrc.d/80-dbus and enables X11 dbus autolaunch for XFCE sessions.
+sys-apps/dbus X
 media-libs/mesa X llvm opengl proprietary-codecs sysprof vulkan wayland zstd -debug -lm-sensors -opencl -test -unwind -vaapi -valgrind
 x11-libs/libdrm -doc -test -tools -udev -valgrind
 x11-drivers/xf86-input-libinput
@@ -55,3 +57,8 @@ net-wireless/blueman policykit pulseaudio nls -network -selinux
 app-crypt/gcr gtk
 sys-firmware/intel-microcode initramfs
 x11-drivers/nvidia-drivers -X
+# LightDM starts the XFCE session; the session bus is started first.
+x11-misc/lightdm X elogind gtk -qt6 -introspection -vala -audit -non-root -systemd
+x11-misc/lightdm-gtk-greeter -appindicator
+# Generic firmware tree for Wi-Fi, Bluetooth and GPU (kernel embeds T430 files).
+sys-kernel/linux-firmware -initramfs -dist-kernel -saveconfig

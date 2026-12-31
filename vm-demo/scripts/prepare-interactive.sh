@@ -45,11 +45,12 @@ chmod 0644 "$ROOT/root/.bash_profile"
 chmod 0755 "$ROOT/root/start-interactive.sh" "$ROOT/root/continue-real-install.sh" "$ROOT/root/real-install-chroot.sh"
 printf 'gentoo-live\n' > "$ROOT/etc/hostname"
 printf 'hostname="gentoo-live"\n' > "$ROOT/etc/conf.d/hostname"
-printf 'nameserver 10.0.2.3\n' > "$ROOT/etc/resolv.conf"
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > "$ROOT/etc/resolv.conf"
 
-echo "==> Rebuilding live image and fresh target disk"
+echo "==> Rebuilding live image (8 GiB) and fresh target disk"
+# 8 GiB: the live system needs space for emerge-webrsync and live tools.
 rm -f "$VM/base.img" "$VM/base.qcow2" "$VM/base.raw" "$VM/target.qcow2"
-fakeroot sh -c "chown -R 0:0 '$ROOT' && mke2fs -q -F -t ext4 -L gentoo-live -d '$ROOT' '$VM/base.raw' 4G"
+fakeroot sh -c "chown -R 0:0 '$ROOT' && mke2fs -q -F -t ext4 -L gentoo-live -d '$ROOT' '$VM/base.raw' 8G"
 qemu-img convert -f raw -O qcow2 -c "$VM/base.raw" "$VM/base.qcow2"
 rm -f "$VM/base.raw"
 qemu-img create -f qcow2 "$VM/target.qcow2" 7G >/dev/null

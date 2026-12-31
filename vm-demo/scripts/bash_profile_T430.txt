@@ -15,7 +15,9 @@ if [ -n "$IFACE" ]; then
     ip addr add 10.0.2.15/24 dev "$IFACE" 2>/dev/null || true
     ip route replace default via 10.0.2.2 2>/dev/null || true
 fi
-printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+# Stop dhcpcd: it can rewrite resolv.conf and break DNS in the live VM.
+rc-service dhcpcd stop >/dev/null 2>&1 || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
 if [ -t 0 ] && [ -x /root/apply_T430_live.sh ]; then
     bash /root/apply_T430_live.sh
 fi

@@ -55,7 +55,7 @@ cd /home/user/Documents/GentooWiKi_en
   Если у вас другая версия ядра, поправьте пути в `vm-demo/scripts/run-interactive.sh`
   и `vm-demo/scripts/run-demo.sh` (см. раздел 10).
 - Свободное место на разделе с проектом: около 10 ГБ на время сборки
-  (rootfs ~2,4 ГБ, временный raw-образ 4 ГБ, live-образ ~0,85 ГБ,
+  (rootfs ~2,4 ГБ, временный raw-образ 8 ГБ, live-образ ~2 ГБ,
   target ~6 ГБ, архив ~2 ГБ). После сборки временный raw удаляется.
 - Модули ядра хоста `/lib/modules/6.1.0-16-amd64` должны существовать:
   скрипт копирует их в live-образ для сети virtio.
@@ -145,7 +145,7 @@ sh vm-demo/scripts/prepare-rootfs.sh
 ```
 
 Скрипт распакует stage3, скопирует проект, wiki, stage3-архив внутрь rootfs и
-сделает `vm-demo/vm/base.img` (6 ГиБ, для автоматического демо). Это занимает
+сделает `vm-demo/vm/base.img` (8 ГиБ, для автоматического демо). Это занимает
 несколько минут.
 
 Затем соберите загрузочный live-образ `base.qcow2` и свежий `target.qcow2`:
@@ -423,11 +423,12 @@ sh vm-demo/scripts/run-demo.sh
 | QEMU не стартует, нет файла ядра | В `run-interactive.sh` указан `/boot/vmlinuz-6.1.0-16-amd64`. Если у вас другое ядро, исправьте путь к `vmlinuz` и `initrd` в скрипте. |
 | В окне нет вопросов, пустой экран | Подождите 10–20 секунд: идёт подготовка сети и сбор фактов. Проверьте `vm-demo/vm/interactive-qemu.log`. |
 | Нет сети в live-VM | Проверьте в QEMU, что есть `-netdev user,id=n0 -device virtio-net-pci,netdev=n0`; DNS `10.0.2.3`; интернет хоста должен работать. |
-| `emerge-webrsync` или `emerge` не может скачать | Проверьте интернет хоста, время и DNS. В live-VM повторите `printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf` и проверьте `ping -c1 distfiles.gentoo.org`. |
+| `emerge-webrsync` или `emerge` не может скачать | Проверьте интернет хоста, время и DNS. Остановите `dhcpcd`: `rc-service dhcpcd stop`, затем повторите `printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf` и проверьте `ping -c1 distfiles.gentoo.org`. |
+| `No space left on device` в live-VM при `emerge-webrsync` | Live-образ должен быть не меньше 8 GiB. Пересоберите его: `prepare-interactive.sh` или `prepare-interactive_T430.sh`. |
 | Пароль не виден при вводе | Так и должно быть: ввод пароля скрыт. Введите его два раза одинаково. |
 | `PORTAGE_BINHOST ... Unset` | Нормально при `binrepos.conf`. Проверяйте `Binary Repositories:` и `[binary]` в `emerge -pv -g`. |
 | В `emerge --info` пусто после `sed` | После строки `Binary Repositories:` Portage печатает пустую строку. Используйте `emerge --info \| grep -A9 'Binary Repositories:'`. |
-| Не хватает места на хосте | Удалите старые архивы или временные файлы. `prepare-interactive.sh` создаёт временный `base.raw` 4 GiB и сам удаляет его после сборки. |
+| Не хватает места на хосте | Удалите старые архивы или временные файлы. `prepare-interactive.sh` создаёт временный `base.raw` 8 GiB и сам удаляет его после сборки. |
 | Вопрос про Desktop environment | Для консоли обязательно выберите `console`. Иначе будет предложен рабочий стол и другие вопросы. |
 
 ## 9. Проверка скриптов после изменений
@@ -515,7 +516,7 @@ others) are not installed.
   If your kernel version is different, change the paths in `vm-demo/scripts/run-interactive.sh`
   and `vm-demo/scripts/run-demo.sh` (see section 10).
 - Free space on the project partition: about 10 GB while building
-  (rootfs ~2.4 GB, temporary raw 4 GB, live image ~0.85 GB,
+  (rootfs ~2.4 GB, temporary raw 8 GB, live image ~2 GB,
   target ~6 GB, archive ~2 GB). The temporary raw is deleted after the build.
 - Host modules `/lib/modules/6.1.0-16-amd64` must exist:
   the script copies them into the live image for virtio network.
@@ -604,7 +605,7 @@ sh vm-demo/scripts/prepare-rootfs.sh
 ```
 
 The script unpacks stage3, copies the project, wiki, stage3 archive into rootfs and
-makes `vm-demo/vm/base.img` (6 GiB, for the automatic demo). It takes a few minutes.
+makes `vm-demo/vm/base.img` (8 GiB, for the automatic demo). It takes a few minutes.
 
 Then build the bootable live image `base.qcow2` and a fresh `target.qcow2`:
 
@@ -881,11 +882,12 @@ Common problems:
 | QEMU does not start, kernel file missing | `run-interactive.sh` uses `/boot/vmlinuz-6.1.0-16-amd64`. If you have another kernel, fix the `vmlinuz` and `initrd` paths in the script. |
 | No questions in the window, blank screen | Wait 10–20 seconds: network setup and fact collection run. Check `vm-demo/vm/interactive-qemu.log`. |
 | No network in the live VM | Check in QEMU that `-netdev user,id=n0 -device virtio-net-pci,netdev=n0` is present; DNS `10.0.2.3`; host internet must work. |
-| `emerge-webrsync` or `emerge` cannot download | Check host internet, time and DNS. In the live VM repeat `printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf` and check `ping -c1 distfiles.gentoo.org`. |
+| `emerge-webrsync` or `emerge` cannot download | Check host internet, time and DNS. Stop `dhcpcd`: `rc-service dhcpcd stop`, then repeat `printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf` and check `ping -c1 distfiles.gentoo.org`. |
+| `No space left on device` in the live VM during `emerge-webrsync` | The live image must be at least 8 GiB. Rebuild it: `prepare-interactive.sh` or `prepare-interactive_T430.sh`. |
 | Password is not visible while typing | This is normal: password input is hidden. Type it twice the same. |
 | `PORTAGE_BINHOST ... Unset` | Normal with `binrepos.conf`. Check `Binary Repositories:` and `[binary]` in `emerge -pv -g`. |
 | `emerge --info` empty after `sed` | After `Binary Repositories:` Portage prints a blank line. Use `emerge --info \| grep -A9 'Binary Repositories:'`. |
-| Host disk space low | Delete old archives or temporary files. `prepare-interactive.sh` creates a temporary `base.raw` 4 GiB and deletes it after build. |
+| Host disk space low | Delete old archives or temporary files. `prepare-interactive.sh` creates a temporary `base.raw` 8 GiB and deletes it after build. |
 | Question about Desktop environment | For console always choose `console`. Otherwise a desktop and other questions are offered. |
 
 ### 9. Check scripts after changes

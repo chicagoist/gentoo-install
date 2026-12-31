@@ -11,6 +11,36 @@ step() { echo; echo "### $*"; }
 warn() { echo "WARN: $*"; }
 die()  { echo "ERROR: $*"; exit 1; }
 
+# Fail fast if a hardcoded package atom is missing or moved to another
+# category in the current Portage tree (for example when upstream moves a package to a new category).
+check_atoms() {
+    REPO=/var/db/repos/gentoo
+    [ -d "$REPO" ] || { warn "Portage tree not found; atom check skipped"; return 0; }
+    local bad="" a c p alt
+    for a in "$@"; do
+        case "$a" in *'*'*|'$'*) continue ;; esac
+        a="${a##*[<>=~]}"
+        c="${a%%/*}"; p="${a#*/}"
+        p="${p%%:*}"
+        while printf '%s' "$p" | grep -qE -- '-[0-9][^-]*$'; do
+            p=$(printf '%s' "$p" | sed -E 's/-[0-9][^-]*$//')
+        done
+        [ -d "$REPO/$c/$p" ] && continue
+        bad="$bad $a"
+        alt=$(find "$REPO" -maxdepth 2 -type d -name "$p" 2>/dev/null | sed "s|^$REPO/||" | tr '\n' ' ')
+        if [ -n "$alt" ]; then
+            echo "ERROR: package atom '$a' is not found. Correct atom: $alt" >&2
+        else
+            echo "ERROR: package atom '$a' is not found in the Portage tree" >&2
+        fi
+    done
+    if [ -n "$bad" ]; then
+        echo "ERROR: invalid package atoms:$bad" >&2
+        return 1
+    fi
+    echo "Package atoms OK ($# checked)"
+}
+
 [ -f /etc/portage/make.conf ] || die "not inside the target Gentoo system"
 [ -d /etc ] || die "no /etc"
 
@@ -159,6 +189,10 @@ EOF
 cat > /etc/portage/package.license/T430_nvidia_390.conf <<'EOF'
 x11-drivers/nvidia-drivers NVIDIA-r2
 EOF
+cat > /etc/portage/package.license/T430_linux_firmware <<'EOF'
+# Generic firmware tree: redistribute license must be accepted explicitly.
+sys-kernel/linux-firmware linux-fw-redistributable
+EOF
 # Console-only driver: no X integration, no nvidia-settings/gtk tools.
 cat > /etc/portage/package.use/T430_nvidia_console <<'EOF'
 x11-drivers/nvidia-drivers -X -tools
@@ -191,6 +225,9 @@ for k in "$PAYLOAD"/vmlinuz-*; do
     [ -f "$PAYLOAD/System.map-$KVER" ] && cp -f "$PAYLOAD/System.map-$KVER" "/boot/System.map-$KVER"
     break
 done
+if [ -z "$KVER" ]; then
+    KVER=$(ls /boot/vmlinuz-* 2>/dev/null | head -n1 | sed 's|.*/vmlinuz-||')
+fi
 if [ -n "$KVER" ]; then
     # Free space: remove the old distribution kernel files.
     rm -f /boot/vmlinuz-6.18* /boot/initramfs-6.18* /boot/config-6.18* /boot/System.map-6.18*
@@ -259,9 +296,12 @@ if ! command -v git >/dev/null 2>&1 || ! command -v vim >/dev/null 2>&1 || \
    ! command -v pkg-config >/dev/null 2>&1 || ! command -v strace >/dev/null 2>&1 || \
    ! command -v lsof >/dev/null 2>&1; then
     echo "Installing development tools from binhost ..."
-    emerge --noreplace --getbinpkg --binpkg-respect-use=y \
-        dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
-        dev-util/pkgconf dev-util/strace dev-util/lsof || warn "development tools install failed"
+    if check_atoms dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+        dev-util/pkgconf dev-debug/strace sys-process/lsof; then
+        emerge --noreplace --getbinpkg --binpkg-respect-use=y \
+            dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+            dev-util/pkgconf dev-debug/strace sys-process/lsof || warn "development tools install failed"
+    fi
 fi
 
 step "T430: packages required for font, fan control and zram"
@@ -297,7 +337,13 @@ if ! id user >/dev/null 2>&1; then
     HASH=$(printf '%s' gentoo | openssl passwd -6 -salt "$SALT" -stdin 2>/dev/null)
     case "$HASH" in \$6\$*) usermod -p "$HASH" user ;; esac
 fi
-[ -f /home/user/.xinitrc ] || printf 'exec startxfce4\n' > /home/user/.xinitrc
+cat > /home/user/.xinitrc <<'EOF'
+# startx fallback: start the session bus before XFCE (LightDM is the default).
+if command -v dbus-launch >/dev/null 2>&1; then
+    exec dbus-launch --exit-with-session startxfce4
+fi
+exec startxfce4
+EOF
 if id user >/dev/null 2>&1; then chown user:user /home/user/.xinitrc 2>/dev/null || true; fi
 
 step "T430: zram swap instead of swapfile"
@@ -322,10 +368,12 @@ algo0=zstd
 labl0=zram_swap
 EOF
 rc-update del swap boot >/dev/null 2>&1 || true
-rc-update add zram-init boot >/dev/null 2>&1 || true
+# zram-init post-install message: add it to the default runlevel.
+rc-update add zram-init default >/dev/null 2>&1 || true
+rc-update del zram-init boot >/dev/null 2>&1 || true
 
 step "T430: OpenRC services"
-for pair in "keymaps boot" "hostname boot" "consolefont boot" "local default" "thinkfan default"; do
+for pair in "keymaps boot" "hostname boot" "consolefont boot" "dbus default" "elogind boot" "local default" "thinkfan default"; do
     set -- $pair
     svc=$1; runlevel=$2
     [ -x "/etc/init.d/$svc" ] && rc-update add "$svc" "$runlevel" >/dev/null 2>&1 || true
@@ -354,6 +402,8 @@ swap=zram
 bluetooth=bluez+blueman
 fonts=ubuntu-font-family
 panel=ready-xfce4-panel-pavucontrol+blueman+nm-applet+xkb+battery+clock
+display_manager=lightdm
+zram_runlevel=default
 wallpaper=/usr/share/backgrounds/T430/vim-cheatsheet.png
 binhost=https://distfiles.gentoo.org/releases/amd64/binpackages/23.0/x86-64
 EOF
@@ -378,6 +428,6 @@ cat /etc/T430-release
 echo "--- locale"; locale 2>/dev/null | head -3 || true
 echo "--- make.conf"; tail -n 20 /etc/portage/make.conf
 echo "--- fstab"; cat /etc/fstab
-echo "--- enabled services"; rc-update show 2>/dev/null | grep -E 'keymaps|hostname|zram-init|consolefont|thinkfan|local|dbus|elogind|polkitd|NetworkManager|bluetooth|chronyd' || true
+echo "--- enabled services"; rc-update show 2>/dev/null | grep -E 'keymaps|hostname|zram-init|consolefont|thinkfan|local|dbus|elogind|polkitd|display-manager|NetworkManager|bluetooth|chronyd' || true
 sync
 echo "T430_CONFIGURE_OK"

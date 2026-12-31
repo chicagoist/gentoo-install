@@ -31,8 +31,8 @@
   (или архив репозитория).
 
 Базовые пакеты во всех сценариях включают утилиты разработки:
-`dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`,
-`dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
+`dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`, `dev-build/cmake`,
+`dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`.
 
 ## 1. Скачать образ Gentoo и stage3 (для всех сценариев)
 
@@ -157,16 +157,19 @@ zram и утилиты разработки.
 - Язык и часовой пояс: ru_RU.UTF-8, Europe/Berlin
 - Сеть: virtio-net, NetworkManager
 - Видео: виртуальный адаптер QEMU; VIDEO_CARDS="intel", драйвер modesetting
-- Рабочий стол: минимальный XFCE без LightDM (вход через startx),
-  панель с доком и виджетами, шрифты Ubuntu, обои Vim (английские по
-  умолчанию, русские по gentoo-set-wallpaper ru), fastfetch.
+- Рабочий стол: минимальный XFCE с LightDM (вход через `lightdm-gtk-greeter`,
+  `session-wrapper=/etc/lightdm/Xsession` и `sys-apps/dbus X` — обязательно,
+  иначе сессия XFCE не стартует; запасной вход — `startx` с `dbus-launch`),
+  панель с доком и виджетами,
+  шрифты Ubuntu, обои Vim (английские по умолчанию, русские по
+  gentoo-set-wallpaper ru), fastfetch.
 - SSH: openssh, порт 44, PermitRootLogin no, PasswordAuthentication yes.
 - Firewall: UFW, входящие запрещены, исходящие разрешены, открыт только
   44/tcp.
 - Swap: только zram (zram-init, zstd, 50% RAM, 1024–8192 MiB), без
   swap-раздела и swapfile.
-- Базовые утилиты разработки: dev-vcs/git, app-editors/vim, dev-util/gdb,
-  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+- Базовые утилиты разработки: dev-vcs/git, app-editors/vim, dev-debug/gdb,
+  dev-build/cmake, dev-util/pkgconf, dev-debug/strace, sys-process/lsof.
 
 Обязательно используй все навыки из репозитория:
 1. Сбор информации — навык gentoo-prepare-data
@@ -212,8 +215,8 @@ zram и утилиты разработки.
      проверки из docs/verification.md:
      hostname, /etc/os-release, locale, timezone, uname -r;
      lsblk, /etc/fstab без swap, swapon --show/zramctl (только zram);
-     startx, панель XFCE с доком и виджетами, обои Vim без значков
-     рабочего стола, fastfetch;
+     LightDM и вход в XFCE, панель XFCE с доком и виджетами, обои Vim без
+     значков рабочего стола, fastfetch;
      Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet, pavucontrol,
      xfce4-xkb-plugin, шрифты Ubuntu;
      git --version, vim --version, gdb --version, cmake --version,
@@ -250,8 +253,8 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
   -vga std
 ```
 
-Войдите как `user` / `gentoo`, затем выполните `startx`. Подробный чек-лист
-— в [verification.md](verification.md).
+Войдите как `user` / `gentoo` в окне LightDM — запустится XFCE. Запасной
+вход: `startx` из консоли. Подробный чек-лист — в [verification.md](verification.md).
 
 Если нужно повторить именно стенд репозитория с двумя дисками
 `base.qcow2` и `target.qcow2`, используйте [install-vm.md](install-vm.md) и
@@ -295,10 +298,17 @@ scp ~/gentoo-install/assets/T430/NVIDIA-Linux-x86_64-390.157.run \
 5. В live-системе установите недостающие инструменты:
 
 ```sh
+# Если дерева Portage нет (минимальный stage3):
+emerge-webrsync
 emerge --ask dev-perl/App-cpanminus sys-fs/dosfstools sys-apps/util-linux
 # только для btrfs:
 emerge --ask sys-fs/btrfs-progs
 ```
+
+Для `emerge-webrsync` нужно не меньше 8 GiB свободного места на корне
+live-системы. Если скачивание не работает из-за DNS, остановите `dhcpcd`
+(`rc-service dhcpcd stop`) и задайте в `/etc/resolv.conf` строки
+`nameserver 10.0.2.3` и `nameserver 1.1.1.1`.
 
 Профиль T430: `vmdemo-profile_T430.json`. Ядро закреплено на
 `~sys-kernel/gentoo-sources-6.1.196`, драйвер NVIDIA — 390.157 из локального
@@ -323,16 +333,19 @@ T430. Работай самостоятельно, выполняй команд
 - Hostname: chicagoist
 - Язык и часовой пояс: ru_RU.UTF-8, Europe/Berlin
 - Сеть: NetworkManager, Wi-Fi/Ethernet
-- Рабочий стол: минимальный XFCE без LightDM (вход через startx),
-  панель с доком и виджетами, шрифты Ubuntu, обои Vim (английские по
-  умолчанию, русские по T430-set-wallpaper ru), fastfetch.
+- Рабочий стол: минимальный XFCE с LightDM (вход через `lightdm-gtk-greeter`,
+  `session-wrapper=/etc/lightdm/Xsession` и `sys-apps/dbus X` — обязательно,
+  иначе сессия XFCE не стартует; запасной вход — `startx` с `dbus-launch`),
+  панель с доком и виджетами,
+  шрифты Ubuntu, обои Vim (английские по умолчанию, русские по
+  T430-set-wallpaper ru), fastfetch.
 - SSH: openssh, порт 44, PermitRootLogin no, PasswordAuthentication yes.
 - Firewall: UFW, входящие запрещены, исходящие разрешены, открыт только
   44/tcp.
 - Swap: только zram (zram-init, zstd, 50% RAM, 1024–8192 MiB), без
   swap-раздела и swapfile.
-- Базовые утилиты разработки: dev-vcs/git, app-editors/vim, dev-util/gdb,
-  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+- Базовые утилиты разработки: dev-vcs/git, app-editors/vim, dev-debug/gdb,
+  dev-build/cmake, dev-util/pkgconf, dev-debug/strace, sys-process/lsof.
 
 Обязательно используй все навыки из репозитория:
 1. Сбор информации — навык gentoo-prepare-data
@@ -379,8 +392,8 @@ T430. Работай самостоятельно, выполняй команд
      проверки из docs/verification.md:
      hostname, /etc/os-release, locale, timezone, uname -r (ядро 6.1.196);
      lsblk, /etc/fstab без swap, swapon --show/zramctl (только zram);
-     startx, панель XFCE с доком и виджетами, обои Vim без значков
-     рабочего стола, fastfetch;
+     LightDM и вход в XFCE, панель XFCE с доком и виджетами, обои Vim без
+     значков рабочего стола, fastfetch;
      Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet, pavucontrol,
      xfce4-xkb-plugin, шрифты Ubuntu;
      git --version, vim --version, gdb --version, cmake --version,
@@ -406,7 +419,8 @@ T430. Работай самостоятельно, выполняй команд
 ```
 
 После установки выньте USB и загрузитесь с диска Gentoo. В меню GRUB
-нажмите Enter. Войдите как `user` / `gentoo` и запустите `startx`.
+нажмите Enter. Войдите как `user` / `gentoo` в окне LightDM (запасной
+вход — `startx` из консоли).
 
 ## 4. Пример C. Установка на любой другой компьютер
 
@@ -444,12 +458,18 @@ scp ~/gentoo-ai/stage3/stage3-amd64-openrc-*.tar.xz root@<IP-ПК>:/root/
 5. В live-системе установите `cpanm` и инструменты для разметки:
 
 ```sh
+# Если дерева Portage нет (минимальный stage3):
+emerge-webrsync
 emerge --ask dev-perl/App-cpanminus sys-fs/dosfstools sys-apps/util-linux
 # только для btrfs:
 emerge --ask sys-fs/btrfs-progs
 # только для xfs:
 emerge --ask sys-fs/xfsprogs
 ```
+
+Для `emerge-webrsync` нужно не меньше 8 GiB свободного места на корне
+live-системы. Если DNS не работает, остановите `dhcpcd` и задайте в
+`/etc/resolv.conf` `nameserver 10.0.2.3` и `nameserver 1.1.1.1`.
 
 6. Определите имя целевого диска и передайте его агенту:
 
@@ -479,7 +499,7 @@ amd64-компьютер. Работай самостоятельно, выпо�
 - Сеть: NetworkManager, [Ethernet и/или Wi-Fi]
 - Видео: [amd64 gpu: intel, amdgpu, nouveau или nvidia; укажи VIDEO_CARDS]
 - Рабочий стол: [xfce или console]; для xfce — минимальный XFCE без
-  LightDM (вход через startx), панель с доком и виджетами, шрифты Ubuntu,
+  LightDM (вход через lightdm-gtk-greeter), панель с доком и виджетами, шрифты Ubuntu,
   обои Vim, fastfetch.
 - SSH: openssh, порт 44, PermitRootLogin no, PasswordAuthentication yes.
 - Firewall: UFW, входящие запрещены, исходящие разрешены, открыт только
@@ -490,8 +510,8 @@ amd64-компьютер. Работай самостоятельно, выпо�
   для этого компьютера (Wi-Fi/Bluetooth firmware, microcode Intel или AMD,
   видеодрайвер). Не ставь thinkfan, NVIDIA 390.157 и T430-прошивки без
   подтверждения.
-- Базовые утилиты разработки: dev-vcs/git, app-editors/vim, dev-util/gdb,
-  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+- Базовые утилиты разработки: dev-vcs/git, app-editors/vim, dev-debug/gdb,
+  dev-build/cmake, dev-util/pkgconf, dev-debug/strace, sys-process/lsof.
 
 Обязательно используй все навыки из репозитория:
 1. Сбор информации — навык gentoo-prepare-data
@@ -540,7 +560,7 @@ amd64-компьютер. Работай самостоятельно, выпо�
      lsblk, /etc/fstab без swap, swapon --show/zramctl (только zram);
      git --version, vim --version, gdb --version, cmake --version,
      pkg-config --version, strace --version, lsof -v;
-     если выбран XFCE: startx, панель с доком и виджетами, обои Vim,
+     если выбран XFCE: LightDM и вход в XFCE, панель с доком и виджетами, обои Vim,
      fastfetch, Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet,
      pavucontrol, xfce4-xkb-plugin, шрифты Ubuntu;
      rc-service sshd status, ss -ltn | grep ':44 ',
@@ -576,6 +596,13 @@ amd64-компьютер. Работай самостоятельно, выпо�
 ошибку, передайте ему текст ошибки и укажите, что нужно исправить; после
 исправления попросите повторить проверку и продолжить с того же этапа.
 
+Агент должен проверять атомы пакетов перед установкой и после правки
+списков пакетов или документации:
+`perl tools/gentoo-install-skills/scripts/check-package-atoms.pl --online README.md docs/*.md vm-demo/scripts/*.sh`.
+Пакеты иногда переезжают в другие категории Portage (например, gdb сейчас
+`dev-debug/gdb`, cmake — `dev-build/cmake`, lsof — `sys-process/lsof`).
+Сами установочные скрипты тоже проверяют атомы (`check_atoms`) до `emerge`.
+
 ---
 
 ## Gentoo install with an AI agent
@@ -607,8 +634,8 @@ explicit confirmation of the target disk from the user before formatting.
   (or the repository archive).
 
 Base packages in all scenarios include development tools:
-`dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`,
-`dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
+`dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`, `dev-build/cmake`,
+`dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`.
 
 ### 1. Download the Gentoo image and stage3 (all scenarios)
 
@@ -739,8 +766,8 @@ Input:
 - Firewall: UFW, incoming denied, outgoing allowed, only 44/tcp open.
 - Swap: zram only (zram-init, zstd, 50% RAM, 1024–8192 MiB), no
   swap partition and no swapfile.
-- Base development tools: dev-vcs/git, app-editors/vim, dev-util/gdb,
-  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+- Base development tools: dev-vcs/git, app-editors/vim, dev-debug/gdb,
+  dev-build/cmake, dev-util/pkgconf, dev-debug/strace, sys-process/lsof.
 
 You must use all skills from the repository:
 1. Collect information — skill gentoo-prepare-data
@@ -786,8 +813,8 @@ You must use all skills from the repository:
      docs/verification.md:
      hostname, /etc/os-release, locale, timezone, uname -r;
      lsblk, /etc/fstab without swap, swapon --show/zramctl (zram only);
-     startx, XFCE panel with dock and widgets, Vim wallpaper without desktop
-     icons, fastfetch;
+     LightDM and XFCE login, XFCE panel with dock and widgets, Vim wallpaper
+     without desktop icons, fastfetch;
      Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet, pavucontrol,
      xfce4-xkb-plugin, Ubuntu fonts;
      git --version, vim --version, gdb --version, cmake --version,
@@ -823,8 +850,8 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
   -vga std
 ```
 
-Log in as `user` / `gentoo`, then run `startx`. Full checklist
-— in [verification.md](verification.md).
+Log in as `user` / `gentoo` in the LightDM window (fallback: `startx` from
+the console). Full checklist — in [verification.md](verification.md).
 
 If you need to repeat the repository stand with two disks
 `base.qcow2` and `target.qcow2`, use [install-vm.md](install-vm.md) and
@@ -868,10 +895,16 @@ scp ~/gentoo-install/assets/T430/NVIDIA-Linux-x86_64-390.157.run \
 5. In the live system install missing tools:
 
 ```sh
+# If there is no Portage tree (minimal stage3):
+emerge-webrsync
 emerge --ask dev-perl/App-cpanminus sys-fs/dosfstools sys-apps/util-linux
 # btrfs only:
 emerge --ask sys-fs/btrfs-progs
 ```
+
+`emerge-webrsync` needs at least 8 GiB free on the live root. If the download
+fails because of DNS, stop `dhcpcd` (`rc-service dhcpcd stop`) and set
+`nameserver 10.0.2.3` and `nameserver 1.1.1.1` in `/etc/resolv.conf`.
 
 T430 profile: `vmdemo-profile_T430.json`. Kernel is pinned to
 `~sys-kernel/gentoo-sources-6.1.196`, NVIDIA driver — 390.157 from a local
@@ -903,8 +936,8 @@ Input:
 - Firewall: UFW, incoming denied, outgoing allowed, only 44/tcp open.
 - Swap: zram only (zram-init, zstd, 50% RAM, 1024–8192 MiB), no
   swap partition and no swapfile.
-- Base development tools: dev-vcs/git, app-editors/vim, dev-util/gdb,
-  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+- Base development tools: dev-vcs/git, app-editors/vim, dev-debug/gdb,
+  dev-build/cmake, dev-util/pkgconf, dev-debug/strace, sys-process/lsof.
 
 You must use all skills from the repository:
 1. Collect information — skill gentoo-prepare-data
@@ -951,8 +984,8 @@ You must use all skills from the repository:
      docs/verification.md:
      hostname, /etc/os-release, locale, timezone, uname -r (kernel 6.1.196);
      lsblk, /etc/fstab without swap, swapon --show/zramctl (zram only);
-     startx, XFCE panel with dock and widgets, Vim wallpaper without desktop
-     icons, fastfetch;
+     LightDM and XFCE login, XFCE panel with dock and widgets, Vim wallpaper
+     without desktop icons, fastfetch;
      Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet, pavucontrol,
      xfce4-xkb-plugin, Ubuntu fonts;
      git --version, vim --version, gdb --version, cmake --version,
@@ -977,7 +1010,8 @@ Limits:
 ```
 
 After install remove the USB drive and boot from the Gentoo disk. Press Enter
-in the GRUB menu. Log in as `user` / `gentoo` and run `startx`.
+in the GRUB menu. Log in as `user` / `gentoo` in the LightDM window (fallback:
+`startx` from the console).
 
 ### 4. Example C. Install on any other computer
 
@@ -1015,12 +1049,18 @@ scp ~/gentoo-ai/stage3/stage3-amd64-openrc-*.tar.xz root@<PC-IP>:/root/
 5. In the live system install `cpanm` and partitioning tools:
 
 ```sh
+# If there is no Portage tree (minimal stage3):
+emerge-webrsync
 emerge --ask dev-perl/App-cpanminus sys-fs/dosfstools sys-apps/util-linux
 # btrfs only:
 emerge --ask sys-fs/btrfs-progs
 # xfs only:
 emerge --ask sys-fs/xfsprogs
 ```
+
+`emerge-webrsync` needs at least 8 GiB free on the live root. If DNS does not
+work, stop `dhcpcd` and set `nameserver 10.0.2.3` and `nameserver 1.1.1.1` in
+`/etc/resolv.conf`.
 
 6. Find the target disk name and give it to the agent:
 
@@ -1050,7 +1090,7 @@ Input:
 - Network: NetworkManager, [Ethernet and/or Wi-Fi]
 - Video: [amd64 GPU: intel, amdgpu, nouveau or nvidia; set VIDEO_CARDS]
 - Desktop: [xfce or console]; for xfce — minimal XFCE without
-  LightDM (login via startx), panel with dock and widgets, Ubuntu fonts,
+  LightDM (login via lightdm-gtk-greeter), panel with dock and widgets, Ubuntu fonts,
   Vim wallpapers, fastfetch.
 - SSH: openssh, port 44, PermitRootLogin no, PasswordAuthentication yes.
 - Firewall: UFW, incoming denied, outgoing allowed, only 44/tcp open.
@@ -1060,8 +1100,8 @@ Input:
   this computer needs (Wi-Fi/Bluetooth firmware, Intel or AMD microcode,
   video driver). Do not install thinkfan, NVIDIA 390.157 and T430 firmware
   without confirmation.
-- Base development tools: dev-vcs/git, app-editors/vim, dev-util/gdb,
-  dev-util/cmake, dev-util/pkgconf, dev-util/strace, dev-util/lsof.
+- Base development tools: dev-vcs/git, app-editors/vim, dev-debug/gdb,
+  dev-build/cmake, dev-util/pkgconf, dev-debug/strace, sys-process/lsof.
 
 You must use all skills from the repository:
 1. Collect information — skill gentoo-prepare-data
@@ -1110,8 +1150,8 @@ You must use all skills from the repository:
      lsblk, /etc/fstab without swap, swapon --show/zramctl (zram only);
      git --version, vim --version, gdb --version, cmake --version,
      pkg-config --version, strace --version, lsof -v;
-     if XFCE is selected: startx, panel with dock and widgets, Vim wallpaper,
-     fastfetch, Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet,
+     if XFCE is selected: LightDM and XFCE login, panel with dock and widgets,
+     Vim wallpaper, fastfetch, Thunar/udisks/polkit/gvfs, nm-applet, blueman-applet,
      pavucontrol, xfce4-xkb-plugin, Ubuntu fonts;
      rc-service sshd status, ss -ltn | grep ':44 ',
      ssh -p 44 user@localhost;
@@ -1143,4 +1183,11 @@ user settings.
 If the agent stopped at the self-check stage or the install returned
 an error, give it the error text and say what to fix; after the
 fix ask it to repeat the check and continue from the same stage.
+
+The agent must check package atoms before install and after editing package
+lists or documentation:
+`perl tools/gentoo-install-skills/scripts/check-package-atoms.pl --online README.md docs/*.md vm-demo/scripts/*.sh`.
+Packages sometimes move to new Portage categories (for example, gdb is now
+`dev-debug/gdb`, cmake — `dev-build/cmake`, lsof — `sys-process/lsof`).
+The install scripts also check atoms (`check_atoms`) before `emerge`.
 

@@ -37,6 +37,15 @@ ip -brief addr
 ping -c 1 distfiles.gentoo.org
 ```
 
+Если DNS не работает, остановите `dhcpcd`: он может перезаписать
+`resolv.conf`. Затем задайте DNS заново:
+
+```sh
+rc-service dhcpcd stop 2>/dev/null || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
+ping -c 1 distfiles.gentoo.org
+```
+
 Установите недостающие инструменты в live-системе (если их нет):
 
 ```sh
@@ -46,6 +55,9 @@ emerge --ask sys-fs/dosfstools sys-apps/util-linux
 # только для btrfs:
 emerge --ask sys-fs/btrfs-progs
 ```
+
+Для `emerge-webrsync` в live-системе нужно свободное место: не меньше
+8 GiB на корне. Если места меньше, увеличьте live-раздел или образ.
 
 Для btrfs и FAT32 нужны `sfdisk`, `mkfs.vfat` и `btrfs` в `PATH`
 (пакеты `sys-apps/util-linux`, `sys-fs/dosfstools`, `sys-fs/btrfs-progs`).
@@ -226,8 +238,9 @@ bash /root/real-install-chroot_T430.sh
 3. Выбирает базовый OpenRC-профиль amd64.
 4. Настраивает политику `@system` из исходников, остальное — из binhost.
 5. Выполняет `emerge -vuDN @world`, ставит `thinkfan`, `terminus-font`,
-   `zram-init`, `grub`, `dhcpcd` (для начальной сети), `dosfstools`,
-   `dracut` (для initramfs), при btrfs — `btrfs-progs`.
+   `linux-firmware`, `zram-init` (runlevel `default`), `grub`, `dhcpcd`
+   (для начальной сети), `dosfstools`, `dracut` (для initramfs),
+   при btrfs — `btrfs-progs`.
 6. Собирает ядро `~sys-kernel/gentoo-sources-6.1.196` (upstream-версия
    закреплена; ревизия ebuild может быть `-rN`):
 
@@ -250,11 +263,22 @@ dracut --force /boot/initramfs-$(make -s kernelrelease).img $(make -s kernelrele
 
 7. Собирает `x11-drivers/nvidia-drivers-390.157` из
    `/var/cache/distfiles/NVIDIA-Linux-x86_64-390.157.run`.
-8. Запускает `install_desktop_T430.sh` — минимальный XFCE, NetworkManager
+8. Запускает `install_desktop_T430.sh` — минимальный XFCE, LightDM с
+   `lightdm-gtk-greeter`, NetworkManager
    с `nm-applet`, BlueZ + Blueman, PulseAudio + `pavucontrol`, питание,
-   udisks/polkit, sudo, микроcode, zram, шрифты Ubuntu. Скрипт также
-   устанавливает готовую панель XFCE (`xfce4-xkb-plugin`, громкость, сеть,
-   Bluetooth, батарея, часы) и обои с командами Vim.
+   udisks/polkit, sudo, микроcode, `linux-firmware`, zram, шрифты Ubuntu.
+   Скрипт также устанавливает готовую панель XFCE (`xfce4-xkb-plugin`,
+   громкость, сеть, Bluetooth, батарея, часы) и обои с командами Vim.
+   Скрипт включает `dbus` в `default`, `elogind` в `boot`,
+   `display-manager` (`lightdm`) в `default`, а `zram-init` — в `default`.
+   `sys-apps/dbus` собирается с USE `X`: это ставит
+   `/etc/X11/xinit/xinitrc.d/80-dbus` и включает автозапуск сессионной шины.
+   В `/etc/lightdm/lightdm.conf` записан `session-wrapper=/etc/lightdm/Xsession`:
+   в Gentoo нет `lightdm-session`, и без этой строки LightDM сразу завершает
+   сессию и снова показывает экран входа.
+   Для входа через `startx` в `.xinitrc` используется
+   `dbus-launch --exit-with-session startxfce4` — это исправляет старую
+   ошибку `xfce4-session: Failed to register: Timeout was reached`.
    Ожидается `T430_DESKTOP_INSTALL_OK`.
 9. Ставит GRUB UEFI:
 
@@ -293,10 +317,14 @@ Gentoo. В меню GRUB нажмите Enter.
 
 ## 6. Первый вход
 
-- `user` / `gentoo`, затем `startx`;
-- или `root` / `gentoo`.
+После загрузки запускается LightDM (`display-manager` в runlevel `default`).
+В окне входа выберите пользователя `user`, пароль `gentoo` — LightDM
+запустит сеанс XFCE.
 
-После `startx` на панели будут: меню, терминал, окна, значки сети и
+Запасной вход из консоли: `user` / `gentoo`, затем `startx`
+(`.xinitrc` сам запускает D-Bus и XFCE); или `root` / `gentoo`.
+
+После входа на панели будут: меню, терминал, окна, значки сети и
 Bluetooth (`nm-applet`, `blueman-applet`), громкость, раскладка, батарея и
 часы. Обои — шпаргалка команд Vim на английском.
 
@@ -339,21 +367,29 @@ btrfs subvolume show /
   с виджетом в трее; сервис `bluetooth` включается в default;
 - `gnome-extra/nm-applet` — значок сети/Wi-Fi и редактор подключений;
 - `media-fonts/ubuntu-font-family` — шрифты Ubuntu и Ubuntu Mono;
+- `x11-misc/lightdm`, `x11-misc/lightdm-gtk-greeter` — вход в XFCE через
+  LightDM (`/etc/lightdm/lightdm.conf`, `/etc/conf.d/display-manager`);
+- `sys-kernel/linux-firmware` — общий набор прошивок Wi-Fi, Bluetooth и GPU;
 - `x11-apps/xrandr` — определение мониторов для обоев;
-- утилиты разработки: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
-  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
+- утилиты разработки: `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`,
+  `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`.
 
 Готовые файлы лежат в `assets/T430/`: `xfce4-panel.xml`,
 `xfce4-desktop.xml`, `xsettings.xml`, `set-wallpaper_T430.sh`,
 `vim-cheatsheet.png`, `vim-cheatsheet-ru.png`, `fastfetch.jsonc`. Проверка после входа:
 
 ```sh
-command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch
+command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch lightdm
 command -v ssh sshd ufw
 git --version; vim --version | head -n 1; gdb --version | head -n 1
 cmake --version | head -n 1; pkg-config --version; strace --version | head -n 1; lsof -v 2>&1 | head -n 1
+rc-service display-manager status
+rc-service dbus status
 rc-service bluetooth status
 rc-service sshd status
+rc-service zram-init status
+rc-update show | grep -E 'zram-init|display-manager'
+ls /lib/firmware | head
 ss -ltn | grep ':44 '
 sudo ufw status verbose
 groups | tr ' ' '\n' | grep -E 'bluetooth|wheel'
@@ -362,7 +398,9 @@ ls -l /etc/fastfetch/config.jsonc
 fc-list | grep -i Ubuntu | head
 ```
 
-Ожидается: команды найдены, `bluetooth` и `sshd` (порт 44) запущены,
+Ожидается: команды найдены, LightDM, `dbus`, `bluetooth` и `sshd` (порт 44)
+запущены, `zram-init` и `display-manager` включены в runlevel `default`,
+каталог `/lib/firmware` заполнен, `zram-init` создал `/dev/zram0`,
 UFW активен (входящие запрещены, исходящие разрешены, открыт только `44/tcp`),
 в панели есть значки громкости, раскладки, сети и Bluetooth, шрифты Ubuntu установлены.
 
@@ -409,6 +447,15 @@ ip -brief addr
 ping -c 1 distfiles.gentoo.org
 ```
 
+If DNS does not work, stop `dhcpcd`: it can rewrite `resolv.conf`. Then set
+DNS again:
+
+```sh
+rc-service dhcpcd stop 2>/dev/null || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
+ping -c 1 distfiles.gentoo.org
+```
+
 Install missing tools in the live system (if absent):
 
 ```sh
@@ -421,6 +468,10 @@ emerge --ask sys-fs/btrfs-progs
 
 For btrfs and FAT32 you need `sfdisk`, `mkfs.vfat` and `btrfs` in `PATH`
 (packages `sys-apps/util-linux`, `sys-fs/dosfstools`, `sys-fs/btrfs-progs`).
+For `emerge-webrsync` the live system needs at least 8 GiB free on its root.
+If there is less space, enlarge the live partition or image.
+For `emerge-webrsync` the live system needs at least 8 GiB free on its root.
+If there is less space, enlarge the live partition or image.
 
 Check the disks and choose the target:
 
@@ -597,8 +648,9 @@ bash /root/real-install-chroot_T430.sh
 3. Selects the base OpenRC amd64 profile.
 4. Sets the policy: `@system` from source, the rest from binhost.
 5. Runs `emerge -vuDN @world`, installs `thinkfan`, `terminus-font`,
-   `zram-init`, `grub`, `dhcpcd` (for initial network), `dosfstools`,
-   `dracut` (for initramfs), and `btrfs-progs` for btrfs.
+   `linux-firmware`, `zram-init` (runlevel `default`), `grub`, `dhcpcd`
+   (for initial network), `dosfstools`, `dracut` (for initramfs),
+   and `btrfs-progs` for btrfs.
 6. Builds kernel `~sys-kernel/gentoo-sources-6.1.196` (upstream version
    pinned; ebuild revision may be `-rN`):
 
@@ -621,12 +673,22 @@ blocks other `gentoo-sources` versions; do not delete it and do not change
 
 7. Builds `x11-drivers/nvidia-drivers-390.157` from
    `/var/cache/distfiles/NVIDIA-Linux-x86_64-390.157.run`.
-8. Runs `install_desktop_T430.sh` — minimal XFCE, NetworkManager
+8. Runs `install_desktop_T430.sh` — minimal XFCE, LightDM with
+   `lightdm-gtk-greeter`, NetworkManager
    with `nm-applet`, BlueZ + Blueman, PulseAudio + `pavucontrol`, power,
-   udisks/polkit, sudo, microcode, zram, Ubuntu fonts. The script also
-   installs the ready XFCE panel (`xfce4-xkb-plugin`, volume, network,
-   Bluetooth, battery, clock) and the Vim wallpaper.
-   Expected: `T430_DESKTOP_INSTALL_OK`.
+   udisks/polkit, sudo, microcode, `linux-firmware`, zram, Ubuntu fonts.
+   The script also installs the ready XFCE panel (`xfce4-xkb-plugin`,
+   volume, network, Bluetooth, battery, clock) and the Vim wallpaper.
+   It enables `dbus` in `default`, `elogind` in `boot`, `display-manager`
+   (`lightdm`) in `default`, and `zram-init` in `default`.
+   `sys-apps/dbus` is built with USE `X`: this installs
+   `/etc/X11/xinit/xinitrc.d/80-dbus` and enables session bus autolaunch.
+   `/etc/lightdm/lightdm.conf` has `session-wrapper=/etc/lightdm/Xsession`:
+   Gentoo has no `lightdm-session`, and without this line LightDM ends the
+   session at once and shows the login screen again.
+   For `startx` login, `.xinitrc` uses `dbus-launch --exit-with-session startxfce4`;
+   this fixes the old `xfce4-session: Failed to register: Timeout was reached`
+   error. Expected: `T430_DESKTOP_INSTALL_OK`.
 9. Installs GRUB UEFI:
 
 ```sh
@@ -664,10 +726,14 @@ Gentoo disk. Press Enter in the GRUB menu.
 
 ### 6. First login
 
-- `user` / `gentoo`, then `startx`;
-- or `root` / `gentoo`.
+After boot, LightDM starts (`display-manager` in runlevel `default`). In the
+login window choose user `user`, password `gentoo` — LightDM starts the XFCE
+session.
 
-After `startx` the panel has: menu, terminal, windows, network and
+Fallback console login: `user` / `gentoo`, then `startx`
+(`.xinitrc` starts D-Bus and XFCE itself); or `root` / `gentoo`.
+
+After login the panel has: menu, terminal, windows, network and
 Bluetooth icons (`nm-applet`, `blueman-applet`), volume, layout, battery and
 clock. Wallpaper — the English Vim cheat sheet.
 
@@ -710,21 +776,29 @@ Snapshots can be connected later via Snapper or Timeshift; subvolume
   with a tray icon; the `bluetooth` service is enabled in default;
 - `gnome-extra/nm-applet` — network/Wi-Fi icon and connection editor;
 - `media-fonts/ubuntu-font-family` — Ubuntu and Ubuntu Mono fonts;
+- `x11-misc/lightdm`, `x11-misc/lightdm-gtk-greeter` — XFCE login via
+  LightDM (`/etc/lightdm/lightdm.conf`, `/etc/conf.d/display-manager`);
+- `sys-kernel/linux-firmware` — common firmware set for Wi-Fi, Bluetooth and GPU;
 - `x11-apps/xrandr` — monitor detection for the wallpaper;
-- development tools: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
-  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
+- development tools: `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`,
+  `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`.
 
 Ready files are in `assets/T430/`: `xfce4-panel.xml`,
 `xfce4-desktop.xml`, `xsettings.xml`, `set-wallpaper_T430.sh`,
 `vim-cheatsheet.png`, `vim-cheatsheet-ru.png`, `fastfetch.jsonc`. Check after login:
 
 ```sh
-command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch
+command -v pavucontrol blueman-applet nm-applet bluetoothctl fastfetch lightdm
 command -v ssh sshd ufw
 git --version; vim --version | head -n 1; gdb --version | head -n 1
 cmake --version | head -n 1; pkg-config --version; strace --version | head -n 1; lsof -v 2>&1 | head -n 1
+rc-service display-manager status
+rc-service dbus status
 rc-service bluetooth status
 rc-service sshd status
+rc-service zram-init status
+rc-update show | grep -E 'zram-init|display-manager'
+ls /lib/firmware | head
 ss -ltn | grep ':44 '
 sudo ufw status verbose
 groups | tr ' ' '\n' | grep -E 'bluetooth|wheel'
@@ -733,7 +807,9 @@ ls -l /etc/fastfetch/config.jsonc
 fc-list | grep -i Ubuntu | head
 ```
 
-Expected: commands exist, `bluetooth` and `sshd` (port 44) are running,
+Expected: commands exist, LightDM, `dbus`, `bluetooth` and `sshd` (port 44)
+are running, `zram-init` and `display-manager` are enabled in runlevel
+`default`, `/lib/firmware` is filled, `zram-init` created `/dev/zram0`,
 UFW is active (incoming denied, outgoing allowed, only `44/tcp` open),
 the panel has volume, layout, network and Bluetooth icons, Ubuntu fonts are installed.
 

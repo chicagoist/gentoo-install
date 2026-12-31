@@ -560,6 +560,11 @@ printf '%s' "$LOCALES_LINES" > "$MNT/etc/locale.gen"
 mkdir -p "$MNT/etc/env.d" "$MNT/etc/conf.d" "$MNT/etc/X11/xorg.conf.d" \
          "$MNT/etc/portage/package.use" "$MNT/etc/portage/package.license" \
          "$MNT/etc/portage/binrepos.conf"
+cat > "$MNT/etc/portage/package.license/gentoo_firmware" <<'EOF'
+# Generic firmware and microcode need explicit license acceptance.
+sys-kernel/linux-firmware linux-fw-redistributable
+sys-firmware/intel-microcode intel-ucode
+EOF
 cat > "$MNT/etc/env.d/02locale" <<EOF
 LANG="$LOCALE"
 LC_COLLATE="$LOCALE"
@@ -688,6 +693,36 @@ step() { echo; echo "### $*"; }
 warn() { echo "WARN: $*"; }
 die()  { echo "ERROR: $*" >&2; exit 1; }
 
+# Fail fast if a hardcoded package atom is missing or moved to another
+# category in the current Portage tree (for example when upstream moves a package to a new category).
+check_atoms() {
+    REPO=/var/db/repos/gentoo
+    [ -d "$REPO" ] || { warn "Portage tree not found; atom check skipped"; return 0; }
+    local bad="" a c p alt
+    for a in "$@"; do
+        case "$a" in *'*'*|'$'*) continue ;; esac
+        a="${a##*[<>=~]}"
+        c="${a%%/*}"; p="${a#*/}"
+        p="${p%%:*}"
+        while printf '%s' "$p" | grep -qE -- '-[0-9][^-]*$'; do
+            p=$(printf '%s' "$p" | sed -E 's/-[0-9][^-]*$//')
+        done
+        [ -d "$REPO/$c/$p" ] && continue
+        bad="$bad $a"
+        alt=$(find "$REPO" -maxdepth 2 -type d -name "$p" 2>/dev/null | sed "s|^$REPO/||" | tr '\n' ' ')
+        if [ -n "$alt" ]; then
+            echo "ERROR: package atom '$a' is not found. Correct atom: $alt" >&2
+        else
+            echo "ERROR: package atom '$a' is not found in the Portage tree" >&2
+        fi
+    done
+    if [ -n "$bad" ]; then
+        echo "ERROR: invalid package atoms:$bad" >&2
+        return 1
+    fi
+    echo "Package atoms OK ($# checked)"
+}
+
 [ -f /etc/portage/make.conf ] || die "not running inside the target chroot"
 BUNDLE=/root/gentoo-install
 [ -d "$BUNDLE/scripts" ] || die "install bundle is missing in /root/gentoo-install"
@@ -736,7 +771,7 @@ step "Updating @world (source @system, binary heavy packages)"
 # shellcheck disable=SC2086
 emerge -vuDN @world $EMERGE_OPTS || die "@world update failed"
 
-HELPERS="app-admin/sudo sys-boot/grub net-misc/networkmanager net-wireless/wpa_supplicant net-wireless/iw net-misc/chrony dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake dev-util/pkgconf dev-util/strace dev-util/lsof"
+HELPERS="app-admin/sudo sys-boot/grub net-misc/networkmanager net-wireless/wpa_supplicant net-wireless/iw net-misc/chrony dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake dev-util/pkgconf dev-debug/strace sys-process/lsof"
 [ "$CONSOLE_FONT" = ter-v16n ] && HELPERS="$HELPERS media-fonts/terminus-font"
 [ "$SWAP_MODE" = zram ] && HELPERS="$HELPERS sys-block/zram-init"
 [ "$SWAP_MODE" = swapfile ] && HELPERS="$HELPERS sys-apps/util-linux"
@@ -746,6 +781,8 @@ HELPERS="app-admin/sudo sys-boot/grub net-misc/networkmanager net-wireless/wpa_s
 [ "$BOOT_MODE" = uefi ] && HELPERS="$HELPERS sys-fs/dosfstools"
 
 step "Installing firmware and helper packages"
+# shellcheck disable=SC2086
+check_atoms $HELPERS $THINKPAD_PKGS $FIRMWARE_PKGS $EXTRA_PKGS || die "invalid package atoms in helper list"
 # shellcheck disable=SC2086
 emerge --noreplace $EMERGE_OPTS $HELPERS $THINKPAD_PKGS $FIRMWARE_PKGS $EXTRA_PKGS || die "helper package installation failed"
 if [ -n "$THINKPAD_PKGS" ]; then
@@ -872,6 +909,35 @@ export TERM=linux
 step() { echo; echo "### $*"; }
 warn() { echo "WARN: $*"; }
 die()  { echo "ERROR: $*" >&2; exit 1; }
+# Fail fast if a hardcoded package atom is missing or moved to another
+# category in the current Portage tree (for example when upstream moves a package to a new category).
+check_atoms() {
+    REPO=/var/db/repos/gentoo
+    [ -d "$REPO" ] || { warn "Portage tree not found; atom check skipped"; return 0; }
+    local bad="" a c p alt
+    for a in "$@"; do
+        case "$a" in *'*'*|'$'*) continue ;; esac
+        a="${a##*[<>=~]}"
+        c="${a%%/*}"; p="${a#*/}"
+        p="${p%%:*}"
+        while printf '%s' "$p" | grep -qE -- '-[0-9][^-]*$'; do
+            p=$(printf '%s' "$p" | sed -E 's/-[0-9][^-]*$//')
+        done
+        [ -d "$REPO/$c/$p" ] && continue
+        bad="$bad $a"
+        alt=$(find "$REPO" -maxdepth 2 -type d -name "$p" 2>/dev/null | sed "s|^$REPO/||" | tr '\n' ' ')
+        if [ -n "$alt" ]; then
+            echo "ERROR: package atom '$a' is not found. Correct atom: $alt" >&2
+        else
+            echo "ERROR: package atom '$a' is not found in the Portage tree" >&2
+        fi
+    done
+    if [ -n "$bad" ]; then
+        echo "ERROR: invalid package atoms:$bad" >&2
+        return 1
+    fi
+    echo "Package atoms OK ($# checked)"
+}
 [ -f /etc/portage/make.conf ] || die "not inside the target system"
 BUNDLE=/root/gentoo-install
 USERNAME=@@USERNAME_Q@@
@@ -883,6 +949,8 @@ step "XFCE: USE flags and package list"
 mkdir -p /etc/portage/package.use /etc/portage/package.license
 cat > /etc/portage/package.use/gentoo_xfce <<'EOF'
 x11-base/xorg-server elogind udev xorg
+# X: installs xinitrc.d/80-dbus and enables X11 dbus autolaunch for XFCE sessions.
+sys-apps/dbus X
 media-libs/mesa X llvm opengl proprietary-codecs sysprof vulkan wayland zstd -debug -lm-sensors -opencl -test -unwind -vaapi -valgrind
 x11-libs/libdrm -doc -test -tools -udev -valgrind
 x11-drivers/xf86-input-libinput
@@ -954,11 +1022,13 @@ xfce-base/thunar-volman xfce-base/tumbler
 x11-themes/elementary-xfce-icon-theme
 app-admin/sudo app-misc/fastfetch
 net-misc/openssh net-firewall/ufw
-dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake
-dev-util/pkgconf dev-util/strace dev-util/lsof
+dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake
+dev-util/pkgconf dev-debug/strace sys-process/lsof
 "
 EMERGE_OPTS="$MAKEOPTS"
 [ "$BINPKG_USE" = 1 ] && EMERGE_OPTS="--getbinpkg --binpkg-respect-use=y $EMERGE_OPTS"
+# shellcheck disable=SC2086
+check_atoms $DESKTOP_PKGS || die "invalid package atoms in DESKTOP_PKGS"
 # shellcheck disable=SC2086
 emerge --noreplace $EMERGE_OPTS $DESKTOP_PKGS || die "desktop emerge failed"
 
@@ -1187,8 +1257,8 @@ After reboot, log in as `$opt{username}` (password `$opt{password}`), run
 - Fonts: Ubuntu and Ubuntu Mono. Wallpaper: English Vim cheat sheet
   (`vim-cheatsheet.png`) by default, Russian (`vim-cheatsheet-ru.png`) with
   `gentoo-set-wallpaper ru`. Dock panel and hidden desktop icons.
-- Base development tools: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
-  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`.
+- Base development tools: `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`,
+  `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`.
 - `app-misc/fastfetch` with `/etc/fastfetch/config.jsonc` (Gentoo logo).
 - `net-misc/openssh` on port 44 (`/etc/ssh/sshd_config.d/10-gentoo.conf`,
   `PermitRootLogin no`) and `net-firewall/ufw` home firewall: deny incoming,

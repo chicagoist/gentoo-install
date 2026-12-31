@@ -21,11 +21,12 @@ done
 ip link set "$IFACE" up
 ip addr add 10.0.2.15/24 dev "$IFACE" 2>/dev/null || true
 ip route replace default via 10.0.2.2 2>/dev/null || true
-printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
-# dhcpcd may still rewrite resolv.conf while it starts; wait for DNS to work.
+# Stop dhcpcd: it can rewrite resolv.conf and break DNS in the live VM.
+rc-service dhcpcd stop >/dev/null 2>&1 || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
 for _i in 1 2 3 4 5 6 7 8 9 10; do
     perl -MIO::Socket::INET -e '$s=IO::Socket::INET->new(PeerHost=>"www.gentoo.org",PeerPort=>443,Proto=>"tcp",Timeout=>5); exit($s?0:1)' && break
-    printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+    printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
     sleep 1
 done
 echo "interface=$IFACE"

@@ -28,7 +28,8 @@ algo0=zstd
 labl0=zram_swap
 ```
 
-Служба `zram-init` добавлена в runlevel `boot`. Служба `swap` из runlevel
+Служба `zram-init` добавлена в runlevel `default` (так советует postinst
+пакета `sys-block/zram-init`). Служба `swap` из runlevel
 удалена, `/swapfile` удалён, запись swap из `/etc/fstab` удалена.
 
 Скрипт `install_desktop_T430.sh` записывает этот файл и включает службу.
@@ -37,7 +38,7 @@ labl0=zram_swap
 ```sh
 emerge --ask sys-block/zram-init
 # создайте /etc/conf.d/zram-init (текст выше)
-rc-update add zram-init boot
+rc-update add zram-init default
 ```
 
 ## Размер
@@ -136,7 +137,8 @@ algo0=zstd
 labl0=zram_swap
 ```
 
-The `zram-init` service is in the `boot` runlevel. The `swap` service was removed
+The `zram-init` service is in the `default` runlevel (the post-install
+message of `sys-block/zram-init` advises this). The `swap` service was removed
 from the runlevel, `/swapfile` was deleted and the swap entry in `/etc/fstab`
 was removed.
 
@@ -146,7 +148,7 @@ For a manual install on another computer do the same steps:
 ```sh
 emerge --ask sys-block/zram-init
 # create /etc/conf.d/zram-init (text above)
-rc-update add zram-init boot
+rc-update add zram-init default
 ```
 
 ### Size

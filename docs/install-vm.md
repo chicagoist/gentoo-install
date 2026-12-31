@@ -35,8 +35,8 @@ ls -d /lib/modules/6.1.0-16-amd64
 `vm-demo/scripts/run-interactive.sh`, `run-interactive_T430.sh`,
 `run-demo.sh` и `prepare-rootfs.sh` (переменная `KERNEL_MODULES`).
 
-Нужно около 10 GiB свободного места: `rootfs` (~2,4 GiB), временный raw-образ
-4–6 GiB, `base.qcow2` (~2 GiB), `target.qcow2` 7 GiB.
+Нужно около 12 GiB свободного места: `rootfs` (~2,4 GiB), временный raw-образ
+6–8 GiB, `base.qcow2` (~2 GiB), `target.qcow2` 7 GiB.
 
 ## 2. Stage3 и локальная wiki
 
@@ -83,7 +83,7 @@ sh vm-demo/scripts/prepare-rootfs.sh
 
 - распакует stage3 в `vm-demo/rootfs/`;
 - скопирует скрипты профиля, wiki и stage3 внутрь образа;
-- создаст `vm-demo/vm/base.img` (6 GiB, ext4) и `vm-demo/vm/target.qcow2`
+- создаст `vm-demo/vm/base.img` (8 GiB, ext4) и `vm-demo/vm/target.qcow2`
   (8 GiB, пустой).
 
 Ожидаемое окончание вывода:
@@ -117,8 +117,9 @@ sh vm-demo/scripts/prepare-interactive.sh
 sh vm-demo/scripts/prepare-interactive_T430.sh
 ```
 
-Скрипт пересоберёт `base.qcow2` со скриптами T430 и **не изменяет**
-целевые диски. Ожидаемое окончание:
+Скрипт пересоберёт `base.qcow2` (8 GiB) со скриптами T430 и **не изменяет**
+целевые диски. 8 GiB нужны, чтобы `emerge-webrsync` и установка live-утилит
+поместились в live-системе. Ожидаемое окончание:
 
 ```text
 Target disks were not modified or recreated.
@@ -239,7 +240,8 @@ modprobe virtio_net 2>/dev/null || true
 ip link set eth0 up
 ip addr add 10.0.2.15/24 dev eth0
 ip route add default via 10.0.2.2
-printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+rc-service dhcpcd stop 2>/dev/null || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
 ping -c 1 distfiles.gentoo.org
 ```
 
@@ -251,16 +253,17 @@ sh /root/install_xfce_vm_T430.sh
 
 Скрипт выполнит шаги `### minimal desktop install start ...` и внутри chroot:
 
-- запишет `/etc/portage/package.use/T430_xfce` и лицензии microcode и Ubuntu;
+- запишет `/etc/portage/package.use/T430_xfce` и лицензии microcode, Ubuntu и `linux-firmware`;
 - установит Xorg, XFCE, Thunar, NetworkManager, `nm-applet`, `wpa_supplicant`,
   `iw`, polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler,
   `elementary-xfce-icon-theme`, sudo, PulseAudio, `xfce4-pulseaudio-plugin`,
   `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`,
   `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
-  chrony, `intel-microcode`, `zram-init`, `xfce-base/xfdesktop`,
+  chrony, `intel-microcode`, `sys-kernel/linux-firmware`, `zram-init`,
+  `x11-misc/lightdm`, `x11-misc/lightdm-gtk-greeter`, `xfce-base/xfdesktop`,
   `app-misc/fastfetch`, `net-misc/openssh`, `net-firewall/ufw`, а также
-  утилиты разработки: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
-  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`;
+  утилиты разработки: `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`,
+  `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`;
 - создаст панель XFCE с доком, громкостью, раскладкой, сетью (`nm-applet`),
   Bluetooth (`blueman-applet`), батареей и часами; поставит шрифты Ubuntu,
   `xfdesktop` с растянутыми обоями `vim-cheatsheet.png` (английские по
@@ -269,9 +272,15 @@ sh /root/install_xfce_vm_T430.sh
   исходящие разрешены (браузер, почта, торренты, мессенджеры, Zoom и т.п.),
   открыт только SSH `44/tcp`;
 - удалит `/swapfile`, уберёт swap из fstab и runlevel;
-- запишет `/etc/conf.d/zram-init` и включит `zram-init` в boot;
-- включит сервисы `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
-  `thinkfan`, `local`, отключит `dhcpcd`;
+- запишет `/etc/conf.d/zram-init` и включит `zram-init` в `default`;
+- настроит LightDM (`/etc/lightdm/lightdm.conf`, `DISPLAYMANAGER="lightdm"`)
+  с `user-session=xfce` и `session-wrapper=/etc/lightdm/Xsession`
+  (в Gentoo нет `lightdm-session`), поставит `sys-apps/dbus` с USE `X`
+  (даёт `/etc/X11/xinit/xinitrc.d/80-dbus` и сессионную шину D-Bus)
+  и `display-manager` в `default`; `.xinitrc` запускает
+  `dbus-launch --exit-with-session startxfce4`;
+- включит сервисы `dbus`, `display-manager`, `NetworkManager`, `bluetooth`,
+  `chronyd`, `thinkfan`, `local`, `elogind` в `boot`, отключит `dhcpcd`;
 - добавит `user` в группы `wheel audio cdrom video usb input plugdev bluetooth`;
 - создаст `/etc/sudoers.d/10-wheel` для `%wheel`;
 - пересоберёт GRUB, если появился `/boot/intel-uc.img`;
@@ -315,9 +324,10 @@ T430_TARGET_DISK=$PWD/vm-demo/vm/target.qcow2 \
   sh vm-demo/scripts/run-target-gui_T430.sh
 ```
 
-В меню GRUB нажмите Enter. После загрузки войдите:
+В меню GRUB нажмите Enter. После загрузки появится окно LightDM:
 
-- `user` / `gentoo`, затем `startx`;
+- `user` / `gentoo` — LightDM запустит XFCE;
+- запасной вход из консоли: `user` / `gentoo`, затем `startx`;
 - или `root` / `gentoo`.
 
 Ожидается рабочий стол XFCE, панель, меню «Приложения» и Thunar. Подробный
@@ -342,7 +352,7 @@ qemu-img check vm-demo/vm/target-console-installed-2026-12-29.qcow2
 - `/dev/vda1` (в live `/dev/vdb1`) — ext4, метка `gentoo_root`.
 - fstab содержит только `/` и (если есть) `/efi`; swap-записей нет.
 - `/dev/zram0` — swap в ОЗУ (zstd, приоритет 100, 50% RAM).
-- XFCE запускается через `startx`, без LightDM.
+- XFCE запускается через LightDM; `startx` — запасной вход.
 - Пароли временные: смените `passwd root` и `passwd user`.
 
 ---
@@ -380,8 +390,8 @@ If you have another host kernel, change the paths in
 `vm-demo/scripts/run-interactive.sh`, `run-interactive_T430.sh`,
 `run-demo.sh` and `prepare-rootfs.sh` (`KERNEL_MODULES` variable).
 
-You need about 10 GiB free space: `rootfs` (~2.4 GiB), temporary raw image
-4–6 GiB, `base.qcow2` (~2 GiB), `target.qcow2` 7 GiB.
+You need about 12 GiB free space: `rootfs` (~2.4 GiB), temporary raw image
+6–8 GiB, `base.qcow2` (~2 GiB), `target.qcow2` 7 GiB.
 
 ### 2. Stage3 and local wiki
 
@@ -428,7 +438,7 @@ The script:
 
 - unpacks stage3 into `vm-demo/rootfs/`;
 - copies profile scripts, wiki and stage3 into the image;
-- creates `vm-demo/vm/base.img` (6 GiB, ext4) and `vm-demo/vm/target.qcow2`
+- creates `vm-demo/vm/base.img` (8 GiB, ext4) and `vm-demo/vm/target.qcow2`
   (8 GiB, empty).
 
 Expected end of output:
@@ -462,8 +472,9 @@ what you need first. Expected output:
 sh vm-demo/scripts/prepare-interactive_T430.sh
 ```
 
-The script rebuilds `base.qcow2` with T430 scripts and **does not change**
-target disks. Expected end:
+The script rebuilds `base.qcow2` (8 GiB) with T430 scripts and **does not change**
+target disks. 8 GiB are needed so `emerge-webrsync` and live tools fit in the
+live system. Expected end:
 
 ```text
 Target disks were not modified or recreated.
@@ -584,7 +595,8 @@ modprobe virtio_net 2>/dev/null || true
 ip link set eth0 up
 ip addr add 10.0.2.15/24 dev eth0
 ip route add default via 10.0.2.2
-printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf
+rc-service dhcpcd stop 2>/dev/null || true
+printf 'nameserver 10.0.2.3\nnameserver 1.1.1.1\n' > /etc/resolv.conf
 ping -c 1 distfiles.gentoo.org
 ```
 
@@ -596,16 +608,17 @@ sh /root/install_xfce_vm_T430.sh
 
 The script runs `### minimal desktop install start ...` and inside chroot:
 
-- writes `/etc/portage/package.use/T430_xfce` and microcode and Ubuntu licenses;
+- writes `/etc/portage/package.use/T430_xfce` and microcode, Ubuntu and `linux-firmware` licenses;
 - installs Xorg, XFCE, Thunar, NetworkManager, `nm-applet`, `wpa_supplicant`,
   `iw`, polkit, `xfce4-polkit`, udisks, gvfs, `thunar-volman`, tumbler,
   `elementary-xfce-icon-theme`, sudo, PulseAudio, `xfce4-pulseaudio-plugin`,
   `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`,
   `xfce4-power-manager`, upower, `xfce4-battery-plugin`, `xfce4-screensaver`,
-  chrony, `intel-microcode`, `zram-init`, `xfce-base/xfdesktop`,
+  chrony, `intel-microcode`, `sys-kernel/linux-firmware`, `zram-init`,
+  `x11-misc/lightdm`, `x11-misc/lightdm-gtk-greeter`, `xfce-base/xfdesktop`,
   `app-misc/fastfetch`, `net-misc/openssh`, `net-firewall/ufw`, and
-  development tools: `dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`,
-  `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`;
+  development tools: `dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`,
+  `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`;
 - creates the XFCE panel with dock, volume, layout, network (`nm-applet`),
   Bluetooth (`blueman-applet`), battery and clock; installs Ubuntu fonts,
   `xfdesktop` with stretched wallpapers `vim-cheatsheet.png` (English by
@@ -614,9 +627,15 @@ The script runs `### minimal desktop install start ...` and inside chroot:
   outgoing allowed (browser, mail, torrents, messengers, Zoom, etc.),
   only SSH `44/tcp` is open;
 - removes `/swapfile`, removes swap from fstab and runlevel;
-- writes `/etc/conf.d/zram-init` and enables `zram-init` in boot;
-- enables services `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
-  `thinkfan`, `local`, disables `dhcpcd`;
+- writes `/etc/conf.d/zram-init` and enables `zram-init` in `default`;
+- configures LightDM (`/etc/lightdm/lightdm.conf`, `DISPLAYMANAGER="lightdm"`)
+  with `user-session=xfce` and `session-wrapper=/etc/lightdm/Xsession`
+  (Gentoo has no `lightdm-session`), installs `sys-apps/dbus` with USE `X`
+  (adds `/etc/X11/xinit/xinitrc.d/80-dbus` and the D-Bus session bus)
+  and `display-manager` in `default`; `.xinitrc` runs
+  `dbus-launch --exit-with-session startxfce4`;
+- enables services `dbus`, `display-manager`, `NetworkManager`, `bluetooth`,
+  `chronyd`, `thinkfan`, `local`, `elogind` in `boot`, disables `dhcpcd`;
 - adds `user` to groups `wheel audio cdrom video usb input plugdev bluetooth`;
 - creates `/etc/sudoers.d/10-wheel` for `%wheel`;
 - rebuilds GRUB if `/boot/intel-uc.img` appeared;
@@ -660,9 +679,10 @@ T430_TARGET_DISK=$PWD/vm-demo/vm/target.qcow2 \
   sh vm-demo/scripts/run-target-gui_T430.sh
 ```
 
-Press Enter in the GRUB menu. After boot log in:
+Press Enter in the GRUB menu. After boot the LightDM window appears:
 
-- `user` / `gentoo`, then `startx`;
+- `user` / `gentoo` — LightDM starts XFCE;
+- fallback console login: `user` / `gentoo`, then `startx`;
 - or `root` / `gentoo`.
 
 Expected: XFCE desktop, panel, "Applications" menu and Thunar. Full
@@ -687,6 +707,6 @@ Expected: `No errors were found on the image.`
 - `/dev/vda1` (in the live system `/dev/vdb1`) — ext4, label `gentoo_root`.
 - fstab contains only `/` and (if present) `/efi`; no swap entries.
 - `/dev/zram0` — swap in RAM (zstd, priority 100, 50% RAM).
-- XFCE starts with `startx`, no LightDM.
+- XFCE starts via LightDM; `startx` is a fallback.
 - Passwords are temporary: change `passwd root` and `passwd user`.
 

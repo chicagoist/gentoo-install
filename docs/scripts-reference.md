@@ -19,7 +19,7 @@
 |---|---|---|---|
 | `install_from_profile_T430.pl` | Live-система на реальном T430 (или VM с `--allow-vm`) | Этап 1: GPT, 512 MiB ESP, ext4 или btrfs (`--fs=btrfs`), подразделы btrfs, stage3, hostname, TZ, локаль, клавиатура, make.conf, binhost, fstab без swap, копирует payload и скрипты в `/mnt/gentoo/root` | Код 0 и строка `==> Stage 1 finished. Mount /mnt/gentoo again and run /root/real-install-chroot_T430.sh inside chroot.` |
 | `configure_T430_chroot.sh` | В chroot целевой системы | Hostname `chicagoist`, TZ, локаль, консольный шрифт, X11-раскладка, binhost, `@system` из исходников, NVIDIA 390.157, firmware, параметры thinkfan/suspend, пользователь `user` с паролем `gentoo`, утилиты разработки (`git`, `vim`, `gdb`, `cmake`, `pkgconf`, `strace`, `lsof`), zram, сервисы | Код 0 и строка `T430_CONFIGURE_OK` |
-| `install_desktop_T430.sh` | В chroot целевой системы или через `install_xfce_vm_T430.sh` | Пишет USE-флаги и лицензии, ставит минимальный XFCE и окружение (включая `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), утилиты разработки (`dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`), настраивает панель XFCE, обои с командами Vim и шрифты Ubuntu, sudo, группы пользователя, zram вместо swapfile, включает сервисы (включая `bluetooth`), GRUB c `intel-uc.img` | Код 0 и строка `T430_DESKTOP_INSTALL_OK` |
+| `install_desktop_T430.sh` | В chroot целевой системы или через `install_xfce_vm_T430.sh` | Пишет USE-флаги и лицензии (`sys-apps/dbus X` — сессионная шина D-Bus), ставит минимальный XFCE и окружение (включая `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), утилиты разработки (`dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`), проверяет атомы пакетов (`check_atoms`), настраивает LightDM (`user-session=xfce`, `session-wrapper=/etc/lightdm/Xsession`), панель XFCE, обои с командами Vim и шрифты Ubuntu, sudo, группы пользователя, zram вместо swapfile, включает сервисы (включая `bluetooth`), GRUB c `intel-uc.img` | Код 0 и строка `T430_DESKTOP_INSTALL_OK` |
 | `real-install-chroot_T430.sh` | В chroot `/mnt/gentoo` на T430 | Полная установка: `configure_T430_chroot.sh`, sync, профиль, обновление мира, ядро 6.1.196 (версия закреплена), NVIDIA 390.157, `install_desktop_T430.sh`, GRUB UEFI, финальная проверка | Код 0 и строка `T430_REAL_INSTALL_OK` |
 
 ### `install_from_profile_T430.pl`
@@ -62,7 +62,8 @@ NVIDIA 390.157 atom is visible
 - удаляет `/swapfile`, чистит swap из fstab, пишет `/etc/conf.d/zram-init`;
 - добавляет `user` в группы, создаёт `/etc/sudoers.d/10-wheel`;
 - включает `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
-  `thinkfan`, `local`, `zram-init`; отключает `dhcpcd` и `swap`;
+  `thinkfan`, `local`, `zram-init` (в `default`), `display-manager`
+  (`lightdm`); отключает `dhcpcd` и `swap`;
 - ставит `media-sound/pavucontrol`, `xfce-extra/xfce4-xkb-plugin`,
   `net-wireless/bluez`, `net-wireless/blueman`, `media-fonts/ubuntu-font-family`;
 - настраивает Ubuntu/Ubuntu Mono через `/etc/fonts/local.conf` и `xsettings.xml`;
@@ -74,8 +75,8 @@ NVIDIA 390.157 atom is visible
   по умолчанию) и `/usr/share/backgrounds/T430/vim-cheatsheet-ru.png` (русские),
   а также автозапуск `/usr/local/bin/T430-set-wallpaper`;
 - ставит базовые утилиты разработки: `dev-vcs/git`, `app-editors/vim`,
-  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
-  `dev-util/lsof`;
+  `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
+  `sys-process/lsof`;
 - ставит `net-misc/openssh` и `net-firewall/ufw`, настраивает SSH на порт 44
   (`sshd_config.d/10-T430.conf`) и firewall: входящие запрещены, исходящие
   разрешены, открыт только `44/tcp`; добавляет `sshd` в `default`, `ufw` в `boot`;
@@ -89,9 +90,9 @@ NVIDIA 390.157 atom is visible
 
 | Скрипт | Назначение | Что ожидать |
 |---|---|---|
-| `prepare-rootfs.sh` | Собирает `vm-demo/rootfs` из stage3, копирует скрипты, wiki, stage3, создаёт `base.img` 6 GiB и `target.qcow2` 8 GiB | `==> Creating empty 8 GiB target disk`, `Done.` |
-| `prepare-interactive.sh` | Пересобирает `base.qcow2` и **удаляет/создаёт** `target.qcow2` 7 GiB | `==> Rebuilding live image and fresh target disk`, `ls -lh` двух файлов |
-| `prepare-interactive_T430.sh` | Пересобирает `base.qcow2` со скриптами T430; целевые диски не трогает | `Target disks were not modified or recreated.` |
+| `prepare-rootfs.sh` | Собирает `vm-demo/rootfs` из stage3, копирует скрипты, wiki, stage3, создаёт `base.img` 8 GiB и `target.qcow2` 8 GiB | `==> Creating empty 8 GiB target disk`, `Done.` |
+| `prepare-interactive.sh` | Пересобирает live-образ `base.qcow2` 8 GiB и **удаляет/создаёт** `target.qcow2` 7 GiB | `==> Rebuilding live image (8 GiB) and fresh target disk`, `ls -lh` двух файлов |
+| `prepare-interactive_T430.sh` | Пересобирает `base.qcow2` 8 GiB со скриптами T430; целевые диски не трогает | `Target disks were not modified or recreated.` |
 | `run-interactive.sh` | Запускает live-VM с окном и вопросами | Окно `Gentoo install skills - interactive`; pid в `vm/interactive-qemu.pid`, лог `vm/interactive-qemu.log` |
 | `run-interactive_T430.sh` | Запускает live-VM без окна, serial-лог в `vm/t430-serial.log`; нужен сервер payload | `QEMU started (pid ...)`; ждёт `/tmp/t430-payload.tar.gz` на `10.0.2.2:8000` |
 | `run-target-gui_T430.sh` | Запускает установленный диск в QEMU с окном | `QEMU started (pid ...)`; диск задаётся `T430_TARGET_DISK`, по умолчанию архив `target-console-installed-2026-12-29.qcow2` |
@@ -149,7 +150,8 @@ NVIDIA 390.157 atom is visible
 | `assets/T430/thinkfan.conf`, `10-thinkpad-fan.conf`, `10-nouveau-blacklist.conf` | Настройки охлаждения и видео |
 | `assets/T430/firmware/` | Wi-Fi 6000 и Bluetooth BCM20702 |
 | `tools/gentoo-install-skills/` | Навыки LLM, генератор профиля и установочного комплекта, сбор фактов, локальная wiki, тесты |
-| `tools/gentoo-install-skills/scripts/gentoo_generate_install.pl` | Генератор полного комплекта под конкретный компьютер из `gentoo_profile.json` и `system_info.json`: разметка/ФС, stage3, chroot, GRUB, минимальный XFCE (панель, виджеты, шрифты Ubuntu, обои Vim), README |
+| `tools/gentoo-install-skills/scripts/gentoo_generate_install.pl` | Генератор полного комплекта под конкретный компьютер из `gentoo_profile.json` и `system_info.json`: разметка/ФС, stage3, chroot, GRUB, минимальный XFCE (панель, виджеты, шрифты Ubuntu, обои Vim), README. Сгенерированные скрипты перед `emerge` проверяют атомы пакетов (`check_atoms`) |
+| `tools/gentoo-install-skills/scripts/check-package-atoms.pl` | Проверяет атомы `категория/пакет` в скриптах и документации по локальному дереву Portage (`--repo DIR`) или по `packages.gentoo.org` (`--online`). Находит переехавшие пакеты и выводит правильный атом. Код 1, если есть неверные атомы |
 | `tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md` | Навык LLM: как сгенерировать и адаптировать комплект под железо (драйверы, ядро, сеть, Bluetooth, загрузка) |
 
 ## 5. Итоговые метки успеха
@@ -187,7 +189,7 @@ warnings `WARN: ...`; an error exits with code 1 and the word
 |---|---|---|---|
 | `install_from_profile_T430.pl` | Live system on a real T430 (or VM with `--allow-vm`) | Stage 1: GPT, 512 MiB ESP, ext4 or btrfs (`--fs=btrfs`), btrfs subvolumes, stage3, hostname, TZ, locale, keyboard, make.conf, binhost, fstab without swap, copies payload and scripts to `/mnt/gentoo/root` | Code 0 and line `==> Stage 1 finished. Mount /mnt/gentoo again and run /root/real-install-chroot_T430.sh inside chroot.` |
 | `configure_T430_chroot.sh` | In the target system chroot | Hostname `chicagoist`, TZ, locale, console font, X11 layout, binhost, `@system` from source, NVIDIA 390.157, firmware, thinkfan/suspend settings, user `user` with password `gentoo`, development tools (`git`, `vim`, `gdb`, `cmake`, `pkgconf`, `strace`, `lsof`), zram, services | Code 0 and line `T430_CONFIGURE_OK` |
-| `install_desktop_T430.sh` | In the target system chroot or via `install_xfce_vm_T430.sh` | Writes USE flags and licenses, installs minimal XFCE and environment (including `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), development tools (`dev-vcs/git`, `app-editors/vim`, `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`, `dev-util/lsof`), configures XFCE panel, Vim wallpaper and Ubuntu fonts, sudo, user groups, zram instead of swapfile, enables services (including `bluetooth`), GRUB with `intel-uc.img` | Code 0 and line `T430_DESKTOP_INSTALL_OK` |
+| `install_desktop_T430.sh` | In the target system chroot or via `install_xfce_vm_T430.sh` | Writes USE flags and licenses (`sys-apps/dbus X` — D-Bus session bus), installs minimal XFCE and environment (including `pavucontrol`, `xfce4-xkb-plugin`, `bluez`, `blueman`, `ubuntu-font-family`), development tools (`dev-vcs/git`, `app-editors/vim`, `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`, `sys-process/lsof`), checks package atoms (`check_atoms`), configures LightDM (`user-session=xfce`, `session-wrapper=/etc/lightdm/Xsession`), XFCE panel, Vim wallpaper and Ubuntu fonts, sudo, user groups, zram instead of swapfile, enables services (including `bluetooth`), GRUB with `intel-uc.img` | Code 0 and line `T430_DESKTOP_INSTALL_OK` |
 | `real-install-chroot_T430.sh` | In chroot `/mnt/gentoo` on T430 | Full install: `configure_T430_chroot.sh`, sync, profile, world update, kernel 6.1.196 (pinned), NVIDIA 390.157, `install_desktop_T430.sh`, GRUB UEFI, final check | Code 0 and line `T430_REAL_INSTALL_OK` |
 
 #### `install_from_profile_T430.pl`
@@ -229,8 +231,10 @@ Main actions:
   (usually most packages come from binhost, some build from source);
 - removes `/swapfile`, cleans swap from fstab, writes `/etc/conf.d/zram-init`;
 - adds `user` to groups, creates `/etc/sudoers.d/10-wheel`;
+- installs LightDM with `lightdm-gtk-greeter`, sets `DISPLAYMANAGER="lightdm"`
+  (`/etc/lightdm/lightdm.conf`) and enables `display-manager` in `default`;
 - enables `dbus`, `elogind`, `NetworkManager`, `bluetooth`, `chronyd`,
-  `thinkfan`, `local`, `zram-init`; disables `dhcpcd` and `swap`;
+  `thinkfan`, `local`, `zram-init` in `default`; disables `dhcpcd` and `swap`;
 - installs `media-sound/pavucontrol`, `xfce-extra/xfce4-xkb-plugin`,
   `net-wireless/bluez`, `net-wireless/blueman`, `media-fonts/ubuntu-font-family`;
 - configures Ubuntu/Ubuntu Mono via `/etc/fonts/local.conf` and `xsettings.xml`;
@@ -242,8 +246,8 @@ Main actions:
   default) and `/usr/share/backgrounds/T430/vim-cheatsheet-ru.png` (Russian),
   and autostart `/usr/local/bin/T430-set-wallpaper`;
 - installs base development tools: `dev-vcs/git`, `app-editors/vim`,
-  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
-  `dev-util/lsof`;
+  `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
+  `sys-process/lsof`;
 - installs `net-misc/openssh` and `net-firewall/ufw`, configures SSH on port 44
   (`sshd_config.d/10-T430.conf`) and the firewall: incoming denied, outgoing
   allowed, only `44/tcp` open; adds `sshd` to `default`, `ufw` to `boot`;
@@ -257,9 +261,9 @@ GRUB log: `/tmp/t430-grub.log`. If `intel-uc.img` is not found, there is a
 
 | Script | Purpose | What to expect |
 |---|---|---|
-| `prepare-rootfs.sh` | Builds `vm-demo/rootfs` from stage3, copies scripts, wiki, stage3, creates `base.img` 6 GiB and `target.qcow2` 8 GiB | `==> Creating empty 8 GiB target disk`, `Done.` |
-| `prepare-interactive.sh` | Rebuilds `base.qcow2` and **deletes/creates** `target.qcow2` 7 GiB | `==> Rebuilding live image and fresh target disk`, `ls -lh` of both files |
-| `prepare-interactive_T430.sh` | Rebuilds `base.qcow2` with T430 scripts; does not touch target disks | `Target disks were not modified or recreated.` |
+| `prepare-rootfs.sh` | Builds `vm-demo/rootfs` from stage3, copies scripts, wiki, stage3, creates `base.img` 8 GiB and `target.qcow2` 8 GiB | `==> Creating empty 8 GiB target disk`, `Done.` |
+| `prepare-interactive.sh` | Rebuilds the 8 GiB live image `base.qcow2` and **deletes/creates** `target.qcow2` 7 GiB | `==> Rebuilding live image (8 GiB) and fresh target disk`, `ls -lh` of both files |
+| `prepare-interactive_T430.sh` | Rebuilds the 8 GiB `base.qcow2` with T430 scripts; does not touch target disks | `Target disks were not modified or recreated.` |
 | `run-interactive.sh` | Starts the live VM with a window and questions | Window `Gentoo install skills - interactive`; pid in `vm/interactive-qemu.pid`, log `vm/interactive-qemu.log` |
 | `run-interactive_T430.sh` | Starts the live VM without a window, serial log in `vm/t430-serial.log`; needs a payload server | `QEMU started (pid ...)`; waits for `/tmp/t430-payload.tar.gz` on `10.0.2.2:8000` |
 | `run-target-gui_T430.sh` | Starts the installed disk in QEMU with a window | `QEMU started (pid ...)`; disk set by `T430_TARGET_DISK`, default archive `target-console-installed-2026-12-29.qcow2` |
@@ -317,7 +321,8 @@ GRUB log: `/tmp/t430-grub.log`. If `intel-uc.img` is not found, there is a
 | `assets/T430/thinkfan.conf`, `10-thinkpad-fan.conf`, `10-nouveau-blacklist.conf` | Cooling and video settings |
 | `assets/T430/firmware/` | Wi-Fi 6000 and Bluetooth BCM20702 |
 | `tools/gentoo-install-skills/` | LLM skills, profile and bundle generator, fact collection, local wiki, tests |
-| `tools/gentoo-install-skills/scripts/gentoo_generate_install.pl` | Generator of a full bundle for a specific computer from `gentoo_profile.json` and `system_info.json`: partitioning/FS, stage3, chroot, GRUB, minimal XFCE (panel, widgets, Ubuntu fonts, Vim wallpapers), README |
+| `tools/gentoo-install-skills/scripts/gentoo_generate_install.pl` | Generator of a full bundle for a specific computer from `gentoo_profile.json` and `system_info.json`: partitioning/FS, stage3, chroot, GRUB, minimal XFCE (panel, widgets, Ubuntu fonts, Vim wallpapers), README. Generated scripts check package atoms before `emerge` (`check_atoms`) |
+| `tools/gentoo-install-skills/scripts/check-package-atoms.pl` | Checks `category/package` atoms in scripts and docs against the local Portage tree (`--repo DIR`) or `packages.gentoo.org` (`--online`). Finds moved packages and prints the correct atom. Exit code 1 on invalid atoms |
 | `tools/gentoo-install-skills/skills/gentoo-install-generate/SKILL.md` | LLM skill: how to generate and adapt the bundle to the hardware (drivers, kernel, network, Bluetooth, boot) |
 
 ### 5. Final success markers

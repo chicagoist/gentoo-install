@@ -77,18 +77,31 @@ free -m
 
 ## 4. Рабочий стол XFCE
 
-Под `user`:
+После загрузки должен быть запущен LightDM. Войдите как `user` / `gentoo`
+в окне входа — LightDM запустит сеанс XFCE.
+
+Запасной вход из консоли: `user` / `gentoo`, затем `startx`
+(`.xinitrc` запускает `dbus-launch --exit-with-session startxfce4`).
 
 ```sh
-startx
+rc-service display-manager status
+rc-service dbus status
+cat /etc/lightdm/lightdm.conf
+cat /etc/conf.d/display-manager
+ls -l /etc/X11/xinit/xinitrc.d/80-dbus
 ```
+
+Ожидается: `display-manager` и `dbus` — `started`, в конфиге
+`DISPLAYMANAGER="lightdm"`, `user-session=xfce` и
+`session-wrapper=/etc/lightdm/Xsession`, есть `/etc/X11/xinit/xinitrc.d/80-dbus`
+(`sys-apps/dbus` собран с USE `X`); ошибки
+`xfce4-session: Failed to register: Timeout was reached` в логах нет.
 
 Ожидается рабочий стол XFCE: панель, меню «Приложения», значок сети/Wi-Fi
 (`nm-applet`), значок Bluetooth (`blueman-applet`), регулятор громкости
 (`pavucontrol`), виджет раскладки `us,de,ru`, батарея (на ноутбуке), часы.
 Обои — английская шпаргалка команд Vim. Откройте Thunar из меню панели —
-он должен показать `/home/user`. LightDM не используется: вход только
-через `startx` из консоли.
+он должен показать `/home/user`.
 
 Проверьте новые пакеты и шрифты:
 
@@ -252,10 +265,11 @@ pgrep -a polkitd || ls -l /usr/lib/polkit-1/polkitd
 rc-update show | grep -E 'boot|default|zram-init|thinkfan|local'
 ```
 
-Ожидается в boot/default: `dbus`, `elogind`, `NetworkManager`,
-`chronyd`, `zram-init`, `local`, `keymaps`, `hostname`, `consolefont`; на
-T430 — `thinkfan`. В QEMU `thinkfan` может писать ошибку про отсутствующий
-hwmon — это нормально.
+Ожидается в default: `dbus`, `display-manager`, `NetworkManager`,
+`chronyd`, `zram-init`, `local`, `thinkfan`; в boot: `elogind`, `keymaps`,
+`hostname`, `consolefont`. В QEMU `thinkfan` может писать ошибку про
+отсутствующий hwmon — это нормально. Пакет `sys-kernel/linux-firmware`
+должен быть установлен (`ls /lib/firmware`), а `zram-init` — в `default`.
 
 ## 13. Дополнительно для T430
 
@@ -355,18 +369,31 @@ Expected:
 
 ### 4. XFCE desktop
 
-As `user`:
+After boot, LightDM must run. Log in as `user` / `gentoo` in the login
+window — LightDM starts the XFCE session.
+
+Fallback console login: `user` / `gentoo`, then `startx`
+(`.xinitrc` runs `dbus-launch --exit-with-session startxfce4`).
 
 ```sh
-startx
+rc-service display-manager status
+rc-service dbus status
+cat /etc/lightdm/lightdm.conf
+cat /etc/conf.d/display-manager
+ls -l /etc/X11/xinit/xinitrc.d/80-dbus
 ```
+
+Expected: `display-manager` and `dbus` are `started`, the config has
+`DISPLAYMANAGER="lightdm"`, `user-session=xfce` and
+`session-wrapper=/etc/lightdm/Xsession`, `/etc/X11/xinit/xinitrc.d/80-dbus`
+exists (`sys-apps/dbus` built with USE `X`); no
+`xfce4-session: Failed to register: Timeout was reached` error in the logs.
 
 Expected: XFCE desktop with a panel, "Applications" menu, network/Wi-Fi icon
 (`nm-applet`), Bluetooth icon (`blueman-applet`), volume control
 (`pavucontrol`), layout widget `us,de,ru`, battery (on a laptop), clock.
 Wallpaper — the English Vim cheat sheet. Open Thunar from the panel menu —
-it must show `/home/user`. LightDM is not used: login only via `startx` from
-the console.
+it must show `/home/user`.
 
 Check the new packages and fonts:
 
@@ -530,10 +557,11 @@ starts via D-Bus (no OpenRC script).
 rc-update show | grep -E 'boot|default|zram-init|thinkfan|local'
 ```
 
-Expected in boot/default: `dbus`, `elogind`, `NetworkManager`,
-`chronyd`, `zram-init`, `local`, `keymaps`, `hostname`, `consolefont`; on
-T430 — `thinkfan`. In QEMU `thinkfan` may log an error about a missing
-hwmon — this is normal.
+Expected in default: `dbus`, `display-manager`, `NetworkManager`,
+`chronyd`, `zram-init`, `local`, `thinkfan`; in boot: `elogind`, `keymaps`,
+`hostname`, `consolefont`. In QEMU `thinkfan` may log an error about a
+missing hwmon — this is normal. Package `sys-kernel/linux-firmware` must be
+installed (`ls /lib/firmware`), and `zram-init` must be in `default`.
 
 ### 13. Extra for T430
 

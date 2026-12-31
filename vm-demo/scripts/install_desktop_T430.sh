@@ -10,6 +10,36 @@ step() { echo; echo "### $*"; }
 warn() { echo "WARN: $*"; }
 die()  { echo "ERROR: $*"; exit 1; }
 
+# Fail fast if a hardcoded package atom is missing or moved to another
+# category in the current Portage tree (for example when upstream moves a package to a new category).
+check_atoms() {
+    REPO=/var/db/repos/gentoo
+    [ -d "$REPO" ] || { warn "Portage tree not found; atom check skipped"; return 0; }
+    local bad="" a c p alt
+    for a in "$@"; do
+        case "$a" in *'*'*|'$'*) continue ;; esac
+        a="${a##*[<>=~]}"
+        c="${a%%/*}"; p="${a#*/}"
+        p="${p%%:*}"
+        while printf '%s' "$p" | grep -qE -- '-[0-9][^-]*$'; do
+            p=$(printf '%s' "$p" | sed -E 's/-[0-9][^-]*$//')
+        done
+        [ -d "$REPO/$c/$p" ] && continue
+        bad="$bad $a"
+        alt=$(find "$REPO" -maxdepth 2 -type d -name "$p" 2>/dev/null | sed "s|^$REPO/||" | tr '\n' ' ')
+        if [ -n "$alt" ]; then
+            echo "ERROR: package atom '$a' is not found. Correct atom: $alt" >&2
+        else
+            echo "ERROR: package atom '$a' is not found in the Portage tree" >&2
+        fi
+    done
+    if [ -n "$bad" ]; then
+        echo "ERROR: invalid package atoms:$bad" >&2
+        return 1
+    fi
+    echo "Package atoms OK ($# checked)"
+}
+
 [ -f /etc/portage/make.conf ] || die "not inside the target Gentoo system"
 
 step "T430 desktop: USE flags, licenses and package list"
@@ -17,6 +47,8 @@ mkdir -p /etc/portage/package.use /etc/portage/package.license
 cat > /etc/portage/package.use/T430_xfce <<'EOF'
 # Minimal XFCE + modern desktop packages for ThinkPad T430 (VM: VIDEO_CARDS=intel).
 x11-base/xorg-server elogind udev xorg
+# X: installs xinitrc.d/80-dbus and enables X11 dbus autolaunch for XFCE sessions.
+sys-apps/dbus X
 media-libs/mesa X llvm opengl proprietary-codecs sysprof vulkan wayland zstd -debug -lm-sensors -opencl -test -unwind -vaapi -valgrind
 x11-libs/libdrm -doc -test -tools -udev -valgrind
 x11-drivers/xf86-input-libinput
@@ -72,15 +104,22 @@ net-wireless/blueman policykit pulseaudio nls -network -selinux
 app-crypt/gcr gtk
 sys-firmware/intel-microcode initramfs
 x11-drivers/nvidia-drivers -X
+# LightDM starts the XFCE session; the session bus is started first.
+x11-misc/lightdm X elogind gtk -qt6 -introspection -vala -audit -non-root -systemd
+x11-misc/lightdm-gtk-greeter -appindicator
+# Generic firmware tree for Wi-Fi, Bluetooth and GPU (kernel embeds T430 files).
+sys-kernel/linux-firmware -initramfs -dist-kernel -saveconfig
 EOF
 cat > /etc/portage/package.license/T430_intel_microcode <<'EOF'
 sys-firmware/intel-microcode intel-ucode
 media-fonts/ubuntu-font-family UbuntuFontLicense-1.0
+sys-kernel/linux-firmware linux-fw-redistributable
 EOF
 
 DESKTOP_PKGS="
 x11-base/xorg-server x11-apps/xinit x11-apps/xauth
 x11-drivers/xf86-input-libinput sys-apps/dbus
+x11-misc/lightdm x11-misc/lightdm-gtk-greeter
 xfce-base/xfce4-session xfce-base/xfwm4 xfce-base/xfce4-panel
 xfce-base/xfce4-settings xfce-base/xfce4-appfinder xfce-base/xfdesktop
 xfce-base/thunar x11-terms/xfce4-terminal
@@ -97,17 +136,19 @@ xfce-extra/xfce4-screensaver
 sys-fs/udisks gnome-base/gvfs
 xfce-base/thunar-volman xfce-base/tumbler
 x11-themes/elementary-xfce-icon-theme
-app-admin/sudo sys-firmware/intel-microcode
+app-admin/sudo sys-firmware/intel-microcode sys-kernel/linux-firmware
 sys-block/zram-init app-misc/fastfetch
 net-misc/openssh net-firewall/ufw
-dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake
-dev-util/pkgconf dev-util/strace dev-util/lsof
+dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake
+dev-util/pkgconf dev-debug/strace sys-process/lsof
 "
 
 step "T430 desktop: emerge minimal desktop and helpers"
 # Old unused bin-kernel and old XFCE marker files are not needed.
 emerge --deselect sys-kernel/gentoo-kernel-bin >/dev/null 2>&1 || true
 rm -f /etc/portage/make.conf.T430_xfce
+# shellcheck disable=SC2086
+check_atoms $DESKTOP_PKGS || die "invalid package atoms in DESKTOP_PKGS"
 # shellcheck disable=SC2086
 emerge --getbinpkg --binpkg-respect-use=y $DESKTOP_PKGS
 rc=$?
@@ -256,12 +297,42 @@ labl0=zram_swap
 EOF
 rm -f /etc/local.d/10-T430-resume.start 2>/dev/null || true
 if [ -x /etc/init.d/zram-init ]; then
-    rc-update add zram-init boot >/dev/null 2>&1 || true
+    # The zram-init post-install message and upstream use the default runlevel.
+    rc-update add zram-init default >/dev/null 2>&1 || true
+    rc-update del zram-init boot >/dev/null 2>&1 || true
 fi
 rc-update del swap boot >/dev/null 2>&1 || true
 
+step "T430 desktop: LightDM with XFCE session"
+mkdir -p /etc/lightdm
+cat > /etc/lightdm/lightdm.conf <<'EOF'
+# T430: LightDM greeter starts the XFCE session with the session D-Bus.
+[LightDM]
+logind-check-graphical=true
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+# Gentoo has no lightdm-session: use the packaged wrapper /etc/lightdm/Xsession.
+session-wrapper=/etc/lightdm/Xsession
+EOF
+cat > /etc/conf.d/display-manager <<'EOF'
+# Display manager service (OpenRC, gui-libs/display-manager-init).
+DISPLAYMANAGER="lightdm"
+EOF
+# The startx fallback also launches the session bus (fixes the old
+# 'xfce4-session: Failed to register: Timeout was reached' error).
+if id user >/dev/null 2>&1; then
+    cat > /home/user/.xinitrc <<'EOF'
+if command -v dbus-launch >/dev/null 2>&1; then
+    exec dbus-launch --exit-with-session startxfce4
+fi
+exec startxfce4
+EOF
+    chown user:user /home/user/.xinitrc 2>/dev/null || true
+fi
+
 step "T430 desktop: services"
-for pair in "dbus default" "elogind boot" "NetworkManager default" "bluetooth default" "chronyd default" "thinkfan default" "local default"; do
+for pair in "dbus default" "elogind boot" "display-manager default" "NetworkManager default" "bluetooth default" "chronyd default" "thinkfan default" "local default"; do
     set -- $pair
     if [ -x "/etc/init.d/$1" ]; then
         rc-update add "$1" "$2" >/dev/null 2>&1 || true
@@ -291,10 +362,12 @@ fi
 step "T430 desktop: summary"
 command -v thunar; command -v nmcli; command -v nm-applet; command -v sudo
 command -v pavucontrol; command -v blueman-applet; command -v bluetoothctl
-command -v fastfetch
+command -v fastfetch; command -v lightdm; command -v lightdm-gtk-greeter
+ls -l /etc/lightdm/lightdm.conf /etc/conf.d/display-manager 2>/dev/null || warn "LightDM config missing"
+ls -l /etc/X11/xinit/xinitrc.d/80-dbus 2>/dev/null || warn "80-dbus missing: rebuild sys-apps/dbus with USE=X"
 ls -lh /usr/share/backgrounds/T430/vim-cheatsheet*.png 2>/dev/null || warn "wallpaper not found"
 ls -lh /boot/intel-uc.img 2>/dev/null || warn "/boot/intel-uc.img not found"
-rc-update show 2>/dev/null | grep -E 'dbus|elogind|polkitd|NetworkManager|bluetooth|chronyd|thinkfan|zram-init|dhcpcd' || true
+rc-update show 2>/dev/null | grep -E 'dbus|elogind|polkitd|display-manager|NetworkManager|bluetooth|chronyd|thinkfan|zram-init|dhcpcd' || true
 grep -nE 'swap' /etc/fstab || true
 rm -rf /var/cache/binhost/gentoo/* /var/tmp/portage/* 2>/dev/null || true
 sync

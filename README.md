@@ -45,7 +45,10 @@
   и Bluetooth BCM20702 внутри ядра.
 - NVIDIA NVS 5400M: `x11-drivers/nvidia-drivers-390.157` из локального `.run`.
 - Минимальный XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
-  `xfce4-appfinder`, `xfce4-terminal`, `thunar`; запуск через `startx`, без LightDM.
+  `xfce4-appfinder`, `xfce4-terminal`, `thunar`; вход через LightDM
+  (`lightdm-gtk-greeter`, в `/etc/lightdm/lightdm.conf` задан
+  `session-wrapper=/etc/lightdm/Xsession`, `sys-apps/dbus` с USE `X`),
+  запасной запуск — `startx` (`.xinitrc` запускает D-Bus).
 - Сеть: NetworkManager + `nm-applet` (настройка Wi-Fi и Ethernet) + `wpa_supplicant` + `iw`.
 - Bluetooth: BlueZ + Blueman (`bluetoothctl`, `blueman-applet` в панели).
 - Звук: PulseAudio (`pulseaudio-daemon`, `alsa-utils`, `xfce4-pulseaudio-plugin`,
@@ -61,8 +64,8 @@
 - `app-misc/fastfetch`: красивая сводка о системе в терминале (`fastfetch`),
   конфиг `assets/T430/fastfetch.jsonc` ставится в `/etc/fastfetch/config.jsonc`.
 - Базовые утилиты разработки: `dev-vcs/git`, `app-editors/vim`,
-  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
-  `dev-util/lsof`.
+  `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
+  `sys-process/lsof`.
 - SSH: `net-misc/openssh`, порт 44 (`/etc/ssh/sshd_config.d/10-T430.conf`),
   вход по паролю для `user`, `PermitRootLogin no`, сервис `sshd` в `default`.
 - Firewall: `net-firewall/ufw`, входящие запрещены, исходящие разрешены
@@ -71,7 +74,7 @@
 - USB: udisks, polkit, `xfce4-polkit`, gvfs, `thunar-volman`, tumbler.
 - Питание: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,
   `xfce4-screensaver`; suspend-to-RAM (`deep`), без hibernate.
-- Swap: только zram в ОЗУ (`sys-block/zram-init`, zstd, 50% RAM, 1024–8192 MiB).
+- Swap: только zram в ОЗУ (`sys-block/zram-init` в runlevel `default`, zstd, 50% RAM, 1024–8192 MiB).
 - Пользователь `user` (временный пароль `gentoo`), root-пароль `gentoo`.
   После установки смените оба пароля.
 
@@ -220,7 +223,10 @@ the `vim-cheatsheet.png` wallpaper and the `fastfetch` command in a terminal.
 - Kernel `~sys-kernel/gentoo-sources-6.1.196` (upstream version 6.1.196 is pinned; updates to another version are forbidden; ebuild revision `-rN` is allowed), manual build with Intel Wi-Fi 6000 and Bluetooth BCM20702 firmware built into the kernel.
 - NVIDIA NVS 5400M: `x11-drivers/nvidia-drivers-390.157` from the local `.run` file.
 - Minimal XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
-  `xfce4-appfinder`, `xfce4-terminal`, `thunar`; started with `startx`, no LightDM.
+  `xfce4-appfinder`, `xfce4-terminal`, `thunar`; login via LightDM
+  (`lightdm-gtk-greeter`, `/etc/lightdm/lightdm.conf` sets
+  `session-wrapper=/etc/lightdm/Xsession`, `sys-apps/dbus` with USE `X`),
+  fallback `startx` (`.xinitrc` starts D-Bus).
 - Network: NetworkManager + `nm-applet` (Wi-Fi and Ethernet setup) + `wpa_supplicant` + `iw`.
 - Bluetooth: BlueZ + Blueman (`bluetoothctl`, `blueman-applet` in the panel).
 - Sound: PulseAudio (`pulseaudio-daemon`, `alsa-utils`, `xfce4-pulseaudio-plugin`,
@@ -236,8 +242,8 @@ the `vim-cheatsheet.png` wallpaper and the `fastfetch` command in a terminal.
 - `app-misc/fastfetch`: a nice system summary in the terminal (`fastfetch`),
   the `assets/T430/fastfetch.jsonc` config is installed to `/etc/fastfetch/config.jsonc`.
 - Base development tools: `dev-vcs/git`, `app-editors/vim`,
-  `dev-util/gdb`, `dev-util/cmake`, `dev-util/pkgconf`, `dev-util/strace`,
-  `dev-util/lsof`.
+  `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
+  `sys-process/lsof`.
 - SSH: `net-misc/openssh`, port 44 (`/etc/ssh/sshd_config.d/10-T430.conf`),
   password login for `user`, `PermitRootLogin no`, `sshd` service in `default`.
 - Firewall: `net-firewall/ufw`, incoming denied, outgoing allowed
@@ -246,7 +252,7 @@ the `vim-cheatsheet.png` wallpaper and the `fastfetch` command in a terminal.
 - USB: udisks, polkit, `xfce4-polkit`, gvfs, `thunar-volman`, tumbler.
 - Power: `xfce4-power-manager`, upower, `xfce4-battery-plugin`,
   `xfce4-screensaver`; suspend-to-RAM (`deep`), no hibernate.
-- Swap: zram in RAM only (`sys-block/zram-init`, zstd, 50% RAM, 1024–8192 MiB).
+- Swap: zram in RAM only (`sys-block/zram-init` in runlevel `default`, zstd, 50% RAM, 1024–8192 MiB).
 - User `user` (temporary password `gentoo`), root password `gentoo`.
   Change both passwords after installation.
 

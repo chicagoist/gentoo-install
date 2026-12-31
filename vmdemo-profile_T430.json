@@ -1,12 +1,12 @@
 {
    "desktop": {
-      "display_manager": "none",
-      "display_server": "none",
-      "environment": "console",
+      "display_manager": "lightdm",
+      "display_server": "x11",
+      "environment": "xfce",
       "meta_packages": [],
       "shell": "bash",
-      "terminal": "none",
-      "window_manager": "none"
+      "terminal": "xfce4-terminal",
+      "window_manager": "xfwm4"
    },
    "keyboard": {
       "console_font": "ter-v16n",

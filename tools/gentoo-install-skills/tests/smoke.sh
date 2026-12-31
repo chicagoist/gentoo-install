@@ -20,14 +20,17 @@ for f in \
     scripts/collect_system_info.pl \
     scripts/fetch_gentoo_wiki.pl \
     scripts/gentoo_generate_install.pl \
+    scripts/check-package-atoms.pl \
     assets/T430/vim-cheatsheet.png
 do
     test -f "$f" || fail "missing $f"
 done
 
-for s in gentoo_profile.pl gentoo_profile_T430.pl collect_system_info.pl fetch_gentoo_wiki.pl gentoo_generate_install.pl; do
+for s in gentoo_profile.pl gentoo_profile_T430.pl collect_system_info.pl fetch_gentoo_wiki.pl gentoo_generate_install.pl check-package-atoms.pl; do
     perl -c "scripts/$s" >/dev/null 2>&1 || fail "syntax error in scripts/$s"
 done
+perl scripts/check-package-atoms.pl --help >/dev/null 2>&1 \
+    || fail "check-package-atoms.pl --help failed"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT INT TERM
@@ -78,8 +81,8 @@ for f in README.md profile.json scripts/01-partition-format.sh \
 do
     test -f "$TMP/bundle/$f" || fail "bundle is missing $f"
 done
-for pkg in dev-vcs/git app-editors/vim dev-util/gdb dev-util/cmake \
-    dev-util/pkgconf dev-util/strace dev-util/lsof; do
+for pkg in dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake \
+    dev-util/pkgconf dev-debug/strace sys-process/lsof; do
     grep -q "$pkg" "$TMP/bundle/scripts/02-chroot-install.sh" \
         || fail "bundle does not install base development tool $pkg"
 done
@@ -161,5 +164,17 @@ fi
 # The wiki fetcher must answer --help without network access.
 perl scripts/fetch_gentoo_wiki.pl --help >/dev/null \
     || fail "fetch_gentoo_wiki.pl --help failed"
+
+# check-package-atoms.pl must detect a moved package atom (offline fake repo).
+mkdir -p "$TMP/repo/dev-debug/gdb" "$TMP/repo/dev-util/pkgconf" "$TMP/repo/profiles" "$TMP/repo/metadata"
+printf 'dev-util/gdb dev-util/pkgconf\n' > "$TMP/atoms.txt"
+if perl scripts/check-package-atoms.pl --repo "$TMP/repo" "$TMP/atoms.txt" > "$TMP/atoms.out" 2>&1; then
+    fail "check-package-atoms.pl must fail on a moved atom"
+fi
+grep -q 'dev-debug/gdb' "$TMP/atoms.out" \
+    || fail "check-package-atoms.pl must suggest the new atom"
+printf 'dev-debug/gdb dev-util/pkgconf\n' > "$TMP/atoms-ok.txt"
+perl scripts/check-package-atoms.pl --repo "$TMP/repo" "$TMP/atoms-ok.txt" >/dev/null 2>&1 \
+    || fail "check-package-atoms.pl must pass on valid atoms"
 
 echo "All smoke tests passed."
