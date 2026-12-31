@@ -21,6 +21,7 @@
 | Вопрос про Desktop environment | Для консольной базы выберите `console`. XFCE добавляется позже скриптом `install_xfce_vm_T430.sh`. |
 | `root` не пускает на tty1 live-образа | Вход root в live-образе настроен через autologin или serial (`s0`). Для установки XFCE используйте команду с `init=/bin/bash` из [install-vm.md](install-vm.md). |
 | `VM error: Could not open '/dev/vdb'` | Проверьте, что в QEMU подключены два диска: `base.qcow2` (`vda`) и `target.qcow2` (`vdb`). |
+| В логе QEMU предупреждения ACPI и `floppy` | Это артефакты QEMU и OVMF, не ошибки установленной системы. На реальном T430 их нет. |
 
 ## Нехватка места и пакеты
 
@@ -37,6 +38,11 @@
 | `emerge: there are no ebuilds to satisfy "=sys-kernel/gentoo-sources-6.1.196"` | В дереве Portage ebuild может иметь ревизию `gentoo-sources-6.1.196-r1`. Используйте атом `~sys-kernel/gentoo-sources-6.1.196` (он разрешает `-rN` той же upstream-версии 6.1.196). Проверьте `ls /var/db/repos/gentoo/sys-kernel/gentoo-sources/`. |
 | `emerge: there are no ebuilds to satisfy "<пакет>"` (пакет не найден, например gdb) | Пакет переехал в другую категорию в текущем дереве Portage. Актуальные атомы: gdb — `dev-debug/gdb`, strace — `dev-debug/strace`, cmake — `dev-build/cmake`, lsof — `sys-process/lsof`. Свежие скрипты перед `emerge` сами проверяют атомы (`check_atoms`) и пишут правильный атом в ошибке. Проверить все файлы: `perl tools/gentoo-install-skills/scripts/check-package-atoms.pl --online README.md docs/*.md vm-demo/scripts/*.sh`. |
 | В live-образе старая копия скрипта (например, нет лицензии `linux-firmware`) | Пересоберите образ: `vm-demo/scripts/prepare-interactive_T430.sh`. Установщик теперь сам создаёт `package.license/T430_linux_firmware` перед установкой helpers. |
+| `dracut[E]: i18n_vars not set!` при сборке initramfs | Это предупреждение модуля `10i18n`; образ всё равно собирается. Скрипты пишут `/etc/dracut.conf.d/10-T430-i18n.conf` со строками `i18n_vars="/etc/conf.d/keymaps:keymap,windowkeys,extended_keymaps /etc/conf.d/consolefont:consolefont,consoletranslation"`. Если файла нет, создайте его и повторите `dracut --force /boot/initramfs-$(uname -r).img $(uname -r)`. |
+| `llvm-runtimes/libclc-23` конфликтует с `=llvm-runtimes/libclc-22*`, нужным `dev-util/mesa_clc` | Portage сам выбирает совместимый `libclc-22` (в проверенной установке встал `libclc-22.1.8`). Ничего вручную менять не нужно. Если конфликт остался: `emerge -uDN @world` после `emerge --sync`/`emerge-webrsync`. |
+| `wpa_supplicant`: `TKIP support disabled` | Так задумано: TKIP устарел и небезопасен, сети TKIP не видны. Если нужен старый роутер, добавьте `net-wireless/wpa_supplicant tkip` в `/etc/portage/package.use/T430_xfce` и пересоберите пакет. |
+| Нет `/var/log/messages`, нет службы журнала | Установите `app-admin/sysklogd` (скрипт `install_desktop_T430.sh` теперь ставит его и включает в `default`). Проверка: `rc-service sysklogd status`, `ls -l /var/log/messages`. |
+| Ядро 6.1 устарело (upstream EOL), но обновлять его нельзя | T430 закреплён на `6.1.196` ради NVIDIA 390.157. Версию не обновляйте; маску `/etc/portage/package.mask/T430_kernel_6_1_pin.conf` не удаляйте. Это осознанное решение для T430. |
 
 ## Загрузка и GRUB
 
@@ -76,6 +82,18 @@
 | Firewall блокирует приложение | UFW по умолчанию разрешает все исходящие соединения (браузер, почта, торренты, мессенджеры, Zoom) и запрещает входящие, кроме SSH `44/tcp`. Проверьте `sudo ufw status verbose`. |
 | Пользователь `user` не нужен | Это временное имя. Смените пароль и при желании создайте своего пользователя, добавив его в группы `wheel audio video cdrom usb input plugdev bluetooth`. |
 
+## Обслуживание и безопасность
+
+| Симптом / задача | Причина и решение |
+|---|---|
+| После `emerge`/`emerge-webrsync` пишется `news items need reading` | Прочитайте новости Portage: `eselect news read` (или `eselect news count`). Это не ошибка; новости могут содержать важные действия. |
+| После обновления пакетов есть `.cfg` файлы (`._cfg0001_...`) | Выполните `dispatch-conf` и просмотрите изменения конфигов (`u` — обновить, `z` — оставить своё). |
+| Мало места в `/var/cache` и `/var/tmp` | Установите `app-portage/gentoolkit` (ставится скриптом) и чистите: `eclean-dist --deep` (удаляет старые архивы исходников и бинарные пакеты; `--deep` может удалить нужное для отката — проверьте `eclean-dist --help`). Кеш binhost чистится отдельно. |
+| Вход по SSH без пароля | Создайте ключ на клиенте: `ssh-keygen -t ed25519`, затем `ssh-copy-id -p 44 user@<IP-T430>`. Каталог `/home/user/.ssh` (`0700`) и `authorized_keys` (`0600`) создаёт скрипт. Проверка: `ssh -p 44 user@<IP-T430>`. |
+| Нужны снимки btrfs | Подраздел `@snapshots` смонтирован в `/.snapshots`. Пример: `btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`; список: `btrfs subvolume list /`. Автоматизацию можно сделать через Snapper или Timeshift. |
+| LightDM не запускает X на реальном T430 с NVIDIA | В `/etc/lightdm/lightdm.conf` должно быть `logind-check-graphical=false` (так пишет скрипт). Если стоит `true`, замените на `false` и перезапустите `display-manager`. |
+| Bluetooth-наушники не работают с PulseAudio | Звук по умолчанию — PulseAudio без PipeWire. Если наушники работают только с PipeWire, замените стек вручную: `pipewire`, `wireplumber`, `pipewire-pulse` вместо `pulseaudio-daemon`. |
+
 ## zram и swap
 
 | Симптом | Причина и решение |
@@ -113,6 +131,7 @@
 | Question about Desktop environment | For a console base choose `console`. XFCE is added later by `install_xfce_vm_T430.sh`. |
 | `root` is refused on tty1 of the live image | Root login in the live image is set via autologin or serial (`s0`). To install XFCE use the command with `init=/bin/bash` from [install-vm.md](install-vm.md). |
 | `VM error: Could not open '/dev/vdb'` | Check that QEMU has two disks: `base.qcow2` (`vda`) and `target.qcow2` (`vdb`). |
+| QEMU log has ACPI and `floppy` warnings | These are QEMU and OVMF artifacts, not errors of the installed system. A real T430 does not show them. |
 
 ### Disk space and packages
 
@@ -129,6 +148,11 @@
 | `emerge: there are no ebuilds to satisfy "=sys-kernel/gentoo-sources-6.1.196"` | The Portage tree ebuild may have revision `gentoo-sources-6.1.196-r1`. Use the atom `~sys-kernel/gentoo-sources-6.1.196` (it allows `-rN` of the same upstream version 6.1.196). Check `ls /var/db/repos/gentoo/sys-kernel/gentoo-sources/`. |
 | `emerge: there are no ebuilds to satisfy "<package>"` (package not found, for example gdb) | The package moved to a new category in the current Portage tree. Current atoms: gdb — `dev-debug/gdb`, strace — `dev-debug/strace`, cmake — `dev-build/cmake`, lsof — `sys-process/lsof`. Current scripts check atoms before `emerge` (`check_atoms`) and print the correct atom in the error. Check all files: `perl tools/gentoo-install-skills/scripts/check-package-atoms.pl --online README.md docs/*.md vm-demo/scripts/*.sh`. |
 | The live image has a stale copy of a script (for example no `linux-firmware` license) | Rebuild the image: `vm-demo/scripts/prepare-interactive_T430.sh`. The installer now writes `package.license/T430_linux_firmware` itself before installing helpers. |
+| `dracut[E]: i18n_vars not set!` during initramfs build | This is a warning from the `10i18n` module; the image is still built. The scripts write `/etc/dracut.conf.d/10-T430-i18n.conf` with `i18n_vars="/etc/conf.d/keymaps:keymap,windowkeys,extended_keymaps /etc/conf.d/consolefont:consolefont,consoletranslation"`. If the file is missing, create it and run `dracut --force /boot/initramfs-$(uname -r).img $(uname -r)` again. |
+| `llvm-runtimes/libclc-23` conflicts with `=llvm-runtimes/libclc-22*` needed by `dev-util/mesa_clc` | Portage itself selects a compatible `libclc-22` (the tested install got `libclc-22.1.8`). No manual change is needed. If the conflict remains, run `emerge -uDN @world` after `emerge --sync`/`emerge-webrsync`. |
+| `wpa_supplicant`: `TKIP support disabled` | This is intentional: TKIP is old and insecure, TKIP networks are hidden. If you need an old router, add `net-wireless/wpa_supplicant tkip` to `/etc/portage/package.use/T430_xfce` and rebuild the package. |
+| No `/var/log/messages`, no logging service | Install `app-admin/sysklogd` (`install_desktop_T430.sh` now installs it and enables it in `default`). Check: `rc-service sysklogd status`, `ls -l /var/log/messages`. |
+| Kernel 6.1 is old (upstream EOL), but it must not be updated | T430 is pinned to `6.1.196` for NVIDIA 390.157. Do not update the version; do not delete the mask `/etc/portage/package.mask/T430_kernel_6_1_pin.conf`. This is intentional for T430. |
 
 ### Boot and GRUB
 
@@ -167,6 +191,18 @@
 | SSH is not on port 44 | Check `sshd -T | grep -i '^port'`, `/etc/ssh/sshd_config.d/10-T430.conf`, `rc-service sshd status`, `ss -ltn | grep ':44 '`. The file is included by `Include /etc/ssh/sshd_config.d/*.conf` in `/etc/ssh/sshd_config`. |
 | Firewall blocks an app | UFW allows all outgoing connections by default (browser, mail, torrents, messengers, Zoom) and blocks incoming except SSH `44/tcp`. Check `sudo ufw status verbose`. |
 | User `user` is not needed | It is a temporary name. Change the password and create your own user if you want, adding it to groups `wheel audio video cdrom usb input plugdev bluetooth`. |
+
+### Maintenance and security
+
+| Symptom / task | Cause and solution |
+|---|---|
+| After `emerge`/`emerge-webrsync` it says `news items need reading` | Read the Portage news: `eselect news read` (or `eselect news count`). This is not an error; news may contain important actions. |
+| After package updates there are `.cfg` files (`._cfg0001_...`) | Run `dispatch-conf` and review config changes (`u` — update, `z` — keep yours). |
+| Low space in `/var/cache` and `/var/tmp` | Install `app-portage/gentoolkit` (installed by the script) and clean: `eclean-dist --deep` (removes old source archives and binary packages; `--deep` may remove packages needed for rollback — read `eclean-dist --help`). The binhost cache is cleaned separately. |
+| SSH login without a password | Create a key on the client: `ssh-keygen -t ed25519`, then `ssh-copy-id -p 44 user@<T430-IP>`. The script creates `/home/user/.ssh` (`0700`) and `authorized_keys` (`0600`). Check: `ssh -p 44 user@<T430-IP>`. |
+| Need btrfs snapshots | Subvolume `@snapshots` is mounted at `/.snapshots`. Example: `btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`; list: `btrfs subvolume list /`. You can automate this with Snapper or Timeshift. |
+| LightDM does not start X on a real T430 with NVIDIA | `/etc/lightdm/lightdm.conf` must have `logind-check-graphical=false` (the script writes this). If it is `true`, change it to `false` and restart `display-manager`. |
+| Bluetooth headphones do not work with PulseAudio | Default sound is PulseAudio without PipeWire. If the headphones work only with PipeWire, replace the stack manually: `pipewire`, `wireplumber`, `pipewire-pulse` instead of `pulseaudio-daemon`. |
 
 ### zram and swap
 

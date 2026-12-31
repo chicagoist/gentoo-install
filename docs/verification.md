@@ -266,7 +266,7 @@ rc-update show | grep -E 'boot|default|zram-init|thinkfan|local'
 ```
 
 Ожидается в default: `dbus`, `display-manager`, `NetworkManager`,
-`chronyd`, `zram-init`, `local`, `thinkfan`; в boot: `elogind`, `keymaps`,
+`chronyd`, `zram-init`, `local`, `thinkfan`, `sysklogd`; в boot: `elogind`, `keymaps`,
 `hostname`, `consolefont`. В QEMU `thinkfan` может писать ошибку про
 отсутствующий hwmon — это нормально. Пакет `sys-kernel/linux-firmware`
 должен быть установлен (`ls /lib/firmware`), а `zram-init` — в `default`.
@@ -279,6 +279,23 @@ cat /etc/portage/package.use/T430_xfce | head -5
 cat /etc/portage/package.license/T430_intel_microcode
 ls -lh /boot/vmlinuz-* /boot/initramfs-*.img
 ```
+
+Также проверьте обслуживание и журнал:
+
+```sh
+rc-service sysklogd status
+ls -l /var/log/messages
+cat /etc/dracut.conf.d/10-T430-i18n.conf
+command -v eclean-dist
+grep -n 'logind-check-graphical' /etc/lightdm/lightdm.conf
+ls -ld /home/user/.ssh
+eselect news count
+```
+
+Ожидается: `sysklogd` — `started`, файл `/var/log/messages` есть,
+`i18n_vars` задан, `eclean-dist` найдено, в `lightdm.conf` стоит
+`logind-check-graphical=false`, каталог `.ssh` с правами `0700`, `eselect news`
+показывает число новостей (прочитайте их: `eselect news read`).
 
 Ожидается наличие файла `/etc/T430-release` с `swap=zram`, конфигов Portage,
 ядра и initramfs.
@@ -558,7 +575,7 @@ rc-update show | grep -E 'boot|default|zram-init|thinkfan|local'
 ```
 
 Expected in default: `dbus`, `display-manager`, `NetworkManager`,
-`chronyd`, `zram-init`, `local`, `thinkfan`; in boot: `elogind`, `keymaps`,
+`chronyd`, `zram-init`, `local`, `thinkfan`, `sysklogd`; in boot: `elogind`, `keymaps`,
 `hostname`, `consolefont`. In QEMU `thinkfan` may log an error about a
 missing hwmon — this is normal. Package `sys-kernel/linux-firmware` must be
 installed (`ls /lib/firmware`), and `zram-init` must be in `default`.
@@ -571,6 +588,23 @@ cat /etc/portage/package.use/T430_xfce | head -5
 cat /etc/portage/package.license/T430_intel_microcode
 ls -lh /boot/vmlinuz-* /boot/initramfs-*.img
 ```
+
+Also check maintenance and logging:
+
+```sh
+rc-service sysklogd status
+ls -l /var/log/messages
+cat /etc/dracut.conf.d/10-T430-i18n.conf
+command -v eclean-dist
+grep -n 'logind-check-graphical' /etc/lightdm/lightdm.conf
+ls -ld /home/user/.ssh
+eselect news count
+```
+
+Expected: `sysklogd` is `started`, `/var/log/messages` exists,
+`i18n_vars` is set, `eclean-dist` is found, `lightdm.conf` has
+`logind-check-graphical=false`, `.ssh` has mode `0700`, and `eselect news`
+shows the number of news items (read them: `eselect news read`).
 
 Expected: `/etc/T430-release` with `swap=zram`, Portage configs,
 kernel and initramfs.

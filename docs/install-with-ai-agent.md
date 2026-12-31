@@ -413,9 +413,11 @@ T430. Работай самостоятельно, выполняй команд
 - не оставляй в файлах персональные данные — используй имя пользователя
   user;
 - не устанавливай Snap и Flatpak;
-- ядро T430 не обновляй выше 6.1.196; не удаляй маску версии ядра;
+- ядро T430 не обновляй: версия 6.1.196 закреплена (ветка 6.1 EOL, но нужна для NVIDIA 390.157); не удаляй маску версии ядра;
 - после установки напомни сменить временные пароли (passwd root и
-  passwd user) и проверить SSH на порту 44.
+  passwd user), проверить SSH на порту 44 и выполнить обслуживание:
+  `eselect news read`, `dispatch-conf`, `eclean-dist --deep`, SSH-ключи,
+  снимки btrfs (`btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`).
 ```
 
 После установки выньте USB и загрузитесь с диска Gentoo. В меню GRUB
@@ -1004,9 +1006,11 @@ Limits:
 - do not git commit/push without an explicit user request;
 - do not leave personal data in files — use user name user;
 - do not install Snap or Flatpak;
-- do not update the T430 kernel above 6.1.196; do not delete the kernel mask;
+- do not update the T430 kernel: version 6.1.196 is pinned (branch 6.1 is EOL, but needed for NVIDIA 390.157); do not delete the kernel mask;
 - after install remind to change temporary passwords (passwd root and
-  passwd user) and check SSH on port 44.
+  passwd user), check SSH on port 44, and do maintenance:
+  `eselect news read`, `dispatch-conf`, `eclean-dist --deep`, SSH keys,
+  btrfs snapshots (`btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`).
 ```
 
 After install remove the USB drive and boot from the Gentoo disk. Press Enter

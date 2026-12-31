@@ -42,7 +42,7 @@
 
 - OpenRC, hostname `chicagoist`, локаль `ru_RU.UTF-8`, часовой пояс `Europe/Berlin`.
 - Ядро `~sys-kernel/gentoo-sources-6.1.196` (upstream-версия 6.1.196 закреплена, обновление на другую запрещено; ревизия ebuild `-rN` допускается), ручная сборка с прошивками Intel Wi-Fi 6000
-  и Bluetooth BCM20702 внутри ядра.
+  и Bluetooth BCM20702 внутри ядра. Ветка 6.1 устарела (EOL), но для T430 версию не обновляем: NVIDIA 390.157 работает только с ней.
 - NVIDIA NVS 5400M: `x11-drivers/nvidia-drivers-390.157` из локального `.run`.
 - Минимальный XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
   `xfce4-appfinder`, `xfce4-terminal`, `thunar`; вход через LightDM
@@ -67,7 +67,12 @@
   `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
   `sys-process/lsof`.
 - SSH: `net-misc/openssh`, порт 44 (`/etc/ssh/sshd_config.d/10-T430.conf`),
-  вход по паролю для `user`, `PermitRootLogin no`, сервис `sshd` в `default`.
+  вход по паролю для `user`, `PermitRootLogin no`, сервис `sshd` в `default`;
+  для ключей создан `/home/user/.ssh` (`authorized_keys`).
+- Журнал и обслуживание: `app-admin/sysklogd` (`/var/log/messages`),
+  `app-portage/gentoolkit` (`eclean-dist`), новости `eselect news read`,
+  конфиги `dispatch-conf`, снимки btrfs в `/.snapshots`.
+- LightDM: `logind-check-graphical=false` (нужно для NVIDIA на T430).
 - Firewall: `net-firewall/ufw`, входящие запрещены, исходящие разрешены
   (браузер, почта, торренты, мессенджеры, Zoom и т.п.), открыт только SSH
   `44/tcp`; сервис `ufw` в `boot`.
@@ -220,7 +225,7 @@ The screenshot shows the installed VM with minimal XFCE, a panel and dock,
 the `vim-cheatsheet.png` wallpaper and the `fastfetch` command in a terminal.
 
 - OpenRC, hostname `chicagoist`, locale `ru_RU.UTF-8`, timezone `Europe/Berlin`.
-- Kernel `~sys-kernel/gentoo-sources-6.1.196` (upstream version 6.1.196 is pinned; updates to another version are forbidden; ebuild revision `-rN` is allowed), manual build with Intel Wi-Fi 6000 and Bluetooth BCM20702 firmware built into the kernel.
+- Kernel `~sys-kernel/gentoo-sources-6.1.196` (upstream version 6.1.196 is pinned; updates to another version are forbidden; ebuild revision `-rN` is allowed), manual build with Intel Wi-Fi 6000 and Bluetooth BCM20702 firmware built into the kernel. Branch 6.1 is old (EOL), but for T430 we do not update it: NVIDIA 390.157 works only with it.
 - NVIDIA NVS 5400M: `x11-drivers/nvidia-drivers-390.157` from the local `.run` file.
 - Minimal XFCE: `xfce4-session`, `xfwm4`, `xfce4-panel`, `xfce4-settings`,
   `xfce4-appfinder`, `xfce4-terminal`, `thunar`; login via LightDM
@@ -245,7 +250,12 @@ the `vim-cheatsheet.png` wallpaper and the `fastfetch` command in a terminal.
   `dev-debug/gdb`, `dev-build/cmake`, `dev-util/pkgconf`, `dev-debug/strace`,
   `sys-process/lsof`.
 - SSH: `net-misc/openssh`, port 44 (`/etc/ssh/sshd_config.d/10-T430.conf`),
-  password login for `user`, `PermitRootLogin no`, `sshd` service in `default`.
+  password login for `user`, `PermitRootLogin no`, `sshd` service in `default`;
+  `/home/user/.ssh` (`authorized_keys`) is created for SSH keys.
+- Logging and maintenance: `app-admin/sysklogd` (`/var/log/messages`),
+  `app-portage/gentoolkit` (`eclean-dist`), news `eselect news read`,
+  configs `dispatch-conf`, btrfs snapshots in `/.snapshots`.
+- LightDM: `logind-check-graphical=false` (needed for NVIDIA on T430).
 - Firewall: `net-firewall/ufw`, incoming denied, outgoing allowed
   (browser, mail, torrents, messengers, Zoom, etc.), only SSH
   `44/tcp` is open; `ufw` service in `boot`.

@@ -95,9 +95,8 @@
 
 ## Исправленные ошибки установки
 
-- Переехавшие атомы Portage: `dev-util/gdb` → `dev-debug/gdb`,
-  `dev-util/strace` → `dev-debug/strace`, `dev-util/cmake` →
-  `dev-build/cmake`, `dev-util/lsof` → `sys-process/lsof`; добавлена
+- Переехавшие пакеты Portage: gdb и strace — теперь в категории
+  `dev-debug`, cmake — в `dev-build`, lsof — в `sys-process`; добавлена
   проверка атомов `check_atoms` и валидатор
   `tools/gentoo-install-skills/scripts/check-package-atoms.pl`.
 - `sys-apps/dbus` без USE `X`: не было `/etc/X11/xinit/xinitrc.d/80-dbus`,
@@ -108,6 +107,26 @@
   `/boot/vmlinuz-*`.
 - `real-install-chroot_T430.sh` сам пишет лицензию
   `package.license/T430_linux_firmware`.
+
+## Рекомендации после установки
+
+- `dracut`: предупреждение `i18n_vars not set!` снято файлом
+  `/etc/dracut.conf.d/10-T430-i18n.conf`.
+- `llvm-runtimes/libclc`: Portage сам ставит совместимый `libclc-22`
+  (в проверенной установке — `22.1.8`).
+- `wpa_supplicant`: `TKIP support disabled` — так задумано; для старого роутера
+  добавьте `net-wireless/wpa_supplicant tkip` в `package.use/T430_xfce`.
+- Журнал: `app-admin/sysklogd` в `default` (`/var/log/messages`).
+- Новости Portage: `eselect news read`; обновление конфигов: `dispatch-conf`.
+- Очистка диска: `eclean-dist --deep` (`app-portage/gentoolkit`).
+- SSH-ключ: `ssh-keygen -t ed25519`, `ssh-copy-id -p 44 user@<IP-T430>`;
+  каталог `/home/user/.ssh` (`0700`) создаёт скрипт.
+- Снимки btrfs: `btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`.
+- LightDM с NVIDIA: `logind-check-graphical=false`.
+- Ядро `6.1.196` не обновлять: ветка 6.1 устарела (EOL), но закреплена
+  для T430 ради NVIDIA 390.157.
+- Предупреждения ACPI/`floppy` в QEMU — артефакты виртуальной машины.
+- Звук: PulseAudio; PipeWire — только вручную для Bluetooth-наушников.
 
 ## Ограничения
 
@@ -218,10 +237,10 @@ The old disk `vm-demo/vm/target-console-installed-2026-12-29.qcow2`
 
 ### Fixed install errors
 
-- Moved Portage atoms: `dev-util/gdb` → `dev-debug/gdb`, `dev-util/strace`
-  → `dev-debug/strace`, `dev-util/cmake` → `dev-build/cmake`,
-  `dev-util/lsof` → `sys-process/lsof`; added atom checks `check_atoms` and
-  the validator `tools/gentoo-install-skills/scripts/check-package-atoms.pl`.
+- Moved Portage packages: gdb and strace are now in category
+  `dev-debug`, cmake — in `dev-build`, lsof — in `sys-process`; added atom
+  checks `check_atoms` and the validator
+  `tools/gentoo-install-skills/scripts/check-package-atoms.pl`.
 - `sys-apps/dbus` without USE `X`: `/etc/X11/xinit/xinitrc.d/80-dbus` was
   missing, the D-Bus session bus and XFCE settings failed. Added `dbus X`.
 - LightDM: Gentoo has no `lightdm-session`; added
@@ -230,6 +249,26 @@ The old disk `vm-demo/vm/target-console-installed-2026-12-29.qcow2`
   `/boot/vmlinuz-*`.
 - `real-install-chroot_T430.sh` writes `package.license/T430_linux_firmware`
   itself.
+
+### Recommendations after install
+
+- `dracut`: the `i18n_vars not set!` warning is fixed by
+  `/etc/dracut.conf.d/10-T430-i18n.conf`.
+- `llvm-runtimes/libclc`: Portage installs a compatible `libclc-22` itself
+  (the tested install got `22.1.8`).
+- `wpa_supplicant`: `TKIP support disabled` is intentional; for an old router
+  add `net-wireless/wpa_supplicant tkip` to `package.use/T430_xfce`.
+- Logging: `app-admin/sysklogd` in `default` (`/var/log/messages`).
+- Portage news: `eselect news read`; config updates: `dispatch-conf`.
+- Disk cleanup: `eclean-dist --deep` (`app-portage/gentoolkit`).
+- SSH key: `ssh-keygen -t ed25519`, `ssh-copy-id -p 44 user@<T430-IP>`;
+  the script creates `/home/user/.ssh` (`0700`).
+- btrfs snapshots: `btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`.
+- LightDM with NVIDIA: `logind-check-graphical=false`.
+- Do not update kernel `6.1.196`: branch 6.1 is old (EOL), but it is pinned
+  for T430 because of NVIDIA 390.157.
+- ACPI/`floppy` warnings in QEMU are virtual machine artifacts.
+- Sound: PulseAudio; PipeWire only manually for Bluetooth headphones.
 
 ### Limits
 

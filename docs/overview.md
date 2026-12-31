@@ -58,11 +58,16 @@
 - Sync времени: chrony (`chronyd`).
 - Микрокод Intel: `sys-firmware/intel-microcode` с USE `initramfs` и
   лицензией `intel-ucode`, файл `/boot/intel-uc.img`.
+- Журнал: `app-admin/sysklogd` в `default`, файл `/var/log/messages`.
+- Обслуживание: `eselect news read`, `dispatch-conf`, `eclean-dist --deep`
+  (`app-portage/gentoolkit`), SSH-ключи в `/home/user/.ssh`, снимки btrfs
+  в `/.snapshots`.
 
 ## Чем отличается ThinkPad T430
 
 - Ядро `sys-kernel/gentoo-sources-6.1.196` собирается вручную с конфигом
-  `assets/T430/kernel.config`.
+  `assets/T430/kernel.config`. Версия закреплена: не обновляйте её. Ветка 6.1
+  уже устарела (EOL), но это нужно для NVIDIA 390.157.
 - Прошивки Intel Wi-Fi 6000 и Bluetooth BCM20702 встраиваются в ядро.
 - NVIDIA NVS 5400M: пакет `x11-drivers/nvidia-drivers-390.157` из локального
   файла `.run`; Intel HD 4000 остаётся основным видеоадаптером.
@@ -207,11 +212,16 @@ Installed system screenshot: [`images/t430-xfce-fastfetch.png`](images/t430-xfce
 - Time sync: chrony (`chronyd`).
 - Intel microcode: `sys-firmware/intel-microcode` with USE `initramfs` and
   license `intel-ucode`, file `/boot/intel-uc.img`.
+- Logging: `app-admin/sysklogd` in `default`, file `/var/log/messages`.
+- Maintenance: `eselect news read`, `dispatch-conf`, `eclean-dist --deep`
+  (`app-portage/gentoolkit`), SSH keys in `/home/user/.ssh`, btrfs snapshots
+  in `/.snapshots`.
 
 ### What is different on the ThinkPad T430
 
 - Kernel `sys-kernel/gentoo-sources-6.1.196` is built manually with config
-  `assets/T430/kernel.config`.
+  `assets/T430/kernel.config`. The version is pinned: do not update it.
+  Branch 6.1 is already old (EOL), but this is needed for NVIDIA 390.157.
 - Intel Wi-Fi 6000 and Bluetooth BCM20702 firmware are built into the kernel.
 - NVIDIA NVS 5400M: package `x11-drivers/nvidia-drivers-390.157` from a local
   `.run` file; Intel HD 4000 stays the main video adapter.

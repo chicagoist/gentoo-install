@@ -252,7 +252,21 @@ Bluetooth (`blueman-applet`), громкость (`pavucontrol`), расклад
   `dmesg | grep -i zram`.
 - Нет `intel-uc.img`: проверьте USE `initramfs` у `sys-firmware/intel-microcode`
   и вывод `grub-mkconfig -o /boot/grub/grub.cfg`.
-- После обновления конфигов: `dispatch-conf`.
+- После обновления конфигов: `dispatch-conf`; новости Portage: `eselect news read`.
+- `dracut`: предупреждение `i18n_vars not set!` снято файлом
+  `/etc/dracut.conf.d/10-T430-i18n.conf`.
+- `llvm-runtimes/libclc`: Portage сам ставит совместимый `libclc-22`.
+- `wpa_supplicant`: предупреждение `TKIP support disabled` — так задумано;
+  для старого роутера добавьте `net-wireless/wpa_supplicant tkip`.
+- Журнал: `app-admin/sysklogd` (`/var/log/messages`, `sysklogd` в `default`).
+- Очистка диска: `eclean-dist --deep` (`app-portage/gentoolkit`).
+- SSH-ключ: `ssh-keygen -t ed25519`, `ssh-copy-id -p 44 user@<IP-T430>`;
+  каталог `/home/user/.ssh` (`0700`) создаёт скрипт.
+- Снимки btrfs: `btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`.
+- LightDM с NVIDIA: `logind-check-graphical=false`.
+- Ядро `6.1.196` не обновлять: ветка 6.1 устарела (EOL), но закреплена
+  для T430 ради NVIDIA 390.157.
+- Предупреждения ACPI/`floppy` в QEMU — артефакты VM, не ошибки.
 
 ---
 
@@ -503,5 +517,19 @@ Check after login:
   `dmesg | grep -i zram`.
 - No `intel-uc.img`: check USE `initramfs` on `sys-firmware/intel-microcode`
   and `grub-mkconfig -o /boot/grub/grub.cfg` output.
-- After config updates: `dispatch-conf`.
+- After config updates: `dispatch-conf`; Portage news: `eselect news read`.
+- `dracut`: the `i18n_vars not set!` warning is fixed by
+  `/etc/dracut.conf.d/10-T430-i18n.conf`.
+- `llvm-runtimes/libclc`: Portage installs a compatible `libclc-22` itself.
+- `wpa_supplicant`: `TKIP support disabled` is intentional;
+  for an old router add `net-wireless/wpa_supplicant tkip`.
+- Logging: `app-admin/sysklogd` (`/var/log/messages`, `sysklogd` in `default`).
+- Disk cleanup: `eclean-dist --deep` (`app-portage/gentoolkit`).
+- SSH key: `ssh-keygen -t ed25519`, `ssh-copy-id -p 44 user@<T430-IP>`;
+  the script creates `/home/user/.ssh` (`0700`).
+- btrfs snapshots: `btrfs subvolume snapshot -r / /.snapshots/$(date +%F)`.
+- LightDM with NVIDIA: `logind-check-graphical=false`.
+- Do not update kernel `6.1.196`: branch 6.1 is old (EOL), but it is pinned
+  for T430 because of NVIDIA 390.157.
+- ACPI/`floppy` warnings in QEMU are VM artifacts, not errors.
 

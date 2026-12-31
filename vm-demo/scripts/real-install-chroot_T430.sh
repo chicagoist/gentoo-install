@@ -124,6 +124,11 @@ depmod "$KVER" || warn "depmod failed"
 mkdir -p /etc/dracut.conf.d
 # zram swap is used; no disk resume/hibernate config.
 rm -f /etc/dracut.conf.d/10-resume.conf
+# Without i18n_vars dracut prints: i18n_vars not set!
+cat > /etc/dracut.conf.d/10-T430-i18n.conf <<'EOF'
+# T430: keymap and console font variables for the dracut 10i18n module.
+i18n_vars="/etc/conf.d/keymaps:keymap,windowkeys,extended_keymaps /etc/conf.d/consolefont:consolefont,consoletranslation"
+EOF
 dracut --force "/boot/initramfs-$KVER.img" "$KVER" || die "dracut failed"
 
 step "T430: NVIDIA 390.157 from local distfile"
@@ -164,5 +169,12 @@ echo "--- enabled services"; rc-update show | grep -E 'keymaps|hostname|zram-ini
 echo "--- swap"; swapon --show 2>/dev/null || true; grep -n swap /etc/fstab || true
 echo "--- kernel"; ls -lh /boot/vmlinuz-* /boot/initramfs-*.img
 echo "--- disk"; df -h /
+echo "--- next steps (after first login)"
+echo "1. eselect news read"
+echo "2. dispatch-conf"
+echo "3. eclean-dist --deep   (disk cleanup, keep some binpackages)"
+echo "4. SSH keys: ssh-keygen -t ed25519; ssh-copy-id -p 44 user@<T430-IP>"
+echo "5. btrfs snapshots: btrfs subvolume snapshot -r / /.snapshots/$(date +%F)"
+echo "6. T430 kernel 6.1.196 is pinned: do NOT update it to another version"
 sync
 echo "T430_REAL_INSTALL_OK"

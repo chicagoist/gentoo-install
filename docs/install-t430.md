@@ -259,7 +259,8 @@ dracut --force /boot/initramfs-$(make -s kernelrelease).img $(make -s kernelrele
 **Важно:** ядро T430 заморожено на версии `6.1.196`. Обновление на другую
 версию запрещено. Файл `/etc/portage/package.mask/T430_kernel_6_1_pin.conf`
 блокирует остальные версии `gentoo-sources`; не удаляйте его и не меняйте
-`6.1.196`.
+`6.1.196`. Ветка 6.1 уже не получает исправлений от upstream (EOL), но для
+T430 это осознанный выбор: NVIDIA 390.157 работает только с этим ядром.
 
 7. Собирает `x11-drivers/nvidia-drivers-390.157` из
    `/var/cache/distfiles/NVIDIA-Linux-x86_64-390.157.run`.
@@ -279,6 +280,12 @@ dracut --force /boot/initramfs-$(make -s kernelrelease).img $(make -s kernelrele
    Для входа через `startx` в `.xinitrc` используется
    `dbus-launch --exit-with-session startxfce4` — это исправляет старую
    ошибку `xfce4-session: Failed to register: Timeout was reached`.
+   Скрипт также ставит `app-admin/sysklogd` (журнал `/var/log/messages`,
+   сервис `sysklogd` в `default`), `app-portage/gentoolkit` (`eclean-dist`),
+   пишет `logind-check-graphical=false` для NVIDIA и создаёт
+   `/home/user/.ssh` с `authorized_keys`. `dracut` получает
+   `/etc/dracut.conf.d/10-T430-i18n.conf` с `i18n_vars`, поэтому
+   предупреждения `i18n_vars not set!` нет.
    Ожидается `T430_DESKTOP_INSTALL_OK`.
 9. Ставит GRUB UEFI:
 
@@ -404,7 +411,47 @@ fc-list | grep -i Ubuntu | head
 UFW активен (входящие запрещены, исходящие разрешены, открыт только `44/tcp`),
 в панели есть значки громкости, раскладки, сети и Bluetooth, шрифты Ubuntu установлены.
 
-## 9. Что не проверено
+## 9. Обслуживание после установки
+
+Выполните после первого входа и периодически:
+
+```sh
+eselect news read          # прочитать новости Portage
+eselect news count
+dispatch-conf              # обновить конфиги с .cfg файлами
+eclean-dist --deep         # очистить старые исходники и бинарные пакеты
+rc-service sysklogd status # журнал /var/log/messages
+ls -l /var/log/messages
+```
+
+SSH-ключ (на клиенте, не на T430):
+
+```sh
+ssh-keygen -t ed25519
+ssh-copy-id -p 44 user@<IP-T430>
+ssh -p 44 user@<IP-T430>
+```
+
+Снимки btrfs (если корень на btrfs):
+
+```sh
+btrfs subvolume snapshot -r / /.snapshots/$(date +%F)
+btrfs subvolume list /
+```
+
+Для автоматических снимков можно поставить Snapper или Timeshift.
+
+Предупреждения, которые не требуют действий:
+
+- `dracut: i18n_vars not set!` — исправлено файлом
+  `/etc/dracut.conf.d/10-T430-i18n.conf`;
+- конфликт `llvm-runtimes/libclc` — Portage сам ставит совместимый `libclc-22`;
+- `wpa_supplicant: TKIP support disabled` — так задумано (TKIP небезопасен);
+- `logind-check-graphical=false` для LightDM с NVIDIA уже записан в конфиг.
+
+Ядро `6.1.196` не обновляйте: это закреплённая версия для T430.
+
+## 10. Что не проверено
 
 Скрипты `install_from_profile_T430.pl` и `real-install-chroot_T430.sh`
 проверены на синтаксис и логику, но не запускались на каждом реальном T430.
@@ -669,7 +716,8 @@ Expected: `/boot/vmlinuz-6.1.196*`, `/boot/System.map-6.1.196*`,
 **Important:** the T430 kernel is frozen at version `6.1.196`. Updating to
 another version is forbidden. File `/etc/portage/package.mask/T430_kernel_6_1_pin.conf`
 blocks other `gentoo-sources` versions; do not delete it and do not change
-`6.1.196`.
+`6.1.196`. The 6.1 branch no longer gets upstream fixes (EOL), but for T430
+this is intentional: NVIDIA 390.157 works only with this kernel.
 
 7. Builds `x11-drivers/nvidia-drivers-390.157` from
    `/var/cache/distfiles/NVIDIA-Linux-x86_64-390.157.run`.
@@ -688,7 +736,13 @@ blocks other `gentoo-sources` versions; do not delete it and do not change
    session at once and shows the login screen again.
    For `startx` login, `.xinitrc` uses `dbus-launch --exit-with-session startxfce4`;
    this fixes the old `xfce4-session: Failed to register: Timeout was reached`
-   error. Expected: `T430_DESKTOP_INSTALL_OK`.
+   error. The script also installs `app-admin/sysklogd` (log `/var/log/messages`,
+   `sysklogd` service in `default`), `app-portage/gentoolkit` (`eclean-dist`),
+   writes `logind-check-graphical=false` for NVIDIA, and creates
+   `/home/user/.ssh` with `authorized_keys`. `dracut` gets
+   `/etc/dracut.conf.d/10-T430-i18n.conf` with `i18n_vars`, so there is no
+   `i18n_vars not set!` warning.
+   Expected: `T430_DESKTOP_INSTALL_OK`.
 9. Installs GRUB UEFI:
 
 ```sh
@@ -813,7 +867,46 @@ are running, `zram-init` and `display-manager` are enabled in runlevel
 UFW is active (incoming denied, outgoing allowed, only `44/tcp` open),
 the panel has volume, layout, network and Bluetooth icons, Ubuntu fonts are installed.
 
-### 9. What was not tested
+### 9. Maintenance after install
+
+Run after the first login and from time to time:
+
+```sh
+eselect news read          # read Portage news
+eselect news count
+dispatch-conf              # update configs with .cfg files
+eclean-dist --deep         # clean old source archives and binary packages
+rc-service sysklogd status # log /var/log/messages
+ls -l /var/log/messages
+```
+
+SSH key (on the client, not on T430):
+
+```sh
+ssh-keygen -t ed25519
+ssh-copy-id -p 44 user@<T430-IP>
+ssh -p 44 user@<T430-IP>
+```
+
+btrfs snapshots (if the root is on btrfs):
+
+```sh
+btrfs subvolume snapshot -r / /.snapshots/$(date +%F)
+btrfs subvolume list /
+```
+
+For automatic snapshots you can install Snapper or Timeshift.
+
+Warnings that need no action:
+
+- `dracut: i18n_vars not set!` — fixed by `/etc/dracut.conf.d/10-T430-i18n.conf`;
+- `llvm-runtimes/libclc` conflict — Portage installs a compatible `libclc-22` itself;
+- `wpa_supplicant: TKIP support disabled` — intentional (TKIP is insecure);
+- `logind-check-graphical=false` for LightDM with NVIDIA is already in the config.
+
+Do not update kernel `6.1.196`: it is the pinned version for T430.
+
+### 10. What was not tested
 
 Scripts `install_from_profile_T430.pl` and `real-install-chroot_T430.sh`
 were checked for syntax and logic, but were not run on every real T430.

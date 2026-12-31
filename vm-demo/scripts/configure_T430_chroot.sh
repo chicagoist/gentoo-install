@@ -235,6 +235,11 @@ if [ -n "$KVER" ]; then
     mkdir -p /etc/dracut.conf.d
     # zram swap is used instead of disk swap/hibernate: drop old resume config.
     rm -f /etc/dracut.conf.d/10-resume.conf
+    # Without i18n_vars dracut prints: i18n_vars not set!
+    cat > /etc/dracut.conf.d/10-T430-i18n.conf <<'EOF'
+# T430: keymap and console font variables for the dracut 10i18n module.
+i18n_vars="/etc/conf.d/keymaps:keymap,windowkeys,extended_keymaps /etc/conf.d/consolefont:consolefont,consoletranslation"
+EOF
     if [ -f "$PAYLOAD/initramfs-$KVER.img" ] && [ ! -s "/boot/initramfs-$KVER.img" ]; then
         cp -f "$PAYLOAD/initramfs-$KVER.img" "/boot/initramfs-$KVER.img"
     fi

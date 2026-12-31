@@ -138,6 +138,7 @@ xfce-base/thunar-volman xfce-base/tumbler
 x11-themes/elementary-xfce-icon-theme
 app-admin/sudo sys-firmware/intel-microcode sys-kernel/linux-firmware
 sys-block/zram-init app-misc/fastfetch
+app-admin/sysklogd app-portage/gentoolkit
 net-misc/openssh net-firewall/ufw
 dev-vcs/git app-editors/vim dev-debug/gdb dev-build/cmake
 dev-util/pkgconf dev-debug/strace sys-process/lsof
@@ -179,6 +180,10 @@ if [ -f /etc/ssh/sshd_config ] && ! grep -q '^Include /etc/ssh/sshd_config.d' /e
     sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' /etc/ssh/sshd_config
 fi
 ssh-keygen -A >/dev/null 2>&1 || true
+if id user >/dev/null 2>&1; then
+    install -d -m 0700 -o user -g user /home/user/.ssh 2>/dev/null || mkdir -p /home/user/.ssh
+    [ -f /home/user/.ssh/authorized_keys ] || install -m 0600 -o user -g user /dev/null /home/user/.ssh/authorized_keys 2>/dev/null || true
+fi
 [ -x /etc/init.d/sshd ] && rc-update add sshd default >/dev/null 2>&1 || true
 
 # Home firewall: deny incoming, allow outgoing (browser, mail, torrents,
@@ -308,7 +313,8 @@ mkdir -p /etc/lightdm
 cat > /etc/lightdm/lightdm.conf <<'EOF'
 # T430: LightDM greeter starts the XFCE session with the session D-Bus.
 [LightDM]
-logind-check-graphical=true
+# NVIDIA 390 (real T430): if LightDM fails to start X, this value must be false.
+logind-check-graphical=false
 [Seat:*]
 greeter-session=lightdm-gtk-greeter
 user-session=xfce
@@ -332,7 +338,7 @@ EOF
 fi
 
 step "T430 desktop: services"
-for pair in "dbus default" "elogind boot" "display-manager default" "NetworkManager default" "bluetooth default" "chronyd default" "thinkfan default" "local default"; do
+for pair in "dbus default" "elogind boot" "display-manager default" "NetworkManager default" "bluetooth default" "chronyd default" "sysklogd default" "thinkfan default" "local default"; do
     set -- $pair
     if [ -x "/etc/init.d/$1" ]; then
         rc-update add "$1" "$2" >/dev/null 2>&1 || true
@@ -365,10 +371,13 @@ command -v pavucontrol; command -v blueman-applet; command -v bluetoothctl
 command -v fastfetch; command -v lightdm; command -v lightdm-gtk-greeter
 ls -l /etc/lightdm/lightdm.conf /etc/conf.d/display-manager 2>/dev/null || warn "LightDM config missing"
 ls -l /etc/X11/xinit/xinitrc.d/80-dbus 2>/dev/null || warn "80-dbus missing: rebuild sys-apps/dbus with USE=X"
+ls -l /etc/dracut.conf.d/10-T430-i18n.conf 2>/dev/null || warn "dracut i18n_vars config missing"
+command -v eclean-dist >/dev/null 2>&1 || warn "eclean-dist missing (app-portage/gentoolkit)"
 ls -lh /usr/share/backgrounds/T430/vim-cheatsheet*.png 2>/dev/null || warn "wallpaper not found"
 ls -lh /boot/intel-uc.img 2>/dev/null || warn "/boot/intel-uc.img not found"
 rc-update show 2>/dev/null | grep -E 'dbus|elogind|polkitd|display-manager|NetworkManager|bluetooth|chronyd|thinkfan|zram-init|dhcpcd' || true
 grep -nE 'swap' /etc/fstab || true
 rm -rf /var/cache/binhost/gentoo/* /var/tmp/portage/* 2>/dev/null || true
 sync
+echo "Next: eselect news read; dispatch-conf; eclean-dist --deep; add SSH key; btrfs snapshots; do NOT update kernel 6.1.196"
 echo "T430_DESKTOP_INSTALL_OK"
